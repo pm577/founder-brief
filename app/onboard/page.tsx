@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
 import AboutBox from "./AboutBox";
-import { FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
+import { DEPT_START, deptOf, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
@@ -46,6 +46,14 @@ export default function Onboard() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [res, setRes] = useState<(Pick<OrgResearch, "source" | "notes" | "about"> & { script?: "qualia" }) | null>(null);
   const [people, setPeople] = useState<OrgPerson[]>([]);
+  const [miss, setMiss] = useState({ name: "", role: "" });
+  function addMissing(e: React.FormEvent) {
+    e.preventDefault(); const name = miss.name.trim(), role = miss.role.trim(); if (!name) return;
+    let id = sid(name); while (people.some((x) => x.id === id)) id += "-2";
+    const dept = deptOf(role || "Team member");
+    setPeople((ps) => [...ps, { id, name, role: role || "Team member", dept, manager: FOUNDER_ID, ...DEPT_START[dept], tools: TOOLS_FOR[dept], works: "Added by you" }]);
+    setMiss({ name: "", role: "" });
+  }
   const [shown, setShown] = useState(0);
   const [err, setErr] = useState("");
   const timers = useRef<number[]>([]);
@@ -216,7 +224,17 @@ export default function Onboard() {
         {err && <p className="err">{err}</p>}
         <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
         {phase !== "build" && <div className="ob-finish">
-          <AboutBox />
+          <div className="ob-extra">
+            <form className="ob-missing" onSubmit={addMissing}>
+              <span>Who are we missing?</span>
+              <div>
+                <input type="text" placeholder="Name" value={miss.name} onChange={(e) => setMiss((m) => ({ ...m, name: e.target.value }))} aria-label="Missing person's name" />
+                <input type="text" placeholder="Role (optional)" value={miss.role} onChange={(e) => setMiss((m) => ({ ...m, role: e.target.value }))} aria-label="Missing person's role" />
+                <button type="submit" className="go-no" disabled={!miss.name.trim()}>Add</button>
+              </div>
+            </form>
+            <AboutBox />
+          </div>
           <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
         </div>}
       </>)}
