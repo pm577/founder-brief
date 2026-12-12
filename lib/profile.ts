@@ -3,6 +3,7 @@
 // which is what the "what changed and why" view renders.
 
 export const TOPICS = {
+  ainews: ["New in AI", "new AI models, tools, APIs and product launches"],
   fundraising: ["Fundraising", "raising a round and managing investors"],
   hiring: ["Hiring", "hiring the first key employees"],
   pricing: ["Pricing", "pricing and packaging"],
@@ -32,7 +33,7 @@ export const REASONS = {
 export type Reason = keyof typeof REASONS;
 export type Vote = "up" | "more" | "down";
 
-export type Topic = { id: string; label: string; phrase: string; weight: number; mods: string[]; anchor: string | null };
+export type Topic = { id: string; label: string; phrase: string; weight: number; mods: string[]; anchor: string | null; days?: number };
 export type Profile = {
   stage: string; sector: string; style: StyleKey; recency: number;
   prefer: string[]; avoid: string[]; topics: Topic[];
@@ -59,11 +60,16 @@ export const domainOf = (u: string) => { try { return new URL(u).hostname.replac
 export type Survey = { stage: string; sector: string; topics: TopicKey[]; style: StyleKey; focus: string };
 
 export function newProfile(s: Survey): Profile {
-  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: 0.7, mods: [], anchor: null }));
+  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: k === AI_NEWS ? 0.9 : 0.7, mods: [], anchor: null, ...(k === AI_NEWS ? { days: AI_NEWS_DAYS } : {}) }));
   const f = s.focus.trim();
   if (f) topics.unshift({ id: "focus", label: "This month: " + f.slice(0, 40), phrase: f, weight: 0.8, mods: [], anchor: null });
   return { stage: s.stage, sector: s.sector.trim() || "startup", style: s.style, recency: 60, prefer: [], avoid: [], topics };
 }
+
+// "New in AI" is the lead topic: it starts heavier and keeps its own 14-day window,
+// so it stays news even while the profile-wide window is longer.
+export const AI_NEWS = "ainews";
+export const AI_NEWS_DAYS = 14;
 
 // Largest-remainder allocation of ISSUE_SIZE slots across the top topics.
 export function plan(p: Profile, now = new Date()): PlanEntry[] {
@@ -78,15 +84,24 @@ export function plan(p: Profile, now = new Date()): PlanEntry[] {
     slots[i]++;
   }
   while (total() > ISSUE_SIZE) slots[slots.indexOf(Math.max(...slots))]--;
-  const since = new Date(now.getTime() - p.recency * 864e5).toISOString().slice(0, 10);
+  const sinceFor = (t: Topic) => new Date(now.getTime() - Math.min(p.recency, t.days ?? p.recency) * 864e5).toISOString().slice(0, 10);
   return act.map((t, i) => {
+    if (t.id === AI_NEWS) {
+      let query = `announcement or launch of a new AI model, tool or API that a ${p.stage} ${p.sector} founder should know about`;
+      if (t.mods.length) query += `, ${t.mods.join(", ")}`;
+      if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
+      let objective = `Find recent news of new AI models, tools, APIs and launches, from the source that announced or reported it, that changes what a ${p.stage} founder building ${p.sector} can do this week.`;
+      if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
+      objective += " Exclude evergreen explainers, listicles and vendor landing pages.";
+      return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid] };
+    }
     let query = `${STYLES[p.style][1]} for ${p.stage} ${p.sector} founders about ${t.phrase}`;
     if (t.mods.length) query += `, ${t.mods.join(", ")}`;
     if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
     let objective = `Find pieces a ${p.stage} founder building ${p.sector} can act on this week.`;
     if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
     objective += " Exclude generic listicles and vendor landing pages.";
-    return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: since, excludeDomains: [...p.avoid] };
+    return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid] };
   }).filter((x) => x.n > 0);
 }
 
