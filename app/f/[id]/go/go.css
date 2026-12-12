@@ -51,3 +51,8 @@
 .go-more a{color:var(--ink2);text-decoration:none}
 @media(hover:hover) and (pointer:fine){.go-more a:hover{color:var(--ink)}}
 @media(max-width:520px){.go-card{padding:20px 16px}.go-btns{grid-template-columns:1fr 1fr}}
+.go-auto{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer;user-select:none}
+.go-auto input{width:16px;height:16px;accent-color:var(--pri)}
+.go-feed{list-style:none;margin:0 0 12px;padding:0;font-size:14px}
+.go-feed li{padding:8px 12px;margin:6px 0;background:var(--okbg);border-radius:var(--r)}
+.go-autonote{margin:12px 0 0;font-size:13px;color:var(--mute)}

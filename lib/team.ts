@@ -41,7 +41,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?
 // the pitch); CFO, go-to-market lead and CTO. example.com never receives mail.
 export const SAMPLE_TEAM: Teammate[] = [
   { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising", "ai_fin"], focus: ["runway", "board reporting", "investor updates", "metrics", "burn"], footprint: [], sample: true },
-  { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing", "ai_gtm"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
+  { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing", "ai_gtm", "industry"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
   { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf", "ai_eng", "ainews"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
 ];
 
