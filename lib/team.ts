@@ -10,6 +10,7 @@ import { Resend } from "resend";
 import { exa } from "./exa";
 import { KEYWORDS } from "./integrations/calendar";
 import { toOutbox } from "./integrations/outbox";
+import { postRoute } from "./slackRoute";
 import { clamp, domainOf, TOPICS, type Founder, type Item, type ProfileEvent, type TopicKey } from "./profile";
 
 export type Footprint = { url: string; title: string; note: string };
@@ -171,6 +172,7 @@ export async function route(f: TeamFounder, picks: { id: string; issue: number; 
     const r: Route = { id: p.id, issue: p.issue, idx: p.idx, title: a.title, url: a.url, take: a.take, topic: a.topic, topicLabel: a.topicLabel, to: m.id, why: s.why, at: new Date().toISOString(), podcasts: [], delivery: "", task: a.task };
     r.podcasts = await podcastsFor(a, m);
     r.delivery = await deliver(f, m, r);
+    await postRoute(f, r, m); // live demo: the hand-off also lands in Slack
     f.routes.push(r); done.push(r);
     const what = a.task ? `the task “${a.task.slice(0, 70)}”` : `“${a.title.slice(0, 70)}”`;
     events.push({ field: `Routing: ${a.topicLabel}`, before: "", after: `→ ${m.name}`, why: `You sent ${what} to ${m.name} (${s.why})`, topic: a.topic, source: "rule" });

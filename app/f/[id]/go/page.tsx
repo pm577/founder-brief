@@ -10,6 +10,7 @@ import type { Suggestion, Teammate } from "@/lib/team";
 import { DelegateSheet } from "@/app/OrgTree";
 import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
+import { layerFor } from "@/lib/layers";
 import "./go.css";
 import { ReadingFrom } from "@/app/Apps";
 import { Wrapped } from "./Wrapped";
@@ -30,6 +31,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [alerted, setAlerted] = useState<Record<string, string>>({}); // urgent Slack alerts sent, per card
   const [fly, setFly] = useState<{ to: string; title: string; item?: Item } | null>(null);
   // Every send (a Yes tap or an autopilot send, anything that appends a sent answer) plays the org-chart flight.
   const sentCount = ans.filter((a) => a.sent).length;
@@ -171,6 +173,16 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
+        {layerFor(item).layer === "founder" && is && <div className="go-urgent">
+          <span className="go-upill">Urgent</span>
+          <button type="button" className="go-ubtn" disabled={!!alerted[`${is.no}-${idx}`]} onClick={async () => {
+            const k = `${is.no}-${idx}`;
+            setAlerted((a) => ({ ...a, [k]: "Sending…" }));
+            const r = await fetch(`/api/founders/${id}/alert`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, idx }) }).catch(() => null);
+            const j = r ? await r.json().catch(() => ({})) : {};
+            setAlerted((a) => ({ ...a, [k]: r?.ok && j.ok ? "Sent to Slack ✓" : (j.detail || j.error || "Couldn't reach Slack") }));
+          }}>{alerted[`${is.no}-${idx}`] ?? "🚨 Alert me in Slack"}</button>
+        </div>}
         {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>Not interesting</button>
           <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]}` : "Yes, keep it"}</span></button>

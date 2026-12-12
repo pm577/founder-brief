@@ -84,3 +84,9 @@
 /* Settings sits on the top bar beside Autopilot, not on a line of its own */
 .go-top:has(.go-gear){grid-template-columns:auto 1fr auto auto}
 .go-top .go-gear{float:none;margin:0 -8px 0 0}
+
+/* Urgent lane: strategic cards can alert the founder in Slack now */
+.go-urgent{display:flex;align-items:center;gap:8px;margin-top:8px}
+.go-upill{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#b42318;color:#fff}
+.go-ubtn{flex:1;min-height:44px;padding:0 14px;border-radius:var(--rb);border:1px solid #b42318;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.go-ubtn:disabled{cursor:default;opacity:.85}
