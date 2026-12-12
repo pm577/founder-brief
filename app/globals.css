@@ -210,3 +210,19 @@ button:disabled{cursor:not-allowed}
 .ap-chip{flex:none;width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:#fff}
 .ap-more{flex:none;color:var(--mute)}
 @media(hover:hover) and (pointer:fine){.ap-strip:hover .ap-more{color:var(--ink)}}
+.ap-step .ap-search{margin:8px 0 4px}
+.ap-big{list-style:none;margin:8px 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:520px){.ap-big{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ap-bigtile{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;height:132px;justify-content:center;font:inherit;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);cursor:pointer;transition:transform 160ms var(--ease-out),border-color 150ms ease,box-shadow 200ms ease}
+.ap-bigtile:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.ap-bigtile:hover{border-color:var(--line2)}}
+.ap-bigtile[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ap-bigtile .ap-name,.ap-bigtile .ap-state{align-self:center;max-width:100%;text-align:center}
+.ap-bigtile .ap-state{font-size:12px}
+.ap-bigtile[aria-pressed=true] .ap-state{color:var(--ink);font-weight:500}
+.ap-bigicon{position:relative;width:56px;height:56px;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:#fff}
+.ap-tick{position:absolute;right:-6px;bottom:-6px;width:20px;height:20px;border-radius:50%;background:var(--ink);display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel);animation:ap-pop 220ms var(--ease-out) both}
+.ap-tick svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12;animation:ap-draw 240ms var(--ease-out) 80ms forwards}
+@keyframes ap-pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes ap-draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.ap-tick,.ap-tick svg{animation:none;stroke-dashoffset:0}}

@@ -6,8 +6,8 @@ import { useEffect, useMemo, useState } from "react";
 import { CATEGORIES, CONNECTORS, DEFAULT_ON, logoSrc } from "@/lib/connectors";
 
 const KEY = "relay-apps";
-function useConnected() {
-  const [on, setOn] = useState<string[]>(DEFAULT_ON);
+function useConnected(initial: string[] = DEFAULT_ON) {
+  const [on, setOn] = useState<string[]>(initial);
   useEffect(() => { try { const s = localStorage.getItem(KEY); if (s) setOn(JSON.parse(s)); } catch {} }, []);
   const save = (next: string[]) => { setOn(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} };
   return [on, save] as const;
@@ -75,6 +75,43 @@ export function AppCatalog() {
       })}
       {!list.length && <p className="mute">No app matches “{q}”.</p>}
       <p className="mute ap-foot">Demo: connecting here is simulated. Nothing is linked or read.</p>
+    </section>
+  );
+}
+
+// Onboarding step: one company-level screen. Suggested tools first as big logo tiles; one tap connects
+// with a drawn check; search reaches the whole catalogue. Front end only.
+const SUGGESTED = ["discord", "github", "gmail", "google-calendar", "notion", "linear", "hugging-face", "slack", "google-drive"];
+export function ConnectStep({ onDone }: { onDone: () => void }) {
+  // Starts empty, so each tap visibly connects something; a saved choice from an earlier visit wins.
+  const [on, save] = useConnected([]);
+  const [q, setQ] = useState("");
+  const s = q.trim().toLowerCase();
+  const tiles = s ? CONNECTORS.filter((c) => c.name.toLowerCase().includes(s)).slice(0, 12).map((c) => c.id) : SUGGESTED;
+  const name = (id: string) => CONNECTORS.find((c) => c.id === id)?.name ?? id;
+  const toggle = (id: string) => save(on.includes(id) ? on.filter((x) => x !== id) : [...on, id]);
+  const n = on.length;
+  return (
+    <section className="go-card ob-ask ap-step">
+      <h1><span>Connect your tools</span></h1>
+      <p className="mute">Relay reads them to tie each item to your team's work. Tap to connect.</p>
+      <input className="ap-search" type="search" placeholder={`Search ${CONNECTORS.length} apps`} value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search apps" />
+      <ul className="ap-big">
+        {tiles.map((id) => {
+          const lit = on.includes(id);
+          return (
+            <li key={id}>
+              <button type="button" className="ap-bigtile" aria-pressed={lit} onClick={() => toggle(id)}>
+                <span className="ap-bigicon"><AppLogo id={id} size={36} />{lit && <span className="ap-tick" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 8.5l2.6 2.5L12 5.5" /></svg></span>}</span>
+                <span className="ap-name">{name(id)}</span>
+                <span className="ap-state">{lit ? "Connected" : "Connect"}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      {s && !tiles.length && <p className="mute">No app matches that.</p>}
+      <button type="button" className="go-yes go-wide" onClick={onDone}>{n ? `Continue with ${n} ${n === 1 ? "tool" : "tools"}` : "Skip for now"}</button>
     </section>
   );
 }
