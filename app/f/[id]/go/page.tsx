@@ -113,6 +113,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const last = ans.at(-1);
   const w = idx === undefined ? null : who(idx);
   const company = f.profile.sector.split(",")[0];
+  const potential = order.reduce((h, k) => h + (items[k]?.target?.hours ?? 0), 0);
+  const hours = ans.filter((a) => a.yes).reduce((h, a) => h + (items[a.idx]?.target?.hours ?? 0), 0);
 
   return (
     <main className="go-main">
@@ -122,6 +124,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <strong>{company}</strong>
         <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
+      {!done && potential > 0 && <p className="go-how">{order.length} cards this month. Relay estimates <b>~{potential} hours</b> saved if your team acts on them.</p>}
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
@@ -148,6 +151,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           </figure>}
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">{item.domain === "github.com" ? item.url.replace("https://", "") : item.domain}</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
+          {item.target && <p className="go-target"><span>We believe this will provide</span> {item.target.text}<small>Relay estimate</small></p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
@@ -161,6 +165,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <section className="go-card go-done">
           <h1>{auto ? "Autopilot sent this month" : "Done for this month"}</h1>
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
+          {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{hours} hours</b>.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
           <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
