@@ -112,3 +112,7 @@
 .ob-missing .go-no{height:40px;padding:0 16px;font:inherit;font-size:14px;border-radius:var(--rb);cursor:pointer}
 .ob-missing .go-no:disabled{opacity:.5;cursor:default}
 @media (max-width:640px){.ob-missing>div{grid-template-columns:1fr}}
+/* A hand-added person lands in their team. */
+.ob .org-node.ob-arrive{animation:ob-arrive .6s var(--ease-out,cubic-bezier(.23,1,.32,1)) both;box-shadow:0 0 0 2px var(--acc)}
+@keyframes ob-arrive{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ob .org-node.ob-arrive{animation:none}}
