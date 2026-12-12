@@ -5,20 +5,20 @@ import { use, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
+import { basisLine } from "@/lib/basis";
 import "./slack.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 const TOP = 3;
 
 const first = (s: string) => s.split(/[ ,]/)[0];
-const srcWord = (b: NonNullable<Item["basis"]>) => (b.source === "Gmail" ? "email" : "Slack message");
 
 function dropText(name: string, items: { it: Item; to: string | null }[]) {
   const lines = [`Morning ${name}. ${items.length} things worth your time today, picked from what your team is working on.`, ""];
   items.forEach(({ it, to }, n) => {
     const b = it.basis;
     lines.push(`*${n + 1}. ${it.title}*`);
-    if (b) lines.push(`_Based on a ${srcWord(b)} from ${first(b.from)} on ${b.date} about ${b.about}._`);
+    if (b) lines.push(`_Based on ${basisLine(b)}._`);
     (it.why ?? []).slice(0, 3).forEach((w) => lines.push(`• ${w}`));
     lines.push(it.url);
     lines.push(to ? `Reply "send ${n + 1}" and I'll pass it to ${to}.` : `This one is for you.`);
@@ -87,7 +87,7 @@ export default function SlackDrop({ params }: { params: Promise<{ id: string }> 
                   const it = is.items[k], b = it.basis, w = who(k);
                   return (
                     <div className="sk-att" key={k}>
-                      {b && <p className="sk-basis">Based on a {srcWord(b)} from {first(b.from)} on {b.date} about {b.about}</p>}
+                      {b && <p className="sk-basis">Based on {basisLine(b)}</p>}
                       <a className="sk-title" href={it.url} target="_blank" rel="noreferrer">{n + 1}. {it.title}</a>
                       <ul>{(it.why ?? []).slice(0, 3).map((x, j) => <li key={j}>{x}</li>)}</ul>
                       <p className="sk-src">{it.domain}</p>
