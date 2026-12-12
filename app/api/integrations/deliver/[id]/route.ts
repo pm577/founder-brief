@@ -12,7 +12,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!b.success) return NextResponse.json({ error: "Send {channels: [...], dry?: boolean}" }, { status: 400 });
   const unknown = b.data.channels.filter((c) => !CHANNELS[c]);
   if (unknown.length) return NextResponse.json({ error: `Unknown channel: ${unknown.join(", ")}`, known: Object.keys(CHANNELS) }, { status: 400 });
-  const f = await getFounder((await params).id);
+  const id = (await params).id;
+  if (!/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const f = await getFounder(id);
   const is = f?.issues.at(-1);
   if (!f || !is) return NextResponse.json({ error: "not found" }, { status: 404 });
   const results = await Promise.all(b.data.channels.map((c) =>

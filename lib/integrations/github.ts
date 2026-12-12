@@ -1,4 +1,4 @@
-import Exa from "exa-js";
+import { exa } from "../exa";
 import { domainOf, type Founder } from "../profile";
 import { DEFAULTS, keywordRule } from "./rules";
 import type { Candidate, Inputs, Proposal, Source } from "./types";
@@ -6,16 +6,25 @@ import type { Candidate, Inputs, Proposal, Source } from "./types";
 // GitHub: the founder's public repos pushed in the last 30 days. Each repo's
 // name, description and topics count as one text for the keyword rules.
 // Works unauthenticated (60 requests/hour); GITHUB_TOKEN raises the limit.
-const DAYS = 30;
+const DAYS = 30, STALE_FALLBACK = 8;
 type Repo = { name: string; description: string | null; topics?: string[]; pushed_at: string; fork: boolean; archived: boolean };
 
 const repoText = (r: Repo) => [r.name.replace(/[-_]/g, " "), r.description ?? "", ...(r.topics ?? []).map((t) => t.replace(/-/g, " "))].join(" · ");
 
 export function fromRepos(f: Founder, repos: Repo[], now = new Date()) {
   const since = now.getTime() - DAYS * 864e5;
-  const active = repos.filter((r) => !r.fork && !r.archived && Date.parse(r.pushed_at) >= since);
-  const res = keywordRule(f, active.map(repoText), { ...DEFAULTS, unit: ["repo", "repos"], where: `you pushed to on GitHub in the last ${DAYS} days` });
-  return { events: res.events, notes: [`${active.length} active repos in the last ${DAYS} days`, ...res.notes] };
+  const own = repos.filter((r) => !r.fork && !r.archived).sort((a, b) => Date.parse(b.pushed_at) - Date.parse(a.pushed_at));
+  let active = own.filter((r) => Date.parse(r.pushed_at) >= since);
+  let where = `you pushed to on GitHub in the last ${DAYS} days`;
+  const notes = [`${active.length} active repos in the last ${DAYS} days`];
+  // A quiet account still describes the company: fall back to the latest repos.
+  if (!active.length && own.length) {
+    active = own.slice(0, STALE_FALLBACK);
+    where = "in your GitHub account";
+    notes.push(`No pushes in ${DAYS} days, so the ${active.length} most recently updated repos were read instead`);
+  }
+  const res = keywordRule(f, active.map(repoText), { ...DEFAULTS, unit: ["repo", "repos"], where });
+  return { events: res.events, notes: [...notes, ...res.notes] };
 }
 
 export function sampleRepos(now = new Date()): Repo[] {
@@ -33,8 +42,6 @@ export function sampleRepos(now = new Date()): Repo[] {
 // against GitHub's own profile: a match on the profile's website or name marks it
 // verified. Exactly one verified candidate is used without asking; otherwise the
 // founder picks from the list (mode "confirm").
-let exaClient: Exa | null = null;
-const exa = () => (exaClient ??= new Exa(process.env.EXA_API_KEY, process.env.EXA_BASE_URL || undefined));
 const RESERVED = new Set(["orgs", "topics", "features", "about", "pricing", "enterprise", "marketplace", "sponsors", "collections", "trending", "apps", "settings", "login", "search", "explore", "events", "readme", "customer-stories", "security", "solutions", "resources"]);
 const gh = () => {
   const h: Record<string, string> = { accept: "application/vnd.github+json", "x-github-api-version": "2022-11-28", "user-agent": "founder-brief" };
