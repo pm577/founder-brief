@@ -31,8 +31,13 @@ export async function saveFounder(f: Founder) {
   if (s) {
     const { error } = await s.from("founders").upsert({ id: f.id, email: f.email, state: f, updated_at: new Date().toISOString() });
     if (error) throw error;
+    // saveFounder also runs on vote clicks and context updates, so log each
+    // issue's events once: skip if rows for this issue already exist.
     const last = f.issues.at(-1);
-    if (last?.events.length) {
+    const { count } = last?.events.length
+      ? await s.from("profile_events").select("id", { count: "exact", head: true }).eq("founder_id", f.id).eq("issue_no", last.no)
+      : { count: 1 };
+    if (last?.events.length && !count) {
       const rows = last.events.map((e) => ({ founder_id: f.id, issue_no: last.no, field: e.field, before: e.before, after: e.after, why: e.why, topic: e.topic ?? null, source: e.source }));
       const { error: e2 } = await s.from("profile_events").insert(rows);
       if (e2) console.error("profile_events insert failed", e2);

@@ -20,6 +20,24 @@ Locally, state is kept in `data/db.json`. To deploy, run `supabase.sql` in a Sup
 - `lib/store.ts` uses Supabase when it is configured and the JSON file otherwise. `profile_events` gets an append-only copy of every change, ready for analysis.
 - `lib/email.ts` sends each issue with one-click rating links (`/api/f`). A click records the vote and opens the issue page.
 
+## Integrations
+
+Everything lives in `lib/integrations/` and `app/api/integrations/`. Each integration is a dry run until its env vars are set: the exact payload is written to `data/outbox/` and returned, and nothing is sent. `GET /api/integrations` shows which are live.
+
+| Integration | Kind | Env vars | What it does |
+|---|---|---|---|
+| Slack | channel | `SLACK_WEBHOOK_URL` | Posts the issue with one-click rating links (same `/api/f` links as email) and the "what changed and why" list |
+| Notion archive | channel | `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID` | Creates one child page per issue, items plus changes, via the markdown body (Notion-Version 2026-03-11) |
+| Email | channel | `RESEND_API_KEY`, `RESEND_FROM` | Wraps the existing Resend sender |
+| Google Calendar | source | `GCAL_ICS_URL` | Reads the next 14 days from the calendar's secret iCal address and proposes topic boosts |
+
+- `POST /api/integrations/deliver/[id]` with `{"channels":["slack","notion"],"dry":true}` delivers the latest issue.
+- `POST /api/integrations/context/[id]` with `{"sources":["calendar"]}` previews changes; add `"apply":true` to write them. Applied events go to `pendingContext` and head the next issue's change list. `"sample":true` uses a demo week instead of the real calendar.
+
+Calendar rules are deterministic, like the feedback rules: event titles are matched against fixed keyword lists per topic (`KEYWORDS` in `calendar.ts`). Each matching event adds 0.1 to an existing topic, capped at +0.2; a topic the founder doesn't have is added at 0.55 once two events match. Reasons name the keyword and count, never the meeting title, and titles are not stored. Applied at most once per issue. Limits: recurring events count once, and times with a TZID are read as UTC (fine for a 14-day window).
+
+Adding an integration is one file that implements `Channel` or `Source` from `lib/integrations/types.ts`, registered in `lib/integrations/index.ts`.
+
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
 - Email link scanners can pre-fetch one-click GET links and record votes nobody cast. Before real users, change `/api/f` to show a confirm button that POSTs.
