@@ -1,16 +1,16 @@
 "use client";
-// The simple path: one card at a time, Yes or No.
-// Yes = useful; if a teammate owns that kind of thing, it is sent to them.
-// No = not for me; the feed learns. After the last card the next issue is
-// built and its "what changed" list is shown at the top.
-import { use, useCallback, useEffect, useState } from "react";
+// The manager's screen: the top 3 AI launches the team needs to know right now,
+// each with why it adds value to the company. Yes sends it to the teammate who
+// will use it; No teaches the feed. Then the next month's issue, with what changed.
+import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import type { Founder } from "@/lib/profile";
+import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
 import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
-type Ans = { yes: boolean; sent?: { name: string; role: string; why: string } };
+type Ans = { idx: number; yes: boolean; sent?: { name: string; role: string } };
+const TOP = 3;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -30,17 +30,25 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => { load(); }, [load]);
 
   const is = f?.issues.at(-1);
-  const items = is?.items ?? [];
+  const items: Item[] = useMemo(() => is?.items ?? [], [is]);
+  // One per kind (launch, repo, MCP) first, then the rest; highest relevance first, search order breaks ties.
+  const order = useMemo(() => {
+    const ranked = items.map((_, k) => k).sort((x, y) => (items[y].score ?? 0) - (items[x].score ?? 0) || x - y);
+    const firsts = ranked.filter((k, n) => ranked.findIndex((j) => items[j].topic === items[k].topic) === n);
+    return [...firsts, ...ranked.filter((k) => !firsts.includes(k))].slice(0, TOP);
+  }, [items]);
   const i = ans.length;
-  const item = items[i];
-  const done = items.length > 0 && i >= items.length;
+  const idx = order[i];
+  const item = idx === undefined ? undefined : items[idx];
+  const done = order.length > 0 && i >= order.length;
+  const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { name: s.name.split(" ")[0], role: m.role } : null; };
 
   const answer = useCallback((yes: boolean) => {
-    if (!item || busy) return;
-    const s = yes ? tv?.suggestions[i] : null;
-    const m = s ? tv?.team.find((x) => x.id === s.to) : null;
-    setAns((a) => [...a, { yes, sent: s && m ? { name: s.name, role: m.role, why: s.why } : undefined }]);
-  }, [item, busy, tv, i]);
+    if (item === undefined || busy) return;
+    const w = yes ? who(idx) : null;
+    setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item, busy, tv, idx]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -54,14 +62,14 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   async function next() {
     if (!is) return;
     setErr("");
-    const picks = ans.flatMap((a, idx) => a.sent ? [{ idx, to: tv!.suggestions[idx]!.to }] : []);
+    const picks = ans.flatMap((a) => a.sent ? [{ idx: a.idx, to: tv!.suggestions[a.idx]!.to }] : []);
     if (picks.length) {
       setBusy(`Sending ${picks.length} to your team…`);
       const r = await fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks }) });
       if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? "Sending failed"); setBusy(""); return; }
     }
-    setBusy("Learning from your answers and searching the web for the next issue…");
-    const ratings = Object.fromEntries(items.map((_, idx) => [idx, { vote: ans[idx] ? (ans[idx].yes ? "up" : "down") : null, reason: ans[idx] && !ans[idx].yes ? "topic" : null }]));
+    setBusy("Learning from your answers and finding next month's launches…");
+    const ratings = Object.fromEntries(items.map((_, k) => { const a = ans.find((x) => x.idx === k); return [k, { vote: a ? (a.yes ? "up" : "down") : null, reason: a && !a.yes ? "topic" : null }]; }));
     const r = await fetch(`/api/founders/${id}/feedback`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, ratings, free: "" }) });
     if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? "Something went wrong"); setBusy(""); return; }
     await load(); setBusy(""); window.scrollTo(0, 0);
@@ -71,59 +79,61 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   if (!f || !is || !tv) return <main className="go-main"><p className="mute">Loading…</p></main>;
   const sentList = ans.filter((a) => a.sent);
   const last = ans.at(-1);
+  const w = idx === undefined ? null : who(idx);
+  const company = f.profile.sector.split(",")[0];
 
   return (
     <main className="go-main">
       <div className="go-top">
-        <strong>Founder brief</strong>
-        <span className="mute">Issue {is.no}</span>
+        <strong>{company}</strong>
+        <span className="mute">Month {is.no} · for the team manager</span>
       </div>
       <ol className="go-how">
-        <li><b>1</b> See one new AI launch</li>
-        <li><b>2</b> Press Yes or No</li>
-        <li><b>3</b> Yes sends it to the right teammate. No teaches your feed</li>
+        <li><b>1</b> The 3 AI things your team needs to know right now: a launch, a GitHub repo, an MCP server</li>
+        <li><b>2</b> Why each adds value to the company</li>
+        <li><b>3</b> Yes sends it to the person who will use it</li>
       </ol>
 
       {is.no > 1 && i === 0 && is.events.length > 0 && (
         <section className="go-changed">
-          <h2>What changed since issue {is.no - 1}</h2>
+          <h2>What changed since last month</h2>
           <ul>{is.events.slice(0, 6).map((e, k) => <li key={k}><b>{e.field}</b> {e.before && <s>{e.before}</s>} → {e.after}<div className="mute">{e.why}</div></li>)}</ul>
         </section>
       )}
 
       {!done && item && (<>
-        <div className="go-progress" aria-label={`Card ${i + 1} of ${items.length}`}>{items.map((_, k) => <span key={k} className={k < i ? "d" : k === i ? "on" : ""} />)}</div>
+        <div className="go-progress" aria-label={`${i + 1} of ${order.length}`}>{order.map((_, k) => <span key={k} className={k < i ? "d" : k === i ? "on" : ""} />)}</div>
         <article className="go-card">
-          <div className="go-tag">{item.topicLabel}</div>
+          <div className="go-tag">{i + 1} of {order.length} · {item.topicLabel}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
           <div className="mute">{item.domain}{item.date ? " · " + item.date.slice(0, 10) : ""}</div>
-          {item.take && <p className="go-take">{item.take}</p>}
-          {tv.suggestions[i] && <p className="go-hint">Yes sends this to <b>{tv.suggestions[i]!.name}</b></p>}
+          {item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
+          {item.use && <p className="go-take"><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</p>}
         </article>
         <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes" onClick={() => answer(true)}>Yes</button>
+          <button type="button" className="go-yes" onClick={() => answer(true)}>{w ? `Yes, send to ${w.name}` : "Yes, keep it"}</button>
         </div>
-        {last && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}) because {last.sent.why}.</> : last.yes ? "Saved. You'll see more like that." : "Got it. You'll see less like that."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
+        {last && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}
 
       {done && (
         <section className="go-card go-done">
-          <h1>Done</h1>
+          <h1>Done for this month</h1>
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
-          {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {a.sent!.why}</li>)}</ul>}
-          <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Build my next issue"}</button>
+          {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
+          <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
         </section>
       )}
 
       <nav className="go-more">
         <span className="mute">More:</span>
-        <Link href={`/f/${id}`}>Full issue and profile</Link>
-        <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
+        <Link href={`/f/${id}`}>All {items.length} launches and the profile</Link>
         <Link href={`/f/${id}/swipe`}>Tasks</Link>
         <Link href={`/f/${id}/library`}>Library</Link>
         <Link href={`/f/${id}/mvp`}>MVPs</Link>
+        <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href="/research">Research a name</Link>
       </nav>
     </main>

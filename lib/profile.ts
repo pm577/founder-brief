@@ -6,6 +6,9 @@ export const TOPICS = {
   ainews: ["AI launches", "new AI models, tools, APIs and product launches"],
   ai_eng: ["AI launches · engineering", "AI model, coding agent or developer tool"],
   ai_gtm: ["AI launches · sales & marketing", "AI tool or feature for sales, marketing or customer success teams"],
+  ai_repo: ["GitHub repo", "open-source AI agent tool, framework or MCP integration on GitHub"],
+  ai_mcp: ["MCP server", "Model Context Protocol (MCP) server or connector that lets AI agents use a business tool such as an ATS, CRM, finance or website system"],
+  ai_ceo: ["AI launches · CEO", "AI tool or feature for a startup CEO: planning, hiring, investor updates or exec productivity"],
   ai_fin: ["AI launches · finance", "AI tool or feature for finance teams: forecasting, FP&A, accounting or spend"],
   fundraising: ["Fundraising", "raising a round and managing investors"],
   hiring: ["Hiring", "hiring the first key employees"],
@@ -40,12 +43,15 @@ export type Topic = { id: string; label: string; phrase: string; weight: number;
 export type Profile = {
   stage: string; sector: string; style: StyleKey; recency: number;
   prefer: string[]; avoid: string[]; topics: Topic[];
+  size?: number; // slots per issue; defaults to ISSUE_SIZE
 };
-export type PlanEntry = { id: string; label: string; n: number; query: string; objective: string; startPublishedDate: string; excludeDomains: string[] };
+export type PlanEntry = { id: string; label: string; n: number; query: string; objective: string; startPublishedDate: string; excludeDomains: string[]; includeDomains?: string[] };
 export type Item = {
   title: string; url: string; domain: string; date: string | null; text: string; take: string;
   topic: string; topicLabel: string; preferred: boolean;
   vote?: Vote | null; reason?: Reason | null;
+  use?: string; value?: string; // AI launches: how the owner uses it this month, and why it adds value to the company
+  score?: number;                // AI launches: 1-10 relevance to the company right now; the manager sees the top 3
 };
 export type ProfileEvent = { field: string; before: string; after: string; why: string; topic?: string; source: "rule" | "free_text" };
 export type Issue = { no: number; at: string; plan: PlanEntry[]; items: Item[]; notes: string[]; events: ProfileEvent[]; free?: string };
@@ -63,18 +69,21 @@ export const domainOf = (u: string) => { try { return new URL(u).hostname.replac
 export type Survey = { stage: string; sector: string; topics: TopicKey[]; style: StyleKey; focus: string };
 
 export function newProfile(s: Survey): Profile {
-  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: isAiNews(k) ? 0.9 : 0.7, mods: [], anchor: null, ...(isAiNews(k) ? { days: AI_NEWS_DAYS } : {}) }));
+  const topics: Topic[] = s.topics.slice(0, 4).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: isAiNews(k) ? 0.9 : 0.7, mods: [], anchor: null, ...(isAiNews(k) ? { days: AI_NEWS_DAYS } : {}) }));
   const f = s.focus.trim();
   if (f) topics.unshift({ id: "focus", label: "This month: " + f.slice(0, 40), phrase: f, weight: 0.8, mods: [], anchor: null });
-  return { stage: s.stage, sector: s.sector.trim() || "startup", style: s.style, recency: 60, prefer: [], avoid: [], topics };
+  const team = topics.length >= 3 && topics.every((t) => (AI_ROLE_TOPICS as readonly string[]).includes(t.id));
+  return { stage: s.stage, sector: s.sector.trim() || "startup", style: s.style, recency: 60, prefer: [], avoid: [], topics, ...(team ? { size: 2 * topics.length } : {}) };
 }
 
 // "New in AI" is the lead topic: it starts heavier and keeps its own 14-day window,
 // so it stays news even while the profile-wide window is longer.
 export const AI_NEWS = "ainews";
-export const AI_NEWS_DAYS = 14;
+export const AI_NEWS_DAYS = 30; // monthly: what each person can use right now
 // Role-specific AI news topics: each maps to a teammate role, so every item can be forwarded.
-export const AI_ROLE_TOPICS = ["ai_eng", "ai_gtm", "ai_fin"] as const;
+export const AI_ROLE_TOPICS = ["ainews", "ai_repo", "ai_mcp", "ai_ceo", "ai_eng", "ai_gtm", "ai_fin"] as const;
+// Who on a team uses each role topic; the CEO is the founder and keeps those items.
+export const AI_ROLE_OF: Record<string, string> = { ai_ceo: "CEO", ai_eng: "CTO", ai_gtm: "go-to-market lead", ai_fin: "CFO", ainews: "whoever on the team it fits", ai_repo: "whoever on the team it fits", ai_mcp: "whoever owns that business tool" };
 export const isAiNews = (id: string) => id === AI_NEWS || (AI_ROLE_TOPICS as readonly string[]).includes(id);
 export const AI_NEWS_FLOOR = 3;
 export const AI_NEWS_FLOOR_WEIGHT = 0.6;
@@ -83,19 +92,20 @@ export const AI_NEWS_FLOOR_WEIGHT = 0.6;
 export function plan(p: Profile, now = new Date()): PlanEntry[] {
   const act = p.topics.filter((t) => t.weight >= MIN_WEIGHT).sort((a, b) => b.weight - a.weight).slice(0, MAX_TOPICS);
   const sum = act.reduce((s, t) => s + t.weight, 0) || 1;
-  const raw = act.map((t) => (ISSUE_SIZE * t.weight) / sum);
+  const size = p.size ?? ISSUE_SIZE;
+  const raw = act.map((t) => (size * t.weight) / sum);
   const slots = raw.map((r) => Math.max(1, Math.floor(r)));
   const total = () => slots.reduce((a, b) => a + b, 0);
-  while (total() < ISSUE_SIZE && act.length) {
+  while (total() < size && act.length) {
     let i = 0, best = -Infinity;
     raw.forEach((r, j) => { if (r - slots[j] > best) { best = r - slots[j]; i = j; } });
     slots[i]++;
   }
-  while (total() > ISSUE_SIZE) slots[slots.indexOf(Math.max(...slots))]--;
+  while (total() > size) slots[slots.indexOf(Math.max(...slots))]--;
   // AI news leads: while its weight is at least AI_NEWS_FLOOR_WEIGHT it gets half the issue,
   // taken one slot at a time from the largest other topic (never below 1).
   const ai = act.findIndex((t) => t.id === AI_NEWS);
-  if (ai >= 0 && act[ai].weight >= AI_NEWS_FLOOR_WEIGHT) {
+  if (ai >= 0 && !p.size && act[ai].weight >= AI_NEWS_FLOOR_WEIGHT) {
     while (slots[ai] < AI_NEWS_FLOOR) {
       let j = -1;
       slots.forEach((n, k) => { if (k !== ai && n > 1 && (j < 0 || n > slots[j])) j = k; });
@@ -108,13 +118,15 @@ export function plan(p: Profile, now = new Date()): PlanEntry[] {
     if (isAiNews(t.id)) {
       let query = t.id === AI_NEWS
         ? `launch announcement of a newly released AI model, product, developer tool, agent framework, API or feature`
+        : t.id === "ai_repo" ? `GitHub repository of a new ${t.phrase}, released or trending this month`
+        : t.id === "ai_mcp" ? `announcement or repository of a new ${t.phrase}`
         : `launch announcement of a newly released ${t.phrase}`;
       if (t.mods.length) query += `, ${t.mods.join(", ")}`;
       if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
-      let objective = `Only launches: a page announcing or reporting that a specific AI model, product, tool, API or feature was released in the last two weeks, ideally from the company that shipped it. A ${p.stage} founder building ${p.sector} forwards it to the teammate who can use it.`;
+      let objective = `Only launches: a page announcing or reporting that a specific AI model, product, tool, API or feature was released in the last month, ideally from the company that shipped it. A ${p.stage} founder building ${p.sector} forwards it to the teammate who can use it.`;
       if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
       objective += " Exclude commentary, analysis, opinion, predictions, funding news, explainers, listicles and vendor landing pages.";
-      return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid] };
+      return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid], ...(t.id === "ai_repo" ? { includeDomains: ["github.com"] } : {}) };
     }
     let query = `${STYLES[p.style][1]} for ${p.stage} ${p.sector} founders about ${t.phrase}`;
     if (t.mods.length) query += `, ${t.mods.join(", ")}`;

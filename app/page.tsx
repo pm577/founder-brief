@@ -20,7 +20,7 @@ export default function Survey() {
 
   async function quick() {
     setBusy(true); setErr("");
-    const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stage: "seed", sector: "B2B SaaS for HR and people analytics", focus: "", topics: ["ai_eng", "ai_gtm", "ai_fin"], style: "tactical", email: "" }) });
+    const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stage: "seed", sector: "TheAgentCompany, a software company building AI agents (github.com/TheAgentCompany)", focus: "", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", email: "", team: "sample" }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Something went wrong"); setBusy(false); }
   }
@@ -37,8 +37,8 @@ export default function Survey() {
     <Header step={0} />
     <main><div className="w" style={{ maxWidth: 760 }}>
       <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
-        <h2 style={{ fontSize: 24 }}>New AI launches, sent to the right teammate</h2>
-        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>You see one AI launch at a time and press Yes or No. Yes sends it to the teammate who should know. No teaches your feed.</p>
+        <h2 style={{ fontSize: 24 }}>The 3 AI things your team needs to know right now</h2>
+        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>For the manager of TheAgentCompany: one new AI launch, one GitHub repo and one MCP server, each with why it adds value to the company. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
         <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={quick}>{busy ? "Searching the web for this week's AI news…" : "Start"}</button>
         {err && <div className="status err">{err}</div>}
       </section>

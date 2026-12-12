@@ -25,7 +25,7 @@ const stub = http.createServer((req, res) => {
     if (req.url.startsWith("/v1/messages")) {
       const p = JSON.stringify(j.messages);
       const out = p.includes("librarian") ? { items: [0, 1, 2, 3].map((i) => ({ i, relevance: "Stub relevance.", suggestion: "Stub suggestion.", lens: "Stub lens." })) }
-        : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
+        : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway.", use: "Try it on one workflow.", value: "Saves a few hours a month (estimate).", score: 8 }] }
         : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
         : p.includes("smallest thing") ? { spec: { name: "Stub onboarding pilot", problem: "p", reference: "r", steps: ["a", "b", "c"], firstWeek: "w", metric: "m", risks: ["x"] }, html: "<!doctype html><html><body><div>stub prototype</div></body></html>" }
         : {};
@@ -67,17 +67,18 @@ try {
     const lead = ap[0], other = ap.find((p) => p.id !== "ainews");
     const age = (d) => (Date.now() - Date.parse(d)) / 864e5;
     expect(lead?.id === "ainews" && lead.n >= 3 && /AI model/.test(lead.query), `"New in AI" leads the issue (${lead?.id} n=${lead?.n})`);
-    expect(lead && age(lead.startPublishedDate) <= 15 && other && age(other.startPublishedDate) > 30, "AI news keeps a 14-day window while other topics use the profile window");
+    expect(lead && age(lead.startPublishedDate) <= 31 && other && age(other.startPublishedDate) > 45, "AI news keeps a 30-day window while other topics use the profile window");
   }
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
   expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
   {
-    const q = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS", topics: ["ai_eng", "ai_gtm", "ai_fin"], style: "tactical", focus: "", email: "" });
-    await call("POST", `/api/founders/${q.j.id}/team`, { action: "sample" });
-    const qt = (await call("GET", `/api/founders/${q.j.id}/team`)).j;
-    const qi = (await call("GET", `/api/founders/${q.j.id}`)).j.issues[0].items;
-    expect(qi.length === 6 && qi.every((a) => a.topic.startsWith("ai_")), `Start issue is all role AI news (${qi.map((a) => a.topic).join(",")})`);
-    expect(qt.suggestions.length === 6 && qt.suggestions.every((s, k) => s && s.to === { ai_eng: "ali", ai_gtm: "jonas", ai_fin: "sara" }[qi[k].topic]), `every Start card can be forwarded (${qt.suggestions.map((s) => s?.to).join(",")})`);
+    const q = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample" });
+    const qf = (await call("GET", `/api/founders/${q.j.id}`)).j;
+    const qi = qf.issues[0].items;
+    expect(qi.length === 6 && ["ainews", "ai_repo", "ai_mcp"].every((t) => qi.filter((a) => a.topic === t).length === 2), `Start issue: 2 launches, 2 repos, 2 MCP servers (${qi.map((a) => a.topic).join(",")})`);
+    expect(qi.filter((a) => a.topic === "ai_repo").every((a) => a.domain === "github.com"), "repo cards come from github.com");
+    expect(qf.team?.length === 3 && qi[0].value && typeof qi[0].score === "number", "Start loads the team and each card has a value line and score");
+    expect((await call("GET", `/f/${q.j.id}/go`)).status === 200, "manager top-3 page renders");
   }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);

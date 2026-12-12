@@ -25,7 +25,8 @@ export async function runPlan(p: Profile, plan: PlanEntry[], seen: string[]) {
         objective: x.objective,
         numResults: x.n * 2 + 4, // headroom for dedupe against earlier issues
         startPublishedDate: x.startPublishedDate,
-        excludeDomains: x.excludeDomains.length ? x.excludeDomains : undefined,
+        excludeDomains: x.includeDomains ? undefined : x.excludeDomains.length ? x.excludeDomains : undefined,
+        includeDomains: x.includeDomains,
         contents: { highlights: true },
       }),
     ),
