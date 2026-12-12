@@ -134,11 +134,11 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: Rerun 0.46 (11 Dec) writes recordings and layouts into a Rerun catalog from Python, and LeRobot already installs Rerun.",
       "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, without Qualia building a viewer.",
-      "Qualia shows up inside a tool the customer opens every day.",
+      "Your call, not Matan's: a custom episode viewer is ~6 weeks of frontend. This release lets you cut it from the roadmap before it starts.",
     ], score: 9,
   }),
   item({
-    title: "Podcast: 1,000 curated robot hours beat a million. Qualia can tell the customer which of their 4,000 hours count",
+    title: "An Innodata VP said on record that 1,000 curated robot hours beat a million. Quote him, not yourself, in the 4,000-hour answer",
     url: "https://machineminds.buzzsprout.com/2212148/episodes/20206731-why-1-000-hours-of-data-beats-a-million-with-frank-tanner", domain: "machineminds.buzzsprout.com", date: "2026-12-02",
     topic: "ainews", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.mm,
     target: { hours: 16, text: "~2 days saved on the customer's data-quality answer, plus a repeatable audit offer" },
@@ -148,7 +148,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: Innodata's VP of Robotics said on record (2 Dec) that curated data beats volume, so the claim no longer rests on Qualia alone.",
       "Impact: the customer gets their own usable-hours number next to an outside benchmark, and every new pilot can be offered the same data audit.",
-      "A day of Adrian's evaluation work plus one listen.",
+      "Why it lands: a buyer discounts the vendor saying 'quality beats volume'. The same line from a data-labelling company's VP of Robotics is evidence.",
     ], score: 8,
   }),
   // "Show more": precomputed, opened from the done screen. Same shape: message → release → impact → person.
@@ -163,7 +163,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 3 Dec a public test put a number on bad robot data: 36.5 points of success lost, and the training run never complained.",
       "Impact: the 'just train on everything' objection becomes a slide, not a debate.",
-      "Jonathan sits between the robot-ML team and product, so he can turn the rerun into a demo.",
+      "The non-obvious part: the bad run looked healthy. Loss curves gave no warning, which is the case for checking data before training, not after.",
     ], score: 7,
   }),
   item({
@@ -176,7 +176,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Adrian runs the pilot's pi0.5 through vla.cpp INT8 on an Orin and compares actions and latency.",
     why: [
       "What changed: on 9 Dec vla.cpp shipped INT8 pi0.5 and fused CUDA kernels that cut Jetson AGX Orin latency 23 to 40% with identical actions.",
-      "Impact: the pilot keeps its hardware, and Qualia looks like the team that fixed it.",
+      "Impact: the pilot keeps the Jetson it already owns instead of budgeting a bigger box, and that budget can go to Qualia instead.",
       "Adrian already deploys policies to edge devices, so this is his call to make.",
     ], score: 6,
   }),
@@ -190,7 +190,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Artur runs tonight's RoboTwin sweep with LoongForge's published pi0.5 recipe and compares the numbers.",
     why: [
       "What changed: on 11 Dec LoongForge published parallel evaluation recipes for pi0.5 on RoboTwin, 23.2x faster end to end.",
-      "Impact: more recipes tested per week means customer tasks reach 99% sooner.",
+      "Impact: evaluation stops being the bottleneck. Several recipes a day instead of one means Qualia's data checks get tested against more policies per pilot week.",
       "It also reads LeRobot v3 data, which Qualia already exports.",
     ], score: 5,
   }),
