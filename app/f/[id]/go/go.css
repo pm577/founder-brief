@@ -66,3 +66,4 @@
 .go-target small{font-size:11px;color:var(--mute)}
 .go-total{font-size:15px}
 .go-note{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mute);text-align:left;text-wrap:pretty}
+.go-done .go-wide+.go-wide{margin-top:8px}

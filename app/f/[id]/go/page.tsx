@@ -21,6 +21,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [f, setF] = useState<Founder | null>(null);
   const [tv, setTv] = useState<TeamView | null>(null);
+  const [more, setMore] = useState(false); // scripted months open with the top 3; "Show more" opens the rest
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
@@ -39,7 +40,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     if (!a.ok) { setErr("This brief doesn't exist."); return; }
     let t: TeamView = await (await fetch(`/api/founders/${id}/team`, { cache: "no-store" })).json();
     if (!t.team?.length) t = await (await fetch(`/api/founders/${id}/team`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "sample" }) })).json();
-    setF(await a.json()); setTv(t); setAns([]);
+    setF(await a.json()); setTv(t); setAns([]); setMore(false);
   }, [id]);
   useEffect(() => { load(); }, [load]);
 
@@ -48,10 +49,11 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   // One per kind (launch, repo, MCP) first, then the rest; highest relevance first, search order breaks ties.
   const order = useMemo(() => {
     const ranked = items.map((_, k) => k).sort((x, y) => (items[y].score ?? 0) - (items[x].score ?? 0) || x - y);
-    if (items.every((x) => x.basis)) return ranked.slice(0, TOP); // scripted month: already news first
+    if (items.every((x) => x.basis)) return ranked.slice(0, more ? ranked.length : 3); // scripted month: top 3, the rest behind "Show more"
     const firsts = ranked.filter((k, n) => ranked.findIndex((j) => items[j].topic === items[k].topic) === n);
     return [...firsts, ...ranked.filter((k) => !firsts.includes(k))].slice(0, TOP);
-  }, [items]);
+  }, [items, more]);
+  const extra = items.every((x) => x.basis) && !more ? items.length - order.length : 0;
   const i = ans.length;
   const idx = order[i];
   const item = idx === undefined ? undefined : items[idx];
@@ -172,7 +174,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
           {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{span(hours)}</b>.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
-          <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
+          {extra > 0 && <button type="button" className="go-yes go-wide" onClick={() => setMore(true)}>Show {extra} more for you and your team</button>}
+          <button type="button" className={extra > 0 ? "go-no go-wide" : "go-yes go-wide"} disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
         </section>
       )}
