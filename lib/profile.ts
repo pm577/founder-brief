@@ -1,0 +1,167 @@
+// Profile model, query planning and the deterministic feedback rules.
+// Every change to a profile goes through here and produces a ProfileEvent,
+// which is what the "what changed and why" view renders.
+
+export const TOPICS = {
+  fundraising: ["Fundraising", "raising a round and managing investors"],
+  hiring: ["Hiring", "hiring the first key employees"],
+  pricing: ["Pricing", "pricing and packaging"],
+  gtm: ["Go-to-market", "go-to-market and early sales"],
+  pmf: ["Product-market fit", "finding product-market fit"],
+  ai: ["AI tooling", "using AI agents and tooling in a startup"],
+  ops: ["Runway & finance", "runway, burn and finance operations"],
+  leadership: ["Leadership", "founder leadership and managing a growing team"],
+} as const;
+export type TopicKey = keyof typeof TOPICS;
+
+export const STYLES = {
+  tactical: ["Tactical playbooks", "step-by-step playbook"],
+  data: ["Data & benchmarks", "data-backed benchmark or research"],
+  stories: ["Founder stories", "first-person founder essay"],
+  news: ["News", "recent news analysis"],
+} as const;
+export type StyleKey = keyof typeof STYLES;
+
+export const REASONS = {
+  generic: "Too generic",
+  stage: "Wrong stage",
+  knew: "Already knew it",
+  source: "Don't trust the source",
+  topic: "Not interested in topic",
+} as const;
+export type Reason = keyof typeof REASONS;
+export type Vote = "up" | "more" | "down";
+
+export type Topic = { id: string; label: string; phrase: string; weight: number; mods: string[]; anchor: string | null };
+export type Profile = {
+  stage: string; sector: string; style: StyleKey; recency: number;
+  prefer: string[]; avoid: string[]; topics: Topic[];
+};
+export type PlanEntry = { id: string; label: string; n: number; query: string; objective: string; startPublishedDate: string; excludeDomains: string[] };
+export type Item = {
+  title: string; url: string; domain: string; date: string | null; text: string; take: string;
+  topic: string; topicLabel: string; preferred: boolean;
+  vote?: Vote | null; reason?: Reason | null;
+};
+export type ProfileEvent = { field: string; before: string; after: string; why: string; topic?: string; source: "rule" | "free_text" };
+export type Issue = { no: number; at: string; plan: PlanEntry[]; items: Item[]; notes: string[]; events: ProfileEvent[]; free?: string };
+export type Founder = { id: string; name: string; email: string | null; profile: Profile; issues: Issue[]; seen: string[]; snapshots: Profile[] };
+
+export const ISSUE_SIZE = 6;
+export const MAX_TOPICS = 4;
+export const MIN_WEIGHT = 0.2;
+
+export const clamp = (x: number) => Math.max(0, Math.min(1, Math.round(x * 100) / 100));
+export const domainOf = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return ""; } };
+
+export type Survey = { stage: string; sector: string; topics: TopicKey[]; style: StyleKey; focus: string };
+
+export function newProfile(s: Survey): Profile {
+  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: 0.7, mods: [], anchor: null }));
+  const f = s.focus.trim();
+  if (f) topics.unshift({ id: "focus", label: "This month: " + f.slice(0, 40), phrase: f, weight: 0.8, mods: [], anchor: null });
+  return { stage: s.stage, sector: s.sector.trim() || "startup", style: s.style, recency: 60, prefer: [], avoid: [], topics };
+}
+
+// Largest-remainder allocation of ISSUE_SIZE slots across the top topics.
+export function plan(p: Profile, now = new Date()): PlanEntry[] {
+  const act = p.topics.filter((t) => t.weight >= MIN_WEIGHT).sort((a, b) => b.weight - a.weight).slice(0, MAX_TOPICS);
+  const sum = act.reduce((s, t) => s + t.weight, 0) || 1;
+  const raw = act.map((t) => (ISSUE_SIZE * t.weight) / sum);
+  const slots = raw.map((r) => Math.max(1, Math.floor(r)));
+  const total = () => slots.reduce((a, b) => a + b, 0);
+  while (total() < ISSUE_SIZE && act.length) {
+    let i = 0, best = -Infinity;
+    raw.forEach((r, j) => { if (r - slots[j] > best) { best = r - slots[j]; i = j; } });
+    slots[i]++;
+  }
+  while (total() > ISSUE_SIZE) slots[slots.indexOf(Math.max(...slots))]--;
+  const since = new Date(now.getTime() - p.recency * 864e5).toISOString().slice(0, 10);
+  return act.map((t, i) => {
+    let query = `${STYLES[p.style][1]} for ${p.stage} ${p.sector} founders about ${t.phrase}`;
+    if (t.mods.length) query += `, ${t.mods.join(", ")}`;
+    if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
+    let objective = `Find pieces a ${p.stage} founder building ${p.sector} can act on this week.`;
+    if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
+    objective += " Exclude generic listicles and vendor landing pages.";
+    return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: since, excludeDomains: [...p.avoid] };
+  }).filter((x) => x.n > 0);
+}
+
+export const RULES: [string, string][] = [
+  ["Useful", "topic weight +0.15, source domain added to preferred"],
+  ["More like this", "topic weight +0.30, the item's title becomes an anchor in that topic's query"],
+  ["Too generic", "adds 'specific numbers and named companies' to that topic's query"],
+  ["Wrong stage", "pins the founder's stage into that topic's query"],
+  ["Already knew it", "recency window halves (min 7 days), adds 'non-obvious' to the query"],
+  ["Don't trust the source", "domain goes to Exa's excludeDomains"],
+  ["Not interested", `topic weight -0.35; under ${MIN_WEIGHT} it gets no slots`],
+  ["Every issue", `top ${MAX_TOPICS} topics by weight share ${ISSUE_SIZE} slots; sent URLs never repeat`],
+  ["Free text", "Claude maps it to boost / add / drop, clamped to ±0.4, quoted as the reason"],
+];
+
+// Mutates p, returns the events. Deterministic: same feedback, same result.
+export function applyVotes(p: Profile, items: Item[]): ProfileEvent[] {
+  const log: ProfileEvent[] = [];
+  const ev = (e: Omit<ProfileEvent, "source">) => log.push({ ...e, source: "rule" });
+  const addMod = (t: Topic, m: string, why: string) => { if (!t.mods.includes(m)) { t.mods.push(m); ev({ field: `${t.label} query`, before: "", after: "+ " + m, why, topic: t.id }); } };
+  const shift = (t: Topic, d: number, why: string) => { const b = t.weight; t.weight = clamp(t.weight + d); if (b !== t.weight) ev({ field: `${t.label} weight`, before: String(b), after: String(t.weight), why, topic: t.id }); };
+
+  for (const a of items) {
+    const t = p.topics.find((x) => x.id === a.topic);
+    if (!t || !a.vote) continue;
+    const by = `You marked “${a.title.slice(0, 70)}”`;
+    if (a.vote === "up") {
+      shift(t, 0.15, `${by} useful`);
+      if (a.domain && !p.prefer.includes(a.domain) && !p.avoid.includes(a.domain)) { p.prefer.push(a.domain); ev({ field: "Preferred sources", before: "", after: "+ " + a.domain, why: `${by} useful` }); }
+    } else if (a.vote === "more") {
+      shift(t, 0.3, `${by} “more like this”`);
+      const ob = t.anchor; t.anchor = a.title.slice(0, 90);
+      ev({ field: `${t.label} query anchor`, before: ob ?? "none", after: t.anchor, why: `${by} “more like this”`, topic: t.id });
+    } else {
+      const r = a.reason ?? "topic";
+      if (r === "topic") shift(t, -0.35, `${by} “not interested in topic”` + (t.weight - 0.35 < MIN_WEIGHT ? "; it drops out of the next issue" : ""));
+      if (r === "generic") addMod(t, "with specific numbers and named companies", `${by} too generic`);
+      if (r === "stage") addMod(t, `written for ${p.stage} stage, not later-stage companies`, `${by} wrong stage`);
+      if (r === "knew") {
+        const b = p.recency; p.recency = Math.max(7, Math.round(p.recency / 2));
+        if (b !== p.recency) ev({ field: "Recency window", before: `${b} days`, after: `${p.recency} days`, why: `${by} “already knew it”` });
+        addMod(t, "non-obvious or contrarian", `${by} “already knew it”`);
+      }
+      if (r === "source" && a.domain && !p.avoid.includes(a.domain)) {
+        p.avoid.push(a.domain); p.prefer = p.prefer.filter((d) => d !== a.domain);
+        ev({ field: "Excluded sources", before: "", after: "+ " + a.domain, why: `${by}: don't trust the source` });
+      }
+    }
+  }
+  return log;
+}
+
+export type FreeDelta = { boost: { id: string; delta: number }[]; add: { label: string; phrase: string; weight: number }[]; drop: { id: string }[] };
+
+export function applyFree(p: Profile, free: string, d: FreeDelta): ProfileEvent[] {
+  const why = `You wrote: “${free.slice(0, 120)}”`;
+  const log: ProfileEvent[] = [];
+  const lim = (x: number) => Math.max(-0.4, Math.min(0.4, x));
+  for (const b of d.boost) {
+    const t = p.topics.find((x) => x.id === b.id); if (!t) continue;
+    const o = t.weight; t.weight = clamp(t.weight + lim(b.delta));
+    log.push({ field: `${t.label} weight`, before: String(o), after: String(t.weight), why, topic: t.id, source: "free_text" });
+  }
+  d.add.slice(0, 2).forEach((x, i) => {
+    const id = `free${Date.now()}${i}`, w = clamp(x.weight || 0.75), label = x.label.slice(0, 40);
+    p.topics.push({ id, label, phrase: x.phrase.slice(0, 120), weight: w, mods: [], anchor: null });
+    log.push({ field: "New topic", before: "", after: `${label} (${w})`, why, topic: id, source: "free_text" });
+  });
+  for (const x of d.drop) {
+    const t = p.topics.find((y) => y.id === x.id); if (!t) continue;
+    const o = t.weight; t.weight = clamp(t.weight - 0.4);
+    log.push({ field: `${t.label} weight`, before: String(o), after: String(t.weight), why, topic: t.id, source: "free_text" });
+  }
+  return log;
+}
+
+export function removalReason(p: Profile, id: string) {
+  const t = p.topics.find((x) => x.id === id);
+  return t && t.weight < MIN_WEIGHT ? `weight under ${MIN_WEIGHT}` : `no longer in the top ${MAX_TOPICS} topics by weight`;
+}
