@@ -13,7 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
-import { deptOf, DEPT_START, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
+import { FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
@@ -46,8 +46,6 @@ export default function Onboard() {
   const [people, setPeople] = useState<OrgPerson[]>([]);
   const [shown, setShown] = useState(0);
   const [err, setErr] = useState("");
-  const [add, setAdd] = useState({ name: "", role: "" });
-  const [editing, setEditing] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -130,17 +128,6 @@ export default function Onboard() {
   }, [phase, shown, order.length]);
   const reveal = useMemo(() => (phase === "build" ? new Set(order.slice(0, Math.max(1, shown))) : undefined), [phase, order, shown]);
 
-  const set = (id: string, patch: Partial<OrgPerson>) => setPeople((ps) => ps.map((x) => (x.id === id ? { ...x, ...patch } : x)));
-  const setRole = (id: string, role: string) => { if (id === FOUNDER_ID) return set(id, { role }); const dept = deptOf(role); set(id, { role, dept, ...DEPT_START[dept] }); };
-  const remove = (id: string) => setPeople((ps) => ps.filter((x) => x.id !== id).map((x) => (x.manager === id ? { ...x, manager: ps.find((p) => p.id === id)?.manager ?? FOUNDER_ID } : x)));
-  function addPerson(e: React.FormEvent) {
-    e.preventDefault(); if (!add.name.trim() || !add.role.trim()) return;
-    let id = sid(add.name); while (people.some((x) => x.id === id)) id += "-2";
-    const dept = deptOf(add.role);
-    setPeople((ps) => [...ps, { id, name: add.name.trim(), role: add.role.trim(), dept, manager: FOUNDER_ID, ...DEPT_START[dept], tools: TOOLS_FOR[dept] }]);
-    setAdd({ name: "", role: "" });
-  }
-  const below = (id: string): Set<string> => { const s = new Set([id]); let grew = true; while (grew) { grew = false; for (const x of people) if (x.manager && s.has(x.manager) && !s.has(x.id)) { s.add(x.id); grew = true; } } return s; };
 
   async function confirm() {
     if (!res) return;
@@ -215,44 +202,14 @@ export default function Onboard() {
         <div className="ob-teambar">
           <p className="go-how" aria-live="polite">
             {phase === "build" ? `Drawing your team: ${Math.max(0, Math.min(shown, order.length) - 1)} of ${n}…`
-              : res?.source === "demo" ? res.notes.at(-1) : `Your team at ${company}: ${n} people.`}
+              : `Your team at ${company}: ${n} people, from their public profiles.`}
           </p>
           {phase !== "build" && <>
-            <button type="button" className="go-link" onClick={() => setEditing((e) => !e)}>{editing ? "Done editing" : "Edit"}</button>
             <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
           </>}
         </div>
         {err && <p className="err">{err}</p>}
-        <div className={editing ? "ob-grid" : ""}>
-          <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
-          {editing && phase !== "build" && (
-            <aside className="go-card ob-edit">
-              <p className="mute">Reporting lines aren't public, so they're guessed from titles.</p>
-              <ul className="ob-list">
-                {people.map((x) => (
-                  <li key={x.id}>
-                    <div className="ob-row">
-                      <b>{x.id === FOUNDER_ID ? `${x.name} (you)` : x.name}</b>
-                      {x.url && <a className="mute" href={x.url} target="_blank" rel="noreferrer">source</a>}
-                      {x.id !== FOUNDER_ID && <button type="button" className="go-link" onClick={() => remove(x.id)} aria-label={`Remove ${x.name}`}>Remove</button>}
-                    </div>
-                    <div className="ob-row">
-                      <input type="text" value={x.role} onChange={(e) => setRole(x.id, e.target.value)} aria-label={`${x.name}'s title`} />
-                      {x.id !== FOUNDER_ID && <select value={x.manager ?? FOUNDER_ID} onChange={(e) => set(x.id, { manager: e.target.value })} aria-label={`${x.name} reports to`}>
-                        {people.filter((m) => !below(x.id).has(m.id)).map((m) => <option key={m.id} value={m.id}>reports to {m.id === FOUNDER_ID ? "you" : m.name.split(" ")[0]}</option>)}
-                      </select>}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-              <form className="ob-add" onSubmit={addPerson}>
-                <input type="text" placeholder="Name" value={add.name} onChange={(e) => setAdd((a) => ({ ...a, name: e.target.value }))} aria-label="New person's name" />
-                <input type="text" placeholder="Title" value={add.role} onChange={(e) => setAdd((a) => ({ ...a, role: e.target.value }))} aria-label="New person's title" />
-                <button type="submit" className="go-no">Add</button>
-              </form>
-            </aside>
-          )}
-        </div>
+        <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
       </>)}
     </main>
   );
