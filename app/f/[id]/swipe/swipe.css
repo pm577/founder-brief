@@ -22,3 +22,8 @@
 .sw-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;max-width:min(560px,90vw);z-index:10}
 aside input{margin-bottom:8px}
 @media(max-width:640px){.sw-btns{grid-template-columns:1fr 1fr}.sw-stage{min-height:380px}}
+.sw-mode{margin-bottom:10px}
+.sw-task{font-size:.85rem;color:var(--mute);background:var(--alt);border-radius:var(--r);padding:6px 10px;margin-bottom:8px}
+.sw-task b{color:var(--ink)}
+.sw-empty .sw-row{margin:10px 0;align-items:center}
+.sw-empty input{flex:1;margin:0}
