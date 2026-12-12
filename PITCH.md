@@ -1,4 +1,4 @@
-# Founder brief: pitch notes
+# Relay: pitch notes
 
 ## YC pitch (12 Dec 2026)
 
@@ -6,11 +6,11 @@
 **Matches new AI tools to your team's real problems** (49 characters)
 
 ### Two-sentence pitch (YC format)
-**Founder Brief reads a startup's Slack, email, Notion, GitHub and calendar, finds the problems the team keeps complaining about, and each week shows the founder the new AI tools that fix them. When the sales lead writes on Slack that call notes take an hour, the founder gets a tool that writes them, taps yes, and the sales lead has it that day.**
+**Relay reads a startup's Slack, email, Notion, GitHub and calendar, finds the problems the team keeps complaining about, and each week shows the founder the new AI tools that fix them. When the sales lead writes on Slack that call notes take an hour, the founder gets a tool that writes them, taps yes, and the sales lead has it that day.**
 
 Built on YC's "Format 1": sentence one says what we do, sentence two gives an example (Airbnb's is the model). It starts with the company name, uses no "you" (that would make it a customer pitch), avoids jargon such as "platform" and "delegation", and creates a picture an investor can repeat back. It covers half the product on purpose; the moat and the outcome data are for the follow-up questions.
 
-Alternate (Format 2, problem then how): Founder Brief tells startup founders which new AI tools fix problems their own team has written about. We read the company's Slack, email, Notion, GitHub and calendar, match each complaint to this week's launches, and send the tool to the teammate who owns the problem.
+Alternate (Format 2, problem then how): Relay tells startup founders which new AI tools fix problems their own team has written about. We read the company's Slack, email, Notion, GitHub and calendar, match each complaint to this week's launches, and send the tool to the teammate who owns the problem.
 
 Sources: Michael Seibel (2016), "How to Pitch Your Company" (YC partners rework the two-sentence pitch "every group office hours for the entire batch"; the Email Test), https://www.ycombinator.com/blog/how-to-pitch-your-company. Kevin Hale (2019), "How to Pitch Your Startup" (lead with what, not why or how), https://www.ycombinator.com/library/6q-how-to-pitch-your-startup. The two formats and the common mistakes come from "YC Pitch & Deal Structure 101", a copy of YC batch material hosted by a third party, https://3cubed.vc/documents/YC-PDS101.pdf.
 
@@ -68,7 +68,7 @@ The metric that matters: **tools adopted and still used after 30 days**, not car
 - **Denmark is small.** It is the test market, not the market. The product is language-agnostic from day one.
 
 ### 60-second Demo Day script (≈140 words; speak slowly)
-> We're Founder Brief. Every Monday we tell a founder which three new AI tools fix a problem their team actually has, and hand each one to the right person.
+> We're Relay. Every Monday we tell a founder which three new AI tools fix a problem their team actually has, and hand each one to the right person.
 >
 > Hundreds of AI tools launch every week. Founders read about them, but nobody connects a launch to the Slack thread where sales said CRM notes take an hour per call.
 >
@@ -78,7 +78,7 @@ The metric that matters: **tools adopted and still used after 30 days**, not car
 >
 > Every yes and no tells us which tool gets adopted by which role. No one else has that data.
 >
-> Founder Brief: AI launches, matched to your team's problems.
+> Relay: AI launches, matched to your team's problems.
 
 ### Vertebrae (what an investor should remember)
 1. Three new AI tools a week, each tied to a dated problem in your own company.
