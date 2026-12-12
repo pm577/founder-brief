@@ -149,9 +149,9 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
             <blockquote>{item.basis.quote}</blockquote>
             <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {item.basis.date}</figcaption>
           </figure>}
+          {item.target && <p className="go-target"><span>We believe this will provide</span> {item.target.text}<small>Relay estimate</small></p>}
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">{item.domain === "github.com" ? item.url.replace("https://", "") : item.domain}</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
-          {item.target && <p className="go-target"><span>We believe this will provide</span> {item.target.text}<small>Relay estimate</small></p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
