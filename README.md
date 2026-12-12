@@ -12,6 +12,10 @@ npm run dev                     # http://localhost:3000
 
 Locally, state is kept in `data/db.json`. To deploy, run `supabase.sql` in a Supabase project, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then deploy to Vercel. Email is optional: set `RESEND_API_KEY`, `RESEND_FROM` and `APP_URL`.
 
+## Checks
+
+`npm run check` runs the typecheck, a production build and `scripts/smoke.mjs`. The smoke test stubs Exa and Claude and walks the whole flow: survey, issue 1, email vote, team, delegation, integrations dry run, pulse check, and the issue 2 change list. CI runs the same on every PR, and a PR merges only when it passes.
+
 ## How the loop works
 
 - `lib/profile.ts` holds everything that decides what changes. The profile holds topic weights, per-topic query modifiers, a "more like this" anchor, a recency window, and preferred and excluded domains. `plan()` turns it into one Exa query per topic. The top 4 topics share 6 slots, allocated by largest remainder. `applyVotes()` holds the fixed rules. Each rule writes a `ProfileEvent` (field, before, after, why), and those events are the "what changed and why" list.
@@ -30,11 +34,15 @@ Everything lives in `lib/integrations/` and `app/api/integrations/`. Each integr
 | Notion archive | channel | `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID` | Creates one child page per issue, items plus changes, via the markdown body (Notion-Version 2026-03-11) |
 | Email | channel | `RESEND_API_KEY`, `RESEND_FROM` | Wraps the existing Resend sender |
 | Google Calendar | source | `GCAL_ICS_URL` | Reads the next 14 days from the calendar's secret iCal address and proposes topic boosts |
+| GitHub | source | `EXA_API_KEY`; `GITHUB_USER` or `input.github` skips the search; `GITHUB_TOKEN` optional | Exa finds the founder's GitHub account from name, company and site; their repos pushed in the last 30 days drive topic boosts |
+| Websites | source | `EXA_API_KEY`, `FOUNDER_SITE_URL` or `input.site` | Exa reads the company site plus up to 4 subpages (pricing, careers, about, product); `input.reads` adds the sites the founder reads to preferred sources |
 
 - `POST /api/integrations/deliver/[id]` with `{"channels":["slack","notion"],"dry":true}` delivers the latest issue.
-- `POST /api/integrations/context/[id]` with `{"sources":["calendar"]}` previews changes; add `"apply":true` to write them. Applied events go to `pendingContext` and head the next issue's change list. `"sample":true` uses a demo week instead of the real calendar.
+- `POST /api/integrations/context/[id]` with `{"sources":["calendar"]}` previews changes; add `"apply":true` to write them. Applied events go to `pendingContext` and head the next issue's change list. `"sample":true` uses demo data instead of the real source. `"input"` carries opt-in values: `{"github":"login","site":"acme.com","company":"Acme","reads":["lennysnewsletter.com"]}`.
 
-Calendar rules are deterministic, like the feedback rules: event titles are matched against fixed keyword lists per topic (`KEYWORDS` in `calendar.ts`). Each matching event adds 0.1 to an existing topic, capped at +0.2; a topic the founder doesn't have is added at 0.55 once two events match. Reasons name the keyword and count, never the meeting title, and titles are not stored. Applied at most once per issue. Limits: recurring events count once, and times with a TZID are read as UTC (fine for a 14-day window).
+Context rules are deterministic, like the feedback rules, and shared by every source (`lib/integrations/rules.ts`): each text (an event title, a repo's name, description and topics, a page of the company site) is matched against fixed keyword lists per topic. Each matching text adds 0.1 to an existing topic, capped at +0.2; a topic the founder doesn't have is added at 0.55 once two events match. Reasons name the keyword and count, never the meeting title or page text, and that text is not stored. Applied at most once per issue. Limits: recurring events count once, and times with a TZID are read as UTC (fine for a 14-day window).
+
+GitHub discovery: Exa searches github.com for the founder (name from the survey, plus `company` and `site`). Each candidate account is checked against GitHub's own profile; a match on the profile's website, name or company marks it verified. Exactly one verified candidate is used straight away, and the change list says which account and why. Otherwise the response has `mode: "confirm"` and a `candidates` list for the founder to pick from, and nothing changes until they send `input.github`. Website pages are fetched by Exa, never by this server, so a pasted URL can't make the app call internal addresses.
 
 Adding an integration is one file that implements `Channel` or `Source` from `lib/integrations/types.ts`, registered in `lib/integrations/index.ts`.
 

@@ -1,0 +1,96 @@
+// End-to-end smoke test with stubbed Exa and Claude. Run after `next build`:
+//   node scripts/smoke.mjs
+// Starts a stub API on :4010 and the app on :3099 with a throwaway data dir,
+// then walks survey -> issue 1 -> team + delegation -> integrations (dry run)
+// -> pulse check -> issue 2 change list. Exits non-zero on the first failure.
+import http from "node:http";
+import { spawn } from "node:child_process";
+import { mkdtempSync, cpSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+const APP = "http://localhost:3099";
+let n = 0;
+const stub = http.createServer((req, res) => {
+  let b = ""; req.on("data", (c) => (b += c)); req.on("end", () => {
+    const j = b ? JSON.parse(b) : {};
+    res.setHeader("content-type", "application/json");
+    if (req.url.startsWith("/search") || req.url.startsWith("/contents")) {
+      n++;
+      const num = j.numResults ?? (j.urls?.length || j.ids?.length || 2);
+      return res.end(JSON.stringify({ requestId: "r", results: Array.from({ length: num }, (_, i) => ({
+        id: `${n}-${i}`, title: `Article ${n}-${i} about sales pricing hiring`, url: `https://site${i % 3}.com/p${n}-${i}`,
+        publishedDate: "2026-12-01", highlights: ["First sentence. Second sentence."], text: "Bio text about sales and pricing." })) }));
+    }
+    if (req.url.startsWith("/v1/messages")) {
+      const p = JSON.stringify(j.messages);
+      const out = p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
+        : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
+        : {};
+      return res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: j.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
+    }
+    res.statusCode = 404; res.end("{}");
+  });
+}).listen(4010);
+
+// Run the app from a temp copy of the build so data/ is throwaway.
+const root = process.cwd(), work = mkdtempSync(path.join(tmpdir(), "fb-smoke-"));
+const env = { ...process.env, PORT: "3099", EXA_API_KEY: "x", EXA_BASE_URL: "http://localhost:4010", ANTHROPIC_API_KEY: "x", ANTHROPIC_BASE_URL: "http://localhost:4010",
+  SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", RESEND_API_KEY: "", SLACK_WEBHOOK_URL: "", NOTION_TOKEN: "", GCAL_ICS_URL: "", DELEGATE_SEND: "", VERCEL: "" };
+const app = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "start", root], { cwd: work, env, stdio: ["ignore", "pipe", "pipe"] });
+let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
+
+const fail = (m) => { console.error("SMOKE FAIL:", m, "\n--- app log ---\n" + log.slice(-3000)); app.kill(); stub.close(); process.exit(1); };
+const ok = (m) => console.log("ok  ", m);
+const call = async (method, url, body) => {
+  const r = await fetch(APP + url, { method, redirect: "manual", headers: body ? { "content-type": "application/json" } : {}, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch {}
+  return { status: r.status, j, t, loc: r.headers.get("location") };
+};
+const expect = (c, m) => (c ? ok(m) : fail(m));
+
+try {
+  for (let i = 0; ; i++) { try { await fetch(APP); break; } catch { if (i > 60) fail("app did not start"); await new Promise((r) => setTimeout(r, 500)); } }
+  // The app resolves data/ against its cwd only if it reads process.cwd(); next start serves `root`, so point data there too and clean after.
+  const c = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS for HR", topics: ["pricing", "gtm", "fundraising"], style: "tactical", focus: "first sales hire", email: "" });
+  expect(c.status === 200 && c.j?.id, `survey creates founder (${c.status})`);
+  const id = c.j.id;
+  let f = (await call("GET", `/api/founders/${id}`)).j;
+  expect(f.issues.length === 1 && f.issues[0].items.length === 6, `issue 1 has 6 items (${f.issues[0]?.items.length})`);
+  expect(f.issues[0].plan.every((p) => p.startPublishedDate), "plan carries startPublishedDate");
+  expect((await call("GET", `/f/${id}`)).status === 200, "issue page renders");
+  expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
+
+  const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);
+  expect(v.status === 307 || v.status === 302, `email vote link redirects (${v.status})`);
+
+  const t = await call("POST", `/api/founders/${id}/team`, { action: "sample" });
+  expect(t.status === 200, `sample team loads (${t.status})`);
+  const tv = (await call("GET", `/api/founders/${id}/team`)).j;
+  expect(tv.team?.length > 0, `team has members (${tv.team?.length})`);
+  const d = await call("POST", `/api/founders/${id}/delegate`, { issue: 1, picks: [{ idx: 0, to: tv.team[0].id }, { idx: 2, to: tv.team[0].id }] });
+  expect(d.status === 200 && d.j?.routes?.length === 2, `delegation routes 2 items (${d.status} ${d.j?.routes?.length})`);
+
+  const integ = (await call("GET", "/api/integrations"));
+  expect(integ.status === 200, "integrations status");
+  const del = await call("POST", `/api/integrations/deliver/${id}`, { channels: ["slack", "notion"], dry: true });
+  expect(del.status === 200 && del.j?.results?.length === 2, `integrations dry-run delivery (${del.status})`);
+  const ctx = await call("POST", `/api/integrations/context/${id}`, { sources: ["calendar"], sample: true });
+  expect(ctx.status === 200, `calendar context preview (${ctx.status})`);
+
+  expect((await call("GET", `/api/founders/not-a-uuid/team`)).status === 404, "bad id is a 404, not a crash");
+
+  const fb = await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: { 3: { vote: "down", reason: "source" }, 4: { vote: "down", reason: "knew" }, 5: { vote: "more" } }, free: "enterprise deal stories" });
+  expect(fb.status === 200, `pulse check builds issue 2 (${fb.status} ${fb.t.slice(0, 200)})`);
+  f = (await call("GET", `/api/founders/${id}`)).j;
+  const is2 = f.issues[1], fields = is2.events.map((e) => e.field);
+  expect(is2.items.length > 0, `issue 2 has items (${is2.items.length})`);
+  expect(fields.some((x) => x.startsWith("Routing:")), "change list includes delegation routing");
+  expect(fields.includes("Excluded sources") && fields.includes("Recency window"), "change list includes vote rules");
+  expect(fields.includes("New topic"), "change list includes free-text topic");
+  expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");
+  expect(!is2.items.some((a) => f.issues[0].items.some((b) => b.url === a.url)), "no repeated links");
+  expect((await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: {}, free: "" })).status === 409, "stale pulse is rejected");
+  console.log("\nSMOKE PASS");
+} catch (e) { fail(e.stack || String(e)); }
+app.kill(); stub.close(); rmSync(work, { recursive: true, force: true });
