@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
-import { Red_Hat_Display, Red_Hat_Text } from "next/font/google";
+import { Instrument_Serif, Manrope, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const display = Red_Hat_Display({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--display" });
-const text = Red_Hat_Text({ subsets: ["latin"], weight: ["400", "500", "700"], variable: "--text" });
+const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--display" });
+const text = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--text" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "700"], variable: "--mono" });
 
 export const metadata: Metadata = { title: "Founder brief", description: "A founder newsletter that learns from every pulse check." };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${text.variable}`}>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
       <body>{children}</body>
     </html>
   );

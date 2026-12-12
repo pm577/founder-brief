@@ -1,10 +1,13 @@
 export function Header({ step }: { step: number }) {
-  const steps = ["1 Survey", "2 Issue 1", "3 Pulse check", "4 What changed"];
+  const steps = ["Survey", "Issue 1", "Pulse check", "What changed"];
+  const today = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   return (
     <header><div className="w">
-      <h1>Founder brief</h1>
-      <p>Take the survey, read your issue, rate it, then see the next issue with every change to your profile and to what Exa searches for, and the reason for each.</p>
-      <div className="steps">{steps.map((s, i) => <span key={s} className={i < step ? "done" : i === step ? "on" : ""}>{s}</span>)}</div>
+      <div className="top"><span className="k">Built on Exa search</span><span suppressHydrationWarning>{today}</span></div>
+      <h1>Founder <em>brief</em></h1>
+      <p>A newsletter that learns from you. Rate each item, and the next issue shows every change to your profile and to what Exa searches for, with the reason for each.</p>
+      <hr className="rule" />
+      <nav className="steps" aria-label="Progress">{steps.map((s, i) => <span key={s} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}>{String(i + 1).padStart(2, "0")} {s}</span>)}</nav>
     </div></header>
   );
 }
