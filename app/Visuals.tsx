@@ -4,10 +4,10 @@ import { useState } from "react";
 import { avatarUri, TINT } from "@/lib/avatar";
 import { byId } from "@/lib/org";
 
-export function Avatar({ id, size = 28, name }: { id: string; size?: number; name?: string }) {
+export function Avatar({ id, size = 28, name, dept }: { id: string; size?: number; name?: string; dept?: string }) {
   const p = byId.get(id);
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className="avatar" src={avatarUri(id, TINT[p?.dept ?? "ceo"])} width={size} height={size} alt={name ?? p?.name ?? ""} style={{ width: size, height: size, borderRadius: "50%", flex: "none" }} />;
+  return <img className="avatar" src={avatarUri(id, TINT[dept ?? p?.dept ?? "ceo"])} width={size} height={size} alt={name ?? p?.name ?? ""} style={{ width: size, height: size, borderRadius: "50%", flex: "none" }} />;
 }
 
 export function Preview({ url, title }: { url: string; title: string }) {

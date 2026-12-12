@@ -4,7 +4,7 @@
 //   Team leads  tool and vendor decisions for their function, with the worth-switching report
 //   Hands-on    repos, MCP servers, how-tos tied to that person's own Slack/Gmail problem; routed via their lead
 // Escalation: a hands-on item that touches cost, security or customers is also shown to the person's lead.
-import { byId, FOUNDER_ID, orgPath } from "./org";
+import { byId, FOUNDER_ID, orgPath, type OrgPerson } from "./org";
 
 export type Layer = "founder" | "lead" | "team";
 export const EURO_THRESHOLD = 50_000;
@@ -16,8 +16,9 @@ export const LAYERS: { id: Layer; label: string; who: string; gets: string }[] =
 ];
 
 // Where a person sits: the founder, a direct report of the founder, or everyone below.
-export function layerOf(id: string): Layer {
-  const p = byId.get(id);
+// `by` defaults to the demo org; pass orgOf(people).byId for a founder's own org.
+export function layerOf(id: string, by: Map<string, OrgPerson> = byId): Layer {
+  const p = by.get(id);
   return !p || id === FOUNDER_ID ? "founder" : p.manager === FOUNDER_ID ? "lead" : "team";
 }
 
@@ -55,9 +56,9 @@ export function escalation(x: Info): string[] {
 
 // Who sees an item that went to `to`: the recipient, plus the lead when a hands-on item escalates,
 // plus the founder when it crosses the € threshold.
-export function audience(x: Info, to: string) {
+export function audience(x: Info, to: string, pathOf: (id: string) => string[] = orgPath) {
   const l = layerFor(x), esc = l.layer === "team" ? escalation(x) : [];
-  const lead = orgPath(to)[1];
+  const lead = pathOf(to)[1];
   const cc: { id: string; why: string }[] = [];
   if (esc.length && lead && lead !== to) cc.push({ id: lead, why: `touches ${esc.join(", ")}` });
   const eur = euros(text(x));

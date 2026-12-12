@@ -6,9 +6,9 @@
 // (Emil Kowalski's rules), ~300 ms per hop, transform/opacity only. With
 // prefers-reduced-motion the path and the person light up with no travel.
 import { createPortal } from "react-dom";
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { audience, LAYERS, layerOf, type Layer } from "@/lib/layers";
-import { byId, DEPTS, FOUNDER_ID, ORG, orgPath, reportsOf, type OrgPerson } from "@/lib/org";
+import { FOUNDER_ID, ORG, orgOf, type OrgPerson } from "@/lib/org";
 import { Avatar } from "./Visuals";
 import "./org.css";
 
@@ -20,17 +20,17 @@ type Edge = { from: string; to: string; d: string };
 
 // Optional: how many items each person has received, and a click handler to open their inbox.
 type Extra = { counts?: Record<string, number>; picked?: string; onPick?: (id: string) => void; layer?: Layer | "" };
-const Ctx = createContext<Extra>({});
+const Ctx = createContext<Extra & { org: ReturnType<typeof orgOf> }>({ org: orgOf(ORG) });
 // Which managers' teams are expanded (deep levels start collapsed so the chart reads at a glance).
 const Open = createContext<{ open: Set<string>; toggle: (id: string) => void }>({ open: new Set(), toggle: () => {} });
 const R = 6; // connector corner radius
 
 function Node({ x, lit, hit, lead }: { x: OrgPerson; lit: boolean; hit: boolean; lead?: boolean }) {
-  const { counts, picked, onPick, layer } = useContext(Ctx);
+  const { counts, picked, onPick, layer, org } = useContext(Ctx);
   const n = counts?.[x.id] ?? 0;
-  const cls = `org-node${lead ? " lead" : ""}${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}${layer && layerOf(x.id) !== layer ? " dim" : ""}`;
+  const cls = `org-node${lead ? " lead" : ""}${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}${layer && layerOf(x.id, org.byId) !== layer ? " dim" : ""}`;
   const body = <>
-    <Avatar id={x.id} size={lead ? 34 : 28} />
+    <Avatar id={x.id} size={lead ? 34 : 28} name={x.name} dept={x.dept} />
     <span className="org-txt"><b>{x.name}</b><small title={x.role}>{x.role}</small></span>
     {n > 0 && <span className="org-n" aria-label={`${n} received`}>{n}</span>}
   </>;
@@ -41,15 +41,15 @@ function Node({ x, lit, hit, lead }: { x: OrgPerson; lit: boolean; hit: boolean;
 
 function Reports({ of, lit, hit, depth }: { of: string; lit: Set<string>; hit: string; depth: number }) {
   const { open, toggle } = useContext(Open);
-  const { counts } = useContext(Ctx);
-  const rs = reportsOf(of);
+  const { counts, org } = useContext(Ctx);
+  const rs = org.reportsOf(of);
   if (!rs.length) return null;
   // Below the team leads' direct reports, a team shows as a stack until opened.
   if (depth >= 2 && !open.has(of)) {
     const n = rs.reduce((s, r) => s + (counts?.[r.id] ?? 0), 0);
     return (
       <button type="button" className="org-more" onClick={() => toggle(of)} aria-label={`Show ${rs.length} people`}>
-        <span className="org-stack">{rs.slice(0, 4).map((r) => <Avatar key={r.id} id={r.id} size={20} />)}</span>
+        <span className="org-stack">{rs.slice(0, 4).map((r) => <Avatar key={r.id} id={r.id} size={20} name={r.name} dept={r.dept} />)}</span>
         <span>{rs.length} {rs.length > 1 ? "people" : "person"}</span>
         {n > 0 && <span className="org-n">{n}</span>}
       </button>
@@ -63,7 +63,11 @@ function Reports({ of, lit, hit, depth }: { of: string; lit: Set<string>; hit: s
   );
 }
 
-export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?: string; title?: string; run?: number; onDone?: () => void } & Extra) {
+// `people` defaults to the demo company; a founder onboarded from research passes their own org.
+// `reveal` (onboarding): only these ids are shown, so the tree can build up person by person.
+export default function OrgTree({ to, title, run = 0, onDone, people = ORG, reveal, ...extra }: { to?: string; title?: string; run?: number; onDone?: () => void; people?: OrgPerson[]; reveal?: Set<string> } & Extra) {
+  const org = useMemo(() => orgOf(reveal ? people.filter((x) => reveal.has(x.id)) : people), [people, reveal]);
+  const { byId, orgPath } = org;
   const box = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
@@ -80,7 +84,7 @@ export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?:
     const o = b.getBoundingClientRect();
     const r = (id: string) => { const el = b.querySelector(`[data-org="${id}"]`); if (!el) return null; const q = el.getBoundingClientRect(); return { l: q.left - o.left, t: q.top - o.top, w: q.width, h: q.height }; };
     const out: Edge[] = [];
-    for (const x of ORG) {
+    for (const x of org.people) {
       if (!x.manager) continue;
       const m = r(x.manager); if (!m) continue;
       if (x.manager === FOUNDER_ID) {
@@ -97,7 +101,7 @@ export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?:
       }
     }
     setEdges(out);
-  }, []);
+  }, [org]);
   useLayoutEffect(() => { measure(); }, [open, measure]);
   useLayoutEffect(() => {
     measure();
@@ -145,27 +149,24 @@ export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?:
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [to, run]);
 
-  const founder = byId.get(FOUNDER_ID)!;
+  const founder = byId.get(FOUNDER_ID);
+  if (!founder) return null;
   return (
-    <Ctx.Provider value={extra}>
+    <Ctx.Provider value={{ ...extra, org }}>
     <Open.Provider value={{ open, toggle }}>
-    <div className="org" ref={box}>
+    <div className={`org${reveal ? " building" : ""}`} ref={box}>
       <svg className="org-lines" aria-hidden="true">
         {edges.map((e) => <path key={e.to} d={e.d} />)}
         {edges.map((e) => <path key={"l" + e.to} d={e.d} pathLength={1} className={`org-trail${lit.has(e.from) && lit.has(e.to) ? " lit" : ""}`} />)}
       </svg>
       <div className="org-root"><Node x={founder} lit={lit.has(founder.id)} hit={hit === founder.id} lead /></div>
       <div className="org-cols">
-        {DEPTS.map((d) => {
-          const lead = byId.get(d.lead)!;
-          return (
-            <section key={d.id} className={`org-col${lit.has(lead.id) ? " lit" : ""}`} data-org={`team-${d.id}`} aria-label={d.label}>
-              <div className="org-dept"><span className={`org-dot ${d.id}`} />{d.label}<span className="org-count">{ORG.filter((x) => x.dept === d.id).length}</span></div>
-              <Node x={lead} lit={lit.has(lead.id)} hit={hit === lead.id} lead />
-              <Reports of={lead.id} lit={lit} hit={hit} depth={1} />
-            </section>
-          );
-        })}
+        {org.depts.map((d) => (
+          <section key={d.id} className={`org-col${d.heads.some((h) => lit.has(h.id)) ? " lit" : ""}`} data-org={`team-${d.id}`} aria-label={d.label}>
+            <div className="org-dept"><span className={`org-dot ${d.id}`} />{d.label}<span className="org-count">{d.size}</span></div>
+            {d.heads.map((lead) => <div key={lead.id} className="org-head-grp"><Node x={lead} lit={lit.has(lead.id)} hit={hit === lead.id} lead /><Reports of={lead.id} lit={lit} hit={hit} depth={1} /></div>)}
+          </section>
+        ))}
       </div>
       <div className="org-fly" ref={fly} aria-hidden="true">{title ?? "New"}</div>
     </div>
@@ -175,11 +176,12 @@ export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?:
 }
 
 // Sheet shown on the founder screen right after "Yes": the tree, the flight, one line of copy.
-export function DelegateSheet({ to, title, onClose, info }: { to: string; title: string; onClose: () => void; info?: Parameters<typeof audience>[0] }) {
+export function DelegateSheet({ to, title, onClose, info, people = ORG }: { to: string; title: string; onClose: () => void; info?: Parameters<typeof audience>[0]; people?: OrgPerson[] }) {
+  const { byId, orgPath } = useMemo(() => orgOf(people), [people]);
   const x = byId.get(to);
   const via = orgPath(to).slice(1, -1).map((id) => byId.get(id)!.name.split(" ")[0]);
   const [done, setDone] = useState(false);
-  const a = info ? audience(info, to) : null;
+  const a = info ? audience(info, to, orgPath) : null;
   // Close shortly after the card lands; a ref keeps re-renders of the parent (autopilot) from restarting the timer.
   const close = useRef(onClose); close.current = onClose;
   useEffect(() => { if (!done) return; const t = setTimeout(() => close.current(), 1400); return () => clearTimeout(t); }, [done]);
@@ -190,11 +192,11 @@ export function DelegateSheet({ to, title, onClose, info }: { to: string; title:
     <div className="org-sheet" role="dialog" aria-label={`Sent to ${x.name}`} onClick={onClose}>
       <div className="org-panel" onClick={(e) => e.stopPropagation()}>
         <div className="org-head">
-          <p className="org-who"><Avatar id={x.id} size={32} /> <b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
+          <p className="org-who"><Avatar id={x.id} size={32} name={x.name} dept={x.dept} /> <b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
           <button type="button" className="go-back" onClick={onClose}>Close</button>
         </div>
         {a && <p className="org-rule"><span className="org-pill">{LAYERS.find((l) => l.id === a.layer)!.label} · {a.why}</span>{a.cc.map((c) => <span key={c.id} className="org-pill cc">Also to {byId.get(c.id)!.name.split(" ")[0]}: {c.why}</span>)}</p>}
-        <div className="org-scroll"><OrgTree to={to} title={title} onDone={() => setDone(true)} /></div>
+        <div className="org-scroll"><OrgTree to={to} title={title} people={people} onDone={() => setDone(true)} /></div>
       </div>
     </div>,
     document.body,

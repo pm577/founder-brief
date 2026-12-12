@@ -79,3 +79,9 @@
 .org-grid{grid-template-columns:minmax(0,1fr) 300px}
 @media(max-width:1360px){.org-grid{grid-template-columns:1fr}}
 .org-more{position:relative;z-index:2;white-space:nowrap}
+/* Onboarding: the tree builds up as research finds people. */
+.org.building .org-node{animation:org-in 320ms cubic-bezier(0.23,1,0.32,1) both}
+.org.building .org-lines path{transition:d 200ms ease}
+@keyframes org-in{from{opacity:0;transform:translateY(6px) scale(0.96)}to{opacity:1;transform:none}}
+.org-head-grp+.org-head-grp{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.org.building .org-node{animation:none}}

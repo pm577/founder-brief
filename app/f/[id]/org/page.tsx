@@ -6,7 +6,7 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import OrgTree from "@/app/OrgTree";
 import { Avatar } from "@/app/Visuals";
-import { byId, FOUNDER_ID, ORG, orgPath } from "@/lib/org";
+import { FOUNDER_ID, ORG, orgOf, type OrgPerson } from "@/lib/org";
 import { audience, LAYERS, layerOf, type Layer } from "@/lib/layers";
 import type { Route } from "@/lib/team";
 import type { Founder } from "@/lib/profile";
@@ -25,17 +25,20 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
   const [keptLocal, setKeptLocal] = useState<Kept[]>([]);
   useEffect(() => { try { setKeptLocal(JSON.parse(localStorage.getItem(`kept:${id}`) ?? "[]")); } catch {} }, [id, routes.length]);
   const [fly, setFly] = useState<{ to: string; title: string; run: number } | null>(null);
-  const load = useCallback(() => fetch(`/api/founders/${id}/team`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { routes: [] }).then((t) => setRoutes(t.routes ?? [])), [id]);
+  const [org, setOrg] = useState<OrgPerson[] | null>(null); // the founder's own chart from onboarding, else the demo company
+  const load = useCallback(() => fetch(`/api/founders/${id}/team`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { routes: [] }).then((t) => { setRoutes(t.routes ?? []); if (t.org) setOrg(t.org); }), [id]);
+  const O = useMemo(() => orgOf(org ?? ORG), [org]);
+  const { byId, orgPath } = O;
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]);
   useEffect(() => { fetch(`/api/founders/${id}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((f) => f && setIssues(f.issues)); }, [id, routes.length]);
 
-  const inOrg = useMemo(() => routes.filter((r) => byId.has(r.to)).sort((a, b) => b.at.localeCompare(a.at)), [routes]);
+  const inOrg = useMemo(() => routes.filter((r) => byId.has(r.to)).sort((a, b) => b.at.localeCompare(a.at)), [routes, byId]);
   // Every hand-off with its layer and who else sees it (escalation to the lead, € threshold to you).
   // The full card (value, three reasons) when it came from an issue, else the route's own text.
   const rows = useMemo(() => inOrg.map((r) => {
     const it = issues.find((x) => x.no === r.issue)?.items[r.idx];
-    return { r, a: audience(it && it.title === r.title ? it : { topic: r.topic, title: r.title, take: r.take }, r.to) };
-  }), [inOrg, issues]);
+    return { r, a: audience(it && it.title === r.title ? it : { topic: r.topic, title: r.title, take: r.take }, r.to, orgPath) };
+  }), [inOrg, issues, orgPath]);
   const kept = useMemo(() => {
     const out = [...keptLocal];
     for (const is of issues) is.items.forEach((it, idx) => {
@@ -54,7 +57,7 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
   }, [rows, kept]);
   const go = (to: string, title: string) => setFly((f) => ({ to, title, run: (f?.run ?? 0) + 1 }));
   const person = picked ? byId.get(picked) : null;
-  const list = rows.filter(({ r, a }) => (!person || r.to === picked || a.cc.some((c) => c.id === picked)) && (!layer || layerOf(r.to) === layer));
+  const list = rows.filter(({ r, a }) => (!person || r.to === picked || a.cc.some((c) => c.id === picked)) && (!layer || layerOf(r.to, byId) === layer));
   const showKept = (!person || person.id === FOUNDER_ID) && (!layer || layer === "founder");
   const via = (to: string) => orgPath(to).slice(1, -1).map((k) => byId.get(k)!.name.split(" ")[0]);
   const people = Object.keys(counts).length;
@@ -64,13 +67,13 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
       <div className="go-top">
         <Link className="go-back" href={`/f/${id}/go`}>← Back</Link>
         <strong>Your company</strong>
-        <span className="mute">{ORG.length - 1} people + you</span>
+        <span className="mute">{O.people.length - 1} people + you</span>
       </div>
       <p className="go-how">{inOrg.length ? `${inOrg.length} item${inOrg.length > 1 ? "s" : ""} sent to ${people} ${people > 1 ? "people" : "person"}.` : "Nothing sent yet."} Click anyone to see what they've received.</p>
       <div className="org-layers" role="group" aria-label="Which layer gets what">
         {LAYERS.map((l) => (
           <button key={l.id} type="button" className="org-layer" aria-pressed={layer === l.id} onClick={() => setLayer((x) => (x === l.id ? "" : l.id))}>
-            <b>{l.label}<span>{l.id === "founder" ? `${kept.length} kept` : `${rows.filter((x) => layerOf(x.r.to) === l.id).length} received`}</span></b>
+            <b>{l.label}<span>{l.id === "founder" ? `${kept.length} kept` : `${rows.filter((x) => layerOf(x.r.to, byId) === l.id).length} received`}</span></b>
             <small>{l.who}</small>
             <em>{l.gets}</em>
           </button>
@@ -78,11 +81,11 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
       </div>
       <div className="org-grid">
         <div className="go-card org-scroll">
-          <OrgTree to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} layer={layer} onPick={(k) => setPicked((p) => (p === k ? "" : k))} />
+          <OrgTree people={O.people} to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} layer={layer} onPick={(k) => setPicked((p) => (p === k ? "" : k))} />
         </div>
         <aside className="go-card org-inbox" aria-live="polite">
           {person ? <>
-            <h2 className="org-who"><Avatar id={person.id} size={36} />{person.name}</h2>
+            <h2 className="org-who"><Avatar id={person.id} size={36} name={person.name} dept={person.dept} />{person.name}</h2>
             <div className="mute">{person.role}{via(person.id).length ? ` · reports via ${via(person.id).join(" → ")}` : ""}</div>
             <button type="button" className="org-act" onClick={() => setPicked("")}>Show everyone</button>
           </> : <>
