@@ -5,6 +5,7 @@
 // Motion: ease-in-out for movement already on screen, ease-out for the arrival
 // (Emil Kowalski's rules), ~300 ms per hop, transform/opacity only. With
 // prefers-reduced-motion the path and the person light up with no travel.
+import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { audience, LAYERS, layerOf, type Layer } from "@/lib/layers";
 import { FOUNDER_ID, ORG, orgOf, type OrgPerson } from "@/lib/org";
@@ -146,10 +147,13 @@ export function DelegateSheet({ to, title, onClose, info, people = ORG }: { to: 
   const via = orgPath(to).slice(1, -1).map((id) => byId.get(id)!.name.split(" ")[0]);
   const [done, setDone] = useState(false);
   const a = info ? audience(info, to, orgPath) : null;
-  useEffect(() => { if (!done) return; const t = setTimeout(onClose, 1400); return () => clearTimeout(t); }, [done, onClose]);
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
-  if (!x) return null;
-  return (
+  // Close shortly after the card lands; a ref keeps re-renders of the parent (autopilot) from restarting the timer.
+  const close = useRef(onClose); close.current = onClose;
+  useEffect(() => { if (!done) return; const t = setTimeout(() => close.current(), 1400); return () => clearTimeout(t); }, [done]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") close.current(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  if (!x || typeof document === "undefined") return null;
+  // Portalled to <body> so no transformed ancestor clips the backdrop.
+  return createPortal(
     <div className="org-sheet" role="dialog" aria-label={`Sent to ${x.name}`} onClick={onClose}>
       <div className="org-panel" onClick={(e) => e.stopPropagation()}>
         <div className="org-head">
@@ -159,6 +163,7 @@ export function DelegateSheet({ to, title, onClose, info, people = ORG }: { to: 
         {a && <p className="org-rule"><span className="org-pill">{LAYERS.find((l) => l.id === a.layer)!.label} · {a.why}</span>{a.cc.map((c) => <span key={c.id} className="org-pill cc">Also to {byId.get(c.id)!.name.split(" ")[0]}: {c.why}</span>)}</p>}
         <div className="org-scroll"><OrgTree to={to} title={title} people={people} onDone={() => setDone(true)} /></div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
