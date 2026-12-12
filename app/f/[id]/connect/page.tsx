@@ -9,6 +9,7 @@ import { useCallback, useEffect, useState } from "react";
 import { LOGOS } from "@/lib/workspace/logos";
 import type { Provider, WsTask } from "@/lib/workspace";
 import "./connect.css";
+import { AppCatalog } from "@/app/Apps";
 
 type Row = Provider & { connected: boolean; at: string | null; mode: string; preview: WsTask[] };
 
@@ -55,6 +56,7 @@ export default function Connect() {
       </div>
       {err && <div className="status err">{err}</div>}
     </section>
+    <section className="card"><AppCatalog /></section>
 
     {ask && <section className="card" role="dialog" aria-label={`Sign in to ${ask.label}`}>
       <div className="row"><Logo id={ask.id} size={40} /><h2>Relay wants to access {ask.label}</h2></div>
