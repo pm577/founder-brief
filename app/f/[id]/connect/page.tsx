@@ -50,7 +50,8 @@ export default function Connect() {
       <p className="mute">Your brief turns what these hold into this week's tasks. Demo workspace: no accounts, nothing leaves the app.</p>
       <div className="cx-actions">
         <button className="ghost" type="button" disabled={!!busy || n === rows.length} onClick={() => set("all", true)}>Connect all</button>
-        <button className="go" type="button" disabled={!!busy || !n} onClick={pull}>{busy === "pull" ? "Pulling your tasks and finding resources…" : "Pull my tasks"}</button>
+        <button className="ghost" type="button" disabled={!!busy || !n} onClick={pull}>{busy === "pull" ? "Pulling your tasks and finding resources…" : "Pull my tasks"}</button>
+        <Link className="btn go" href={`/f/${id}/go`}>{n ? "Next: your top 3" : "Skip: show my top 3"} <span aria-hidden="true">→</span></Link>
       </div>
       {err && <div className="status err">{err}</div>}
     </section>

@@ -37,7 +37,7 @@ export default function MvpPage({ params }: { params: Promise<{ id: string }> })
   const shown = v.mvps.find((m) => m.id === open);
 
   return (<>
-    <Header step={3} />
+    <Header step={4} />
     <main><div className="w grid">
       <div>
         <section className="card">
