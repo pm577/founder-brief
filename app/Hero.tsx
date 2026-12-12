@@ -2,22 +2,24 @@
 // Start-screen hero: one card, one Yes, and the card landing with the person
 // who will use it. Loops gently; static with reduced motion.
 import { Avatar } from "./Visuals";
-import { byId, DEPTS } from "@/lib/org";
+import { QUALIA_ORG } from "@/lib/demo-qualia";
+import { FOUNDER_ID } from "@/lib/org";
 
 export function Hero() {
-  const leads = DEPTS.filter((d) => byId.has(d.lead)).map((d) => byId.get(d.lead)!);
+  // Fabian's direct reports at Qualia; the card goes to Quantao (robot learning).
+  const leads = QUALIA_ORG.filter((p) => p.manager === FOUNDER_ID);
   return (
     <div className="hero" aria-hidden="true">
       <div className="hero-card">
-        <span className="hero-tag">AI security · GitHub</span>
-        <b>garak: open-source LLM vulnerability scanner</b>
-        <small>A prospect paused their pilot over prompt injection.</small>
-        <span className="hero-yes"><Avatar id="ali" size={18} />Yes, send to Ali</span>
+        <span className="hero-tag">Open source, robot learning</span>
+        <b>LeRobot v0.7.1: episode scoring is now one command</b>
+        <small>Replaces the reward-weighting scripts your team maintains by hand.</small>
+        <span className="hero-yes"><Avatar id="quantao" dept="eng" size={18} />Send to Quantao</span>
       </div>
       <div className="hero-tree">
-        <div className="hero-you"><Avatar id="you" size={34} /><small>You</small></div>
+        <div className="hero-you"><Avatar id="fabian" dept="ceo" size={34} /><small>Fabian</small></div>
         <div className="hero-leads">
-          {leads.map((p) => <div key={p.id} className={`hero-lead${p.id === "ali" ? " on" : ""}`}><Avatar id={p.id} size={34} /><small>{p.name.split(" ")[0]}</small><span>{p.role}</span></div>)}
+          {leads.map((p) => <div key={p.id} className={`hero-lead${p.id === "quantao" ? " on" : ""}`}><Avatar id={p.id} dept={p.dept} name={p.name} size={34} /><small>{p.name.split(" ")[0]}</small><span>{p.role}</span></div>)}
         </div>
         <span className="hero-dot" />
       </div>
