@@ -73,6 +73,8 @@ try {
   }
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
   expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
+  expect((await call("GET", `/f/${id}/org`)).status === 200, "org chart page renders");
+  expect((await call("GET", "/org-delegation.html")).t.includes("TheAgentCompany"), "standalone org animation is served");
   {
     const q = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample" });
     const qf = (await call("GET", `/api/founders/${q.j.id}`)).j;

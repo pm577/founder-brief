@@ -48,3 +48,4 @@
 .org-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
 @media(max-width:900px){.org-grid{grid-template-columns:1fr}}
 .org-root .org-node.pick{width:180px}
+.org-act{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:13px;font-weight:500;color:var(--acc);cursor:pointer;text-align:left}.org-act:hover{text-decoration:underline}

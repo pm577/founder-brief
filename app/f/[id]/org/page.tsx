@@ -43,7 +43,7 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
           {person ? <>
             <h2>{person.name}</h2>
             <div className="mute">{person.role}{via(person.id).length ? ` · reports via ${via(person.id).join(" → ")}` : ""}</div>
-            <button type="button" className="go-link" style={{ padding: "6px 0 0" }} onClick={() => setPicked("")}>Show everyone</button>
+            <button type="button" className="org-act" onClick={() => setPicked("")}>Show everyone</button>
           </> : <>
             <h2>Everything you've sent</h2>
             <div className="mute">Newest first. Tap one to watch where it went.</div>
@@ -56,11 +56,11 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
                 <div className="mute">{person ? "" : `To ${m.name} · `}{when(r.at)} · {r.topicLabel}{r.answer ? ` · ${r.answer === "yes" ? "they said it's theirs" : "they said not theirs"}` : ""}</div>
                 {r.task && <div className="mute">For your task: {r.task}</div>}
                 <div className="mute">Why them: {r.why}</div>
-                <button type="button" className="go-link" style={{ padding: 0 }} onClick={() => go(r.to, r.title)}>Replay hand-off</button>
+                <button type="button" className="org-act" onClick={() => go(r.to, r.title)}>Replay hand-off</button>
               </li>
             );
           })}</ul> : <p className="mute" style={{ marginTop: 12 }}>{person ? `Nothing sent to ${person.name.split(" ")[0]} yet.` : "Say Yes to a card and it shows up here."}</p>}
-          {person && <button type="button" className="go-link" style={{ padding: "10px 0 0" }} onClick={() => go(person.id, "Test card")}>Watch a card travel to {person.name.split(" ")[0]}</button>}
+          {person && <button type="button" className="org-act" onClick={() => go(person.id, "Test card")}>Watch a card travel to {person.name.split(" ")[0]}</button>}
         </aside>
       </div>
     </main>
