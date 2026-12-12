@@ -133,7 +133,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Matan writes one pilot episode with Qualia's labels and a saved layout into Rerun DB Local, and sends the pilot team the link.",
     why: [
       "What changed: Rerun 0.46 (11 Dec) writes recordings and layouts into a Rerun catalog from Python, and LeRobot already installs Rerun.",
-      "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, without Qualia building a viewer.",
+      "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, and the same release lets the Rerun MCP server read a view's values, so the customer's agents can query Qualia's labels too.",
       "Your call, not Matan's: a custom episode viewer is ~6 weeks of frontend. This release lets you cut it from the roadmap before it starts.",
     ], score: 9,
   }),
@@ -163,7 +163,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 3 Dec a public test put a number on bad robot data: 36.5 points of success lost, and the training run never complained.",
       "Impact: the 'just train on everything' objection becomes a slide, not a debate.",
-      "The non-obvious part: the bad run looked healthy. Loss curves gave no warning, which is the case for checking data before training, not after.",
+      "The non-obvious part: some planted errors were gripper flips you can't see in the video, and six of ten tasks dropped significantly while four didn't, with the same share of bad data. You can't guess which episodes hurt; you have to check each one.",
     ], score: 7,
   }),
   item({
@@ -205,7 +205,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 1 Dec a 50,000-hour public release showed curation lifting success on new scenes by 9 points.",
       "Impact: Qualia can sell its checks for human video, not just robot recordings.",
-      "Maria's research is on VLA grounding, so she can judge what to keep.",
+      "The catch nobody headlines: about 81% of the hours are internet video whose wrist poses and captions are estimated by models. The labels decide the result (13.0% → 34.8% with hand labels), so checking those estimates is Qualia's job.",
     ], score: 4,
   }),
   item({
