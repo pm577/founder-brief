@@ -9,6 +9,9 @@ export function basisWho(b: B): string {
 }
 
 export function basisLine(b: B): string {
-  const kind = b.source === "Gmail" ? "an email" : b.source === "Discord" ? "a Discord message" : "a Slack message";
-  return [kind, basisWho(b), `on ${b.date} about ${b.about}`].filter(Boolean).join(" ");
+  const sample = /^sample message\b/i.test(b.from.trim());
+  const noun = b.source === "Gmail" ? "email" : b.source === "Discord" ? "Discord message" : "Slack message";
+  const kind = sample ? `a sample ${noun}` : `${/^[aeiou]/i.test(noun) ? "an" : "a"} ${noun}`;
+  const rest = b.from.trim().replace(/^sample message\s*/i, "");
+  return [kind, sample ? (rest ? rest.replace(/\s*\(.*?\)\s*/g, " ").trim() : b.channel ? `in ${b.channel}` : "") : basisWho(b), `on ${b.date} about ${b.about}`].filter(Boolean).join(" ");
 }
