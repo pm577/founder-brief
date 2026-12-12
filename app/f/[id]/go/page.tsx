@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
 import { DelegateSheet } from "@/app/OrgTree";
+import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
@@ -129,18 +130,19 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <div className="go-tag">{i + 1} of {order.length} · {item.topicLabel}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
           <div className="mute">{item.domain}{item.date ? " · " + item.date.slice(0, 10) : ""}</div>
+          <Preview url={item.url} title={item.title} />
           {item.basis && <div className="go-basis">
             <p>Based on a <b>{item.basis.source}</b> {item.basis.source === "Gmail" ? "email" : "message"} from {item.basis.from}{item.basis.channel ? ` in ${item.basis.channel}` : ""}, dated {item.basis.date}, about {item.basis.about}. This will solve it: {item.take}</p>
             <blockquote>“{item.basis.quote}”</blockquote>
           </div>}
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">Open {item.domain === "github.com" ? item.url.replace("https://", "") : item.domain} →</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
-          {item.use && <p className="go-take"><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</p>}
+          {item.use && <p className="go-take go-use">{w && <Avatar id={w.id} size={28} />}<span><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</span></p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes" onClick={() => answer(true)}>{w ? `Yes, send to ${w.name}` : "Yes, keep it"}</button>
+          <button type="button" className="go-yes go-yes-av" onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}{w ? `Yes, send to ${w.name}` : "Yes, keep it"}</button>
         </div>}
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}

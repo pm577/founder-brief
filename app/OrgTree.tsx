@@ -7,13 +7,13 @@
 // prefers-reduced-motion the path and the person light up with no travel.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { byId, DEPTS, FOUNDER_ID, ORG, orgPath, reportsOf, type OrgPerson } from "@/lib/org";
+import { Avatar } from "./Visuals";
 import "./org.css";
 
 const MOVE = "cubic-bezier(0.645, 0.045, 0.355, 1)"; // ease-in-out (quad), for on-screen travel
 const OUT = "cubic-bezier(0.23, 1, 0.32, 1)";        // strong ease-out, for arrival
 const HOP = 320;
 
-const initials = (n: string) => n === "You" ? "You" : n.split(" ").map((w) => w[0]).join("").slice(0, 2);
 type Edge = { from: string; to: string; d: string };
 
 // Optional: how many items each person has received, and a click handler to open their inbox.
@@ -25,7 +25,7 @@ function Node({ x, lit, hit }: { x: OrgPerson; lit: boolean; hit: boolean }) {
   const n = counts?.[x.id] ?? 0;
   const cls = `org-node${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}`;
   const body = <>
-    <span className="org-av">{initials(x.name)}</span>
+    <Avatar id={x.id} size={26} />
     <span className="org-txt"><b>{x.name}</b><small>{x.role}</small></span>
     {n > 0 && <span className="org-n" aria-label={`${n} received`}>{n}</span>}
   </>;
@@ -149,7 +149,7 @@ export function DelegateSheet({ to, title, onClose }: { to: string; title: strin
     <div className="org-sheet" role="dialog" aria-label={`Sent to ${x.name}`} onClick={onClose}>
       <div className="org-panel" onClick={(e) => e.stopPropagation()}>
         <div className="org-head">
-          <p><b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
+          <p className="org-who"><Avatar id={x.id} size={32} /> <b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
           <button type="button" className="go-back" onClick={onClose}>Close</button>
         </div>
         <div className="org-scroll"><OrgTree to={to} title={title} onDone={() => setDone(true)} /></div>

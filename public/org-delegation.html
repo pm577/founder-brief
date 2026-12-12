@@ -51,6 +51,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--text),-a
 .btns{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}
 .btns button{font:inherit;font-size:15px;font-weight:600;padding:11px;border-radius:var(--rb);border:1px solid var(--line2);cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
 .btns button:active,.btns button.press{transform:scale(0.97)}
+.yes{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .no{background:var(--panel);color:var(--ink)}.yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
 .swap{transition:opacity 200ms ease,transform 200ms cubic-bezier(0.23,1,0.32,1)}.swap.out{opacity:0;transform:translateY(-6px)}
 .status{margin:12px 0 0;font-size:14px;min-height:44px}
@@ -111,6 +112,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--text),-a
 .org-root .org-node.pick{width:180px}
 
 .org-inbox h2{margin:0}
+.org-node .avatar{transition:box-shadow 200ms ease}.org-node.lit .avatar{box-shadow:0 0 0 2px var(--acc2)}.org-node.hit .avatar{box-shadow:0 0 0 2px var(--acc)}
 </style>
 </head>
 <body>
@@ -142,6 +144,41 @@ const CARDS = [
   { to: "freja", tag: "MCP server", title: "MCP server for a major HRIS", why: "Every new customer waits on a custom HRIS import. Freja can ship one connector instead of five scripts." },
   { to: "hugo", tag: "AI launch · onboarding", title: "AI data-mapping assistant for implementations", why: "Implementations take 6 weeks, mostly field mapping. Hugo's team can cut the CSV back-and-forth." },
 ];
+const SKIN = ["#F2D3B8", "#E8B992", "#D19A6E", "#A86E46", "#7A4A2C", "#F6DEC9"];
+const HAIR = ["#2B2118", "#4A3222", "#8A5A2B", "#C99A55", "#1F1F24", "#7C2D12", "#9CA3AF"];
+const SHIRT = ["#1F2937", "#2563EB", "#0F766E", "#7C3AED", "#BE185D", "#B45309", "#334155", "#15803D"];
+// Soft backgrounds per team, so a glance at the tree shows the department.
+const TINT = { ceo: "#E5E7EB", eng: "#DBEAFE", product: "#EDE9FE", science: "#DCFCE7", gtm: "#FEF3C7", ops: "#FCE7F3" };
+
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function avatarSvg(seed, tint = "#E5E7EB") {
+  const h = hash(seed), pick = (a, k) => a[(h >>> k) % a.length];
+  const skin = pick(SKIN, 0), hair = pick(HAIR, 3), shirt = pick(SHIRT, 6);
+  const style = (h >>> 9) % 6, glasses = (h >>> 12) % 5 === 0, beard = (h >>> 14) % 6 === 0;
+  const hairs = [
+    `<path d="M30 40c0-12 9-20 20-20s20 8 20 20c-4-6-11-9-20-9s-16 3-20 9z" fill="${hair}"/>`,                                   // short
+    `<path d="M28 44c-2-16 8-26 22-26s24 10 22 26c-2-8-6-12-10-13-6 4-18 4-24 0-4 1-8 5-10 13z" fill="${hair}"/>`,              // side part
+    `<path d="M27 70V42c0-14 10-23 23-23s23 9 23 23v28h-8V44c-4-5-9-7-15-7s-11 2-15 7v26z" fill="${hair}"/>`,                   // long
+    `<circle cx="50" cy="30" r="14" fill="${hair}"/><path d="M31 42c1-10 9-17 19-17s18 7 19 17c-5-4-11-6-19-6s-14 2-19 6z" fill="${hair}"/>`, // curly top
+    `<path d="M31 38c2-10 10-16 19-16s17 6 19 16z" fill="${hair}"/><circle cx="66" cy="30" r="7" fill="${hair}"/>`,             // bun
+    `<path d="M32 36c3-8 10-12 18-12s15 4 18 12c-6-2-12-3-18-3s-12 1-18 3z" fill="${hair}"/>`,                                   // buzz
+  ];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${tint}"/>`
+    + `<clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#c)">`
+    + (style === 2 ? hairs[2] : "")
+    + `<path d="M18 104c2-20 15-30 32-30s30 10 32 30z" fill="${shirt}"/>`
+    + `<rect x="44" y="60" width="12" height="16" rx="5" fill="${skin}"/>`
+    + `<ellipse cx="50" cy="46" rx="17" ry="19" fill="${skin}"/>`
+    + (style === 2 ? `<path d="M33 42c3-9 9-13 17-13s14 4 17 13c-6-3-11-4-17-4s-11 1-17 4z" fill="${hair}"/>` : hairs[style])
+    + `<circle cx="43.5" cy="47" r="1.9" fill="#1F2937"/><circle cx="56.5" cy="47" r="1.9" fill="#1F2937"/>`
+    + (glasses ? `<g fill="none" stroke="#1F2937" stroke-width="1.6"><circle cx="43.5" cy="47" r="5"/><circle cx="56.5" cy="47" r="5"/><path d="M48.5 47h3"/></g>` : "")
+    + (beard ? `<path d="M36 52c2 10 8 14 14 14s12-4 14-14c-3 4-8 6-14 6s-11-2-14-6z" fill="${hair}"/>` : `<path d="M45 56q5 4 10 0" fill="none" stroke="#1F2937" stroke-width="1.6" stroke-linecap="round"/>`)
+    + `</g></svg>`;
+}
+
+
+const av = (id) => `<img class="avatar" alt="" width="26" height="26" style="border-radius:50%;flex:none" src="data:image/svg+xml;utf8,${encodeURIComponent(avatarSvg(id, TINT[by.get(id).dept]))}">`;
 const MOVE = "cubic-bezier(0.645, 0.045, 0.355, 1)", OUT = "cubic-bezier(0.23, 1, 0.32, 1)", HOP = 320;
 const by = new Map(DATA.org.map((p) => [p.id, p]));
 const kids = (id) => DATA.org.filter((p) => p.manager === id);
@@ -150,7 +187,7 @@ const first = (n) => n.split(" ")[0];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const ini = (n) => n === "You" ? "You" : n.split(" ").map((w) => w[0]).join("").slice(0, 2);
-const node = (p) => `<button type="button" class="org-node pick" data-org="${p.id}"><span class="org-av">${ini(p.name)}</span><span class="org-txt"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`;
+const node = (p) => `<button type="button" class="org-node pick" data-org="${p.id}">${av(p.id)}<span class="org-txt"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`;
 const list = (id) => { const k = kids(id); return k.length ? `<ul class="org-list">${k.map((p) => `<li>${node(p)}${list(p.id)}</li>`).join("")}</ul>` : ""; };
 $("root").innerHTML = node(by.get("you"));
 $("cols").innerHTML = DATA.depts.map((d) => `<section class="org-col" aria-label="${d.label}"><div class="org-dept">${d.label} · ${DATA.org.filter((p) => p.dept === d.id).length}</div>${node(by.get(d.lead))}${list(d.lead)}</section>`).join("");
@@ -175,7 +212,7 @@ function clear() { timers.forEach(clearTimeout); timers = []; anim?.cancel(); or
 function show() {
   const c = CARDS[i % CARDS.length], p = by.get(c.to);
   $("d-tag").textContent = c.tag; $("d-title").textContent = c.title; $("d-why").textContent = c.why;
-  $("b-yes").textContent = `Yes, send to ${first(p.name)}`;
+  $("b-yes").innerHTML = av(p.id) + `Yes, send to ${esc(first(p.name))}`;
   $("count").textContent = `${(i % CARDS.length) + 1} of ${CARDS.length}`;
 }
 function lightUp(ids) { ids.forEach((id, k) => { el(id).classList.add("lit"); if (k) lines.querySelector(`[data-e="${ids[k - 1]}>${id}"]`)?.classList.add("lit"); }); }
