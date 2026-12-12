@@ -31,13 +31,13 @@
 .go-linkline{margin:12px 0 0;font-size:13px}
 .go-linkline a{color:var(--ink2);text-underline-offset:3px;text-decoration-color:var(--line2)}
 .go-hint{font-size:13px;color:var(--mute);margin:16px 0 0}
-.go-btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:8px;position:sticky;bottom:0;padding:8px 0 12px;background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
+.go-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:8px;position:sticky;bottom:0;padding:8px 0 12px;background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
 .go-btns button,.go-wide{font:inherit;font-size:16px;font-weight:500;height:48px;padding:0 16px;border-radius:var(--rb);cursor:pointer;border:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go-no{background:var(--panel);color:var(--ink)}
 .go-yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
 @media(hover:hover) and (pointer:fine){.go-no:hover{background:var(--alt)}.go-yes:hover{opacity:.9}}
 .go-wide{width:100%;margin-top:24px}.go-wide:disabled{opacity:.5;cursor:wait}
-.go-toast{display:block;line-height:28px;margin:8px 0 0;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:8px 16px;box-shadow:0 4px 12px rgb(0 0 0/.06);transition:opacity 400ms ease,transform 400ms ease}
+.go-toast{display:flow-root;line-height:1.5;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;margin:8px 0 0;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:8px 16px;box-shadow:0 4px 12px rgb(0 0 0/.06);transition:opacity 400ms ease,transform 400ms ease}
 @starting-style{.go-toast{opacity:0;transform:translateY(8px)}}
 .go-link{float:right;margin:0 -8px 0 12px;line-height:20px;background:none;border:0;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;padding:4px 8px;border-radius:var(--r)}
 @media(hover:hover) and (pointer:fine){.go-link:hover{background:var(--alt)}}
@@ -58,9 +58,11 @@
 .go-feed li{padding:8px 12px;margin:6px 0;background:var(--okbg);border-radius:var(--r)}
 .go-autonote{margin:12px 0 0;font-size:13px;color:var(--mute)}
 .go-use{display:flex;gap:10px;align-items:flex-start}.go-use .avatar{margin-top:1px}
-.go-yes-av{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go-yes-av{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.go-yes-av>img{flex:none}
+.go-yes-av>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .go-target{margin:12px 0;padding:10px 12px;border-radius:var(--r);background:var(--alt);font-size:14px;color:var(--ink);display:grid;gap:2px}
 .go-target span{font-size:12px;color:var(--ink2)}
 .go-target small{font-size:11px;color:var(--mute)}
 .go-total{font-size:15px}
-.go-note{margin:16px 0 0;font-size:12px;color:var(--mute);text-align:center}
+.go-note{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mute);text-align:left;text-wrap:pretty}
