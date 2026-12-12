@@ -12,6 +12,7 @@ import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 import { ReadingFrom } from "@/app/Apps";
+import { Wrapped } from "./Wrapped";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[] | null };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
@@ -180,6 +181,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{span(hours)}</b>.</p>}
           {sentList.length > 0 && <p className="mute">In 30 days Relay asks {sentList.map((a) => a.sent!.name).join(", ").replace(/, ([^,]*)$/, " and $1")} one question: still using it? That answer, not this estimate, is what counts.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
+          <Wrapped company={company} hours={hours > 0 ? span(hours) : ""} picks={sentList.map((a) => ({ name: a.sent!.name, title: items[a.idx].title }))} />
           {extra > 0 && <button type="button" className="go-yes go-wide" onClick={() => setMore(true)}>Show {extra} more for you and your team</button>}
           <button type="button" className={extra > 0 ? "go-no go-wide" : "go-yes go-wide"} disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
