@@ -171,6 +171,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <h1>{auto ? "Autopilot sent this month" : "Done for this month"}</h1>
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
           {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{span(hours)}</b>.</p>}
+          {sentList.length > 0 && <p className="mute">In 30 days Relay asks {sentList.map((a) => a.sent!.name).join(", ").replace(/, ([^,]*)$/, " and $1")} one question: still using it? That answer, not this estimate, is what counts.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
           <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
