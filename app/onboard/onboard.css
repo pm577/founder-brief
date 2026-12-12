@@ -16,3 +16,49 @@
 .ob-add{display:flex;gap:6px;margin:8px 0 12px}
 .ob-add input{flex:1;min-width:0;padding:6px 8px;font-size:13px}
 .ob-depts{font-size:12px;margin-top:10px}
+
+/* Motion layer (UI thread). Emil Kowalski rules: ease-out cubic-bezier(.23,1,.32,1), enter from 8px never from 0,
+   nothing over 400ms except the one-time hero, no stagger above 40ms a step, reduced motion = opacity only.
+   Editorial cue from tergy-sagava.com: headlines rise out of a mask, one cycling word, quiet everywhere else.
+   Hooks: .ob-ask h1 | .ob-cycle>span (one word visible at a time, style --n = word count) | .ob-feed li
+   ([data-state=active|done], else the last li is active) | .ob-facts (+ li with style --i) | .ob-edit. */
+.ob{--ob-out:cubic-bezier(.23,1,.32,1)}
+.ob-ask h1{overflow:clip;padding-bottom:2px}
+.ob-ask h1{animation:ob-in 400ms var(--ob-out) both}
+.ob-ask h1:has(>span){animation:none}
+.ob-ask h1>span{display:inline-block;animation:ob-rise 700ms var(--ob-out) both}
+.ob-ask>*:not(h1){animation:ob-in 400ms var(--ob-out) 120ms both}
+@keyframes ob-rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes ob-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* One cycling word: words stack in one grid cell, each takes its turn sliding up through the mask. */
+.ob-cycle{display:inline-grid;overflow:clip;vertical-align:bottom}
+.ob-cycle>span{grid-area:1/1;animation:ob-word calc(var(--n,3)*1.8s) var(--ob-out) infinite both;animation-delay:calc(var(--i,0)*1.8s)}
+@keyframes ob-word{0%{transform:translateY(100%);opacity:0}6%,28%{transform:none;opacity:1}34%,100%{transform:translateY(-100%);opacity:0}}
+
+/* Staged search feed: each line ticks in; the running one shimmers; done ones get a drawn check. */
+.ob-feed{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
+.ob-feed li{display:flex;align-items:center;gap:10px;min-height:24px;animation:ob-in 260ms var(--ob-out) both}
+.ob-feed li::before{content:"";flex:none;box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2);border-top-color:var(--ink);animation:ob-spin 700ms linear infinite}
+.ob-feed li[data-state=done]::before,.ob-feed li:not(:last-child):not([data-state])::before{border:0;border-radius:0;animation:ob-check 240ms var(--ob-out) both;
+  background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.ob-feed li[data-state=done],.ob-feed li:not(:last-child):not([data-state]){color:var(--mute)}
+.ob-feed li[data-state=active],.ob-feed li:last-child:not([data-state]){color:transparent;background:linear-gradient(90deg,var(--ink2) 0%,var(--ink2) 40%,var(--mute) 50%,var(--ink2) 60%,var(--ink2) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ob-in 260ms var(--ob-out) both,ob-shimmer 1.6s linear infinite}
+.ob-feed li[data-state=active]::before,.ob-feed li:last-child:not([data-state])::before{color:var(--ink)}
+@keyframes ob-spin{to{transform:rotate(360deg)}}
+@keyframes ob-check{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes ob-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* Profile card and edit panel: enter once, facts follow 40ms apart. */
+.ob-facts{animation:ob-in 320ms var(--ob-out) both}
+.ob-facts li{animation:ob-in 260ms var(--ob-out) both;animation-delay:calc(80ms + var(--i,0)*40ms)}
+.ob-edit{animation:ob-side 320ms var(--ob-out) both}
+@keyframes ob-side{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .ob-ask h1,.ob-ask h1>span,.ob-ask>*,.ob-feed li,.ob-facts,.ob-facts li,.ob-edit{animation:ob-fade 200ms ease both!important}
+  .ob-cycle>span:not(:first-child){display:none}.ob-cycle>span{animation:none!important}
+  .ob-feed li::before{animation:none!important}
+  .ob-feed li[data-state=active],.ob-feed li:last-child:not([data-state]){color:var(--ink2);background:none}
+}
+@keyframes ob-fade{from{opacity:0}to{opacity:1}}
