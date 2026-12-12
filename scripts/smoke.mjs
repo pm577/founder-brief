@@ -74,6 +74,7 @@ try {
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
   expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
   expect((await call("GET", `/f/${id}/slack`)).status === 200, "slack drop page renders");
+  expect((await call("GET", `/f/${id}/discord`)).status === 200, "discord drop page renders");
   expect((await call("GET", `/f/${id}/org`)).status === 200, "org chart page renders");
   {
     // Onboarding: company -> org chart (stub search finds no current roles, so it falls back to the demo company),
