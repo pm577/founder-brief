@@ -155,7 +155,7 @@ export default function Onboard() {
   return (
     <main className="go-main ob" style={{ maxWidth: wide ? 1240 : 640 }}>
       <div className="go-top">
-        <Link className="go-back" href="/">← Back</Link>
+        <Link className="go-back" href="/">Back</Link>
         <strong>{company || "Relay"}</strong>
         <span className="mute">Step {step} of 4</span>
       </div>
@@ -164,11 +164,11 @@ export default function Onboard() {
       {(phase === "who" || phase === "company") && (
         <form key={phase} className="go-card ob-ask" onSubmit={who}>
           {phase === "who" ? <>
-            <h1>Who are you?</h1>
+            <h1><span>Who are you?</span></h1>
             <p className="mute">Your name is enough. We look you up on the public web, find your company and your team, and you check everything before it's saved.</p>
             <input id="ob-name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Your full name" aria-label="Your full name" required minLength={2} autoFocus />
           </> : <>
-            <h1>Which company, {name.split(" ")[0]}?</h1>
+            <h1><span>Which company, {name.split(" ")[0]}?</span></h1>
             <p className="mute">So we look up the right team.</p>
             <input id="ob-co" type="text" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Company name" aria-label="Company name" required autoFocus />
           </>}
@@ -179,16 +179,16 @@ export default function Onboard() {
 
       {phase === "search" && (
         <section className="go-card ob-search" aria-live="polite">
-          <h1>Looking you up<span className="ob-dots" aria-hidden="true" /></h1>
-          <ul className="ob-feed">{lines.map((l, k) => <li key={k}>{l.url ? <a href={l.url} target="_blank" rel="noreferrer">{l.text}<small>{host(l.url)}</small></a> : <span>{l.text}</span>}</li>)}</ul>
+          <h1><span>Looking you up</span></h1>
+          <ul className="ob-feed">{lines.map((l, k) => <li key={k} data-state={k < lines.length - 1 ? "done" : "active"}>{l.url ? <a href={l.url} target="_blank" rel="noreferrer">{l.text}<small>{host(l.url)}</small></a> : <span>{l.text}</span>}</li>)}</ul>
         </section>
       )}
 
       {phase === "profile" && (
         <section className="go-card ob-profile">
-          <h1>Is this you?</h1>
+          <h1><span>Is this you?</span></h1>
           <p className="mute">Every line links to where we found it.</p>
-          <dl className="ob-facts">{facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.value}</a> : f.value}</dd></div>)}</dl>
+          <ul className="ob-facts">{facts.map((f, k) => <li key={f.label} style={{ "--i": k } as React.CSSProperties}><b>{f.label}</b><span>{f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.value}</a> : f.value}</span></li>)}</ul>
           <div className="go-btns">
             <button type="button" className="go-no" onClick={() => { setPhase("company"); setLines([]); }}>Not me</button>
             <button type="button" className="go-yes" onClick={() => { setShown(1); setPhase("build"); }}>That's me: build my team</button>
@@ -233,7 +233,7 @@ export default function Onboard() {
               </form>
               <button type="button" className="go-yes go-wide" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news for you…" : "Looks right: show my top 3"}</button>
               {err && <p className="err">{err}</p>}
-              <p className="mute ob-depts">{DEPTS.filter((d) => people.some((x) => x.dept === d.id)).map((d) => `${d.label} ${people.filter((x) => x.dept === d.id).length}`).join(" · ")}</p>
+              <p className="mute ob-depts">{DEPTS.filter((d) => people.some((x) => x.dept === d.id)).map((d) => `${d.label} ${people.filter((x) => x.dept === d.id).length}`).join(", ")}</p>
             </aside>
           )}
         </div>

@@ -36,5 +36,6 @@ export async function GET(req: Request) {
     cache.set(u.href, img);
   }
   const img = cache.get(u.href);
-  return img ? NextResponse.redirect(img, 302) : tile(u.hostname.replace(/^www\./, ""), title);
+  // No real preview image: 404, so the card simply shows none (a text tile only repeated the headline).
+  return img ? NextResponse.redirect(img, 302) : new NextResponse(null, { status: 404 });
 }
