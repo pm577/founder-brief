@@ -1,0 +1,18 @@
+.ob-ask{max-width:520px;margin:24px auto;display:flex;flex-direction:column;gap:8px}
+.ob-ask h1{font-size:24px;margin:0}
+.ob-ask input[type=text]{width:100%}
+.ob-consent{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink2);margin:6px 0 10px}
+.ob-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:980px){.ob-grid{grid-template-columns:1fr}}
+.ob-edit h2{margin:0 0 4px;font-size:18px}
+.ob-list{list-style:none;margin:12px 0;padding:0;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ob-list li{border-top:1px solid var(--line);padding-top:10px}
+.ob-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.ob-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob-row input{flex:1;min-width:0;padding:5px 8px;font-size:13px}
+.ob-row select{max-width:150px;font-size:13px;padding:5px}
+.ob-tools{display:flex;flex-wrap:wrap;gap:4px}
+.ob-tools .chip{font-size:12px;padding:2px 8px}
+.ob-add{display:flex;gap:6px;margin:8px 0 12px}
+.ob-add input{flex:1;min-width:0;padding:6px 8px;font-size:13px}
+.ob-depts{font-size:12px;margin-top:10px}

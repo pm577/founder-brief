@@ -74,6 +74,23 @@ try {
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
   expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
   expect((await call("GET", `/f/${id}/org`)).status === 200, "org chart page renders");
+  {
+    // Onboarding: company -> org chart (stub search finds no current roles, so it falls back to the demo company),
+    // then a confirmed custom chart becomes the founder's routable team.
+    expect((await call("GET", "/onboard")).status === 200, "onboarding page renders");
+    const o = await call("POST", "/api/org", { name: "Ada Test", company: "Acme" });
+    expect(o.status === 200 && o.j?.source === "demo" && o.j.people.length > 5, `thin research falls back to the demo org (${o.status} ${o.j?.source})`);
+    const org = [
+      { id: "you", name: "Ada Test", role: "Founder & CEO", dept: "ceo", manager: null, topics: [], focus: [] },
+      { id: "bo-lead", name: "Bo Lead", role: "CTO", dept: "eng", manager: "you", topics: ["ai_eng"], focus: ["infra"], tools: ["GitHub"] },
+      { id: "cy-dev", name: "Cy Dev", role: "ML engineer", dept: "eng", manager: "bo-lead", topics: ["ai_repo"], focus: ["evals"], url: "https://example.com/cy" },
+    ];
+    const oc = await call("POST", "/api/founders", { name: "Ada Test", stage: "seed", sector: "Acme: robots", focus: "", topics: ["industry", "ainews"], style: "tactical", email: "", demo: true, org });
+    expect(oc.status === 200 && oc.j?.id, `confirmed org creates a founder (${oc.status})`);
+    const ot = (await call("GET", `/api/founders/${oc.j.id}/team`)).j;
+    expect(ot.org?.length === 3 && ot.team.map((m) => m.id).join(",") === "bo-lead,cy-dev", `the confirmed org is the team (${ot.team?.map((m) => m.id)})`);
+    expect((await call("GET", `/f/${oc.j.id}/org`)).status === 200, "own org chart page renders");
+  }
   expect((await call("GET", "/org-delegation.html")).t.includes("TheAgentCompany"), "standalone org animation is served");
   {
     const q = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample" });
