@@ -226,6 +226,7 @@ export default function SwipePage({ params }: { params: Promise<{ id: string }> 
           </details>
         </section>
         {tv.routes.length > 0 && <section className="card"><h2>Delegated so far</h2>
+          <p className="mute"><a href={`/f/${id}/mvp`}>Turn a delegation into an MVP →</a></p>
           <ul className="log">{tv.routes.slice(-6).reverse().map((r) => (
             <li key={r.id}><b>{r.task ? `${r.task.slice(0, 50)}: ` : ""}{r.title.slice(0, 60)}</b> → {tv.team.find((m) => m.id === r.to)?.name ?? r.to}{r.answer ? ` · ${r.answer === "yes" ? "confirmed" : "not theirs"}` : ""}
               <div className="why">{r.podcasts.length ? `+ ${r.podcasts.length} podcast episode(s) · ` : ""}{r.delivery}</div></li>

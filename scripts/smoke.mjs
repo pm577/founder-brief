@@ -26,6 +26,7 @@ const stub = http.createServer((req, res) => {
       const p = JSON.stringify(j.messages);
       const out = p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
         : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
+        : p.includes("smallest thing") ? { spec: { name: "Stub onboarding pilot", problem: "p", reference: "r", steps: ["a", "b", "c"], firstWeek: "w", metric: "m", risks: ["x"] }, html: "<!doctype html><html><body><div>stub prototype</div></body></html>" }
         : {};
       return res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: j.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
     }
@@ -71,6 +72,20 @@ try {
   const d = await call("POST", `/api/founders/${id}/delegate`, { issue: 1, picks: [{ idx: 0, to: tv.team[0].id }, { idx: 2, to: tv.team[0].id }] });
   expect(d.status === 200 && d.j?.routes?.length === 2, `delegation routes 2 items (${d.status} ${d.j?.routes?.length})`);
 
+  // Layer 3: a delegated item becomes an MVP prototype + spec for the teammate (dry run to outbox).
+  const mv = await call("POST", `/api/founders/${id}/mvp`, { route: "1-0" });
+  expect(mv.status === 200 && mv.j?.mvps?.length === 1 && mv.j.mvps[0].source === "claude" && mv.j.mvps[0].delivery.startsWith("Dry run"), `founder builds an MVP from a delegation (${mv.status} ${mv.t.slice(0, 200)})`);
+  const mid = mv.j.mvps[0].id;
+  const page = await fetch(`${APP}/api/mvp?founder=${id}&mvp=${mid}`);
+  expect(page.status === 200 && (await page.text()).includes("stub prototype") && page.headers.get("content-security-policy")?.startsWith("sandbox"), "prototype is served under a CSP sandbox");
+  expect((await call("GET", `/f/${id}/mvp`)).status === 200, "MVP page renders");
+  expect((await call("POST", `/api/founders/${id}/mvp`, { route: "nope" })).status === 400, "unknown delegation is rejected");
+  expect((await call("GET", `/api/mvp/answer?founder=${id}&mvp=${mid}&v=build`)).t.includes("trying it"), "teammate answers the MVP email");
+  expect((await call("GET", `/api/d?founder=${id}&route=1-2&v=yes`)).status === 200, "teammate confirms the second delegation");
+  let auto = null;
+  for (let i = 0; i < 40 && !auto; i++) { await new Promise((r) => setTimeout(r, 250)); auto = (await call("GET", `/api/founders/${id}/mvp`)).j.mvps.find((m) => m.routeId === "1-2"); }
+  expect(auto?.trigger === "teammate_yes", "teammate's Yes builds an MVP automatically");
+
   const integ = (await call("GET", "/api/integrations"));
   expect(integ.status === 200, "integrations status");
   const del = await call("POST", `/api/integrations/deliver/${id}`, { channels: ["slack", "notion"], dry: true });
@@ -101,6 +116,7 @@ try {
   expect(is2.items.length > 0, `issue 2 has items (${is2.items.length})`);
   expect(fields.some((x) => x.startsWith("Routing:")), "change list includes delegation routing");
   expect(is2.events.some((e) => e.why.includes("the task")), "change list includes task delegation");
+  expect(fields.some((x) => x.startsWith("MVP:")), "change list includes MVPs sent");
   expect(fields.includes("Excluded sources") && fields.includes("Recency window"), "change list includes vote rules");
   expect(fields.includes("New topic"), "change list includes free-text topic");
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");

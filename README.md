@@ -53,6 +53,11 @@ Adding an integration is one file that implements `Channel` or `Source` from `li
 - Task deck (same page, "Your tasks this week"): tasks come from the Google Calendar iCal feed (next 7 days, skipping 1:1s and lunches), a Notion tasks database (`NOTION_TASKS_DB_ID`, open items only) or typed in; a sample week otherwise. Exa finds 2 resources per task, preferring how a named company handled the same thing. Right/up/left go through the same feedback rules as the issue; down hands the task plus resource to a teammate. Delegated tasks leave the founder's deck. Unlike calendar context, task titles are stored, because each card names its task.
 - `GET /api/founders/[id]/suggestions` lists every delegated suggestion (task, resource, teammate, reason, podcasts, delivery, the teammate's answer) in a stable shape, `DelegatedSuggestion` in `lib/team.ts`, for anything built on top of the delegation layer.
 
+## Suggestion to MVP (layer 3)
+- `/f/[id]/mvp` lists every delegation. "Make an MVP" asks Claude (`lib/mvp.ts`) for a one-screen spec (problem, what the source does, 3-5 steps, end of week one, success metric, risks) and a self-contained one-page HTML prototype of the thing itself, sized for that teammate's role. A teammate's "Yes" on a delegation email builds one automatically after the response (`after()` in `/api/d`; set `MVP_ON_YES=0` to turn that off).
+- The teammate gets an email with the spec, a link to the prototype and "Yes, I'll try it" / "Not now" links (`/api/mvp/answer`). Same rule as delegation: dry run to `data/outbox/` unless `DELEGATE_SEND=1` with Resend. Each MVP adds an `MVP:` line to the next issue's change list.
+- Prototypes are model-written HTML, so `/api/mvp` serves them under `Content-Security-Policy: sandbox allow-scripts` with no network: opaque origin, no app cookies or API. If Claude is not configured or declines, a fixed checklist template is used and the UI says so.
+
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
 - Email link scanners can pre-fetch one-click GET links and record votes nobody cast. Before real users, change `/api/f` to show a confirm button that POSTs.
