@@ -54,14 +54,19 @@ export async function postUrgent(f: { name?: string }, x: U): Promise<string> {
     ...(decide ? [{ type: "section", text: { type: "mrkdwn", text: `*Decide:* ${mrk(decide)}` } }] : []),
     { type: "context", elements: [{ type: "mrkdwn", text: `${x.basis ? `Based on ${mrk(basisLine(x.basis))} · ` : ""}Sent by Relay` }] },
   ];
+  // The mention also goes in `text`, which Slack uses for the push notification,
+  // and the founder gets a direct message from Relay too: DMs notify by default.
+  const text = `🚨 Urgent for ${who}: ${x.title}`;
+  const post = (to: string) => fetch("https://slack.com/api/chat.postMessage", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8", authorization: `Bearer ${token}` },
+    body: JSON.stringify({ channel: to, text, blocks, unfurl_links: false, unfurl_media: false }),
+  }).then((r) => r.json() as Promise<{ ok: boolean; error?: string }>);
   try {
-    const res = await fetch("https://slack.com/api/chat.postMessage", {
-      method: "POST",
-      headers: { "content-type": "application/json; charset=utf-8", authorization: `Bearer ${token}` },
-      body: JSON.stringify({ channel, text: `🚨 Urgent: ${x.title}`, blocks, unfurl_links: false, unfurl_media: false }),
-    });
-    const j = (await res.json()) as { ok: boolean; error?: string };
-    return j.ok ? "Posted to Slack" : `Slack said ${j.error}`;
+    const dmTo = user && /^[UW][A-Z0-9]+$/.test(user) ? user : null;
+    const [ch, dm] = await Promise.all([post(channel), dmTo ? post(dmTo).catch(() => null) : Promise.resolve(null)]);
+    if (!ch.ok) return `Slack said ${ch.error}`;
+    return dm && !dm.ok ? `Posted to Slack (direct message failed: ${dm.error})` : "Posted to Slack";
   } catch (e) {
     return `Slack failed: ${(e as Error).message}`;
   }

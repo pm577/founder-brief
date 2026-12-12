@@ -16,5 +16,5 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!it) return NextResponse.json({ error: "card not found" }, { status: 404 });
   if (!isUrgent(it)) return NextResponse.json({ error: "Only strategic cards (regulation, M&A, funding, competitors) send urgent alerts." }, { status: 400 });
   const detail = await postUrgent(f, it);
-  return NextResponse.json({ ok: detail === "Posted to Slack", detail });
+  return NextResponse.json({ ok: detail.startsWith("Posted to Slack"), detail });
 }
