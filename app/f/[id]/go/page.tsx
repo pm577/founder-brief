@@ -10,6 +10,7 @@ import { DelegateSheet } from "@/app/OrgTree";
 import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
+import { ReadingFrom } from "@/app/Apps";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[] | null };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
@@ -124,6 +125,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <strong>{company}</strong>
         <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
+      <ReadingFrom href={`/f/${id}/connect`} />
       {!done && potential > 0 && <p className="go-how">{order.length} cards this month. Relay estimates <b>~{potential} hours</b> saved if your team acts on them.</p>}
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
