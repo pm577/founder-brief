@@ -69,85 +69,47 @@ const B: Record<string, Basis> = {
 
 const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[]; basis: Basis }) => ({ text: "", preferred: false, ...x });
 
+// Every card connects dots: a dated message from Qualia's world, a release from the last
+// two weeks that changes one fact behind it, the business impact, and who should try it.
+// Obvious news (funding rounds, launches Fabian would already have read) is left out.
 export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
-  // Top 3, one of each kind: competitor funding (Fabian keeps it), EU regulation (Quantao), a podcast (Adrian).
   item({
-    title: "LatentWorlds raises $31M seed led by Northzone for physical AI data infrastructure",
-    url: "https://www.businesswire.com/news/home/20261209071256/en/LatentWorlds-Raises-%2431M-Seed-to-Build-the-Modern-Data-Infrastructure-Stack-for-Physical-AI", domain: "businesswire.com", date: "2026-12-09",
-    topic: "industry", topicLabel: "Industry news · competitor funding", to: "founder", basis: B.latent,
-    take: "Zurich-based LatentWorlds raised $31M led by Northzone to cover the robot data stack: collection from any machine, dataset creation, training and evaluation. It opens a San Francisco office in 2027.",
-    value: "A well-funded rival now pitches the same buyers, three times Qualia's last round.",
-    use: "Write a one-page 'understanding, not storage' comparison for investors and the next three customer calls.",
+    title: "LeRobot now trains on per-episode scores: Qualia's verdicts can decide what a customer's robot learns from",
+    url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
+    topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
+    take: "Until this week, weighting LeRobot training by episode quality meant a one-off script (compute_rabc_weights.py). v0.7.1 replaces it with lerobot-score: any per-episode score is stored under a score_name, and training reads it for sample weighting.",
+    value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
+    use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
     why: [
-      "Your next investors will ask this question; answer it before the round, not in it.",
-      "They sell plumbing (collection, format, storage); Qualia sells what is in the data. Say it first.",
-      "Their US expansion is in 2027: a window to win the European robotics teams now.",
+      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads.",
+      "Impact: the humanoid pilot's ask becomes a file export, and Qualia sits inside their training loop, the step before a paid contract (assumption: €60k/year).",
+      "Bonus: the same file shows which episodes were down-weighted, the training-data evidence cobot makers need under the Machinery Regulation from 20 Jan 2027.",
     ], score: 10,
   }),
   item({
-    title: "EU Machinery Regulation applies from 20 January 2027; AI safety rules for robots follow by 2 August 2028",
-    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744", domain: "eur-lex.europa.eu", date: "2026-07-24",
-    topic: "industry", topicLabel: "Regulation · EU robotics", to: "quantao", basis: B.machinery,
-    take: "Regulation (EU) 2023/1230 applies from 20 January 2027, and machine-learning safety components need third-party conformity assessment (Annex I Part A, points 5 and 6). The Digital Omnibus on AI (Regulation (EU) 2026/1744) moved AI in machinery under the Machinery Regulation, with AI Act requirements added by delegated acts that apply by 2 August 2028.",
-    value: "Robot makers will need evidence of what their models were trained on, which is what Qualia already produces.",
-    use: "Quantao maps which fields of Qualia's per-episode report answer the notified body's questions, so the cobot pilot gets a technical-file export before January.",
+    title: "Rerun 0.46 writes into the viewer LeRobot teams already have: ship Qualia's labels there instead of building a viewer",
+    url: "https://github.com/rerun-io/rerun/releases/tag/0.46.0", domain: "github.com", date: "2026-12-11",
+    topic: "ai_repo", topicLabel: "Open source · robot data viewer", to: "matan", basis: B.rerun,
+    take: "Rerun 0.46 adds write_segments(), write_asset() and write_blueprint() for catalog datasets from Python, and makes the Viewer API stable. LeRobot v0.7.1 depends on rerun-sdk, so teams training with LeRobot already have the viewer.",
+    value: "The 'scrub an episode next to Qualia's labels' request no longer needs a Qualia-built viewer: the labels can be written as spans plus a blueprint into the viewer the customer already opens.",
+    use: "Matan writes one pilot episode with Qualia's labels and a saved layout into Rerun DB Local, and sends the pilot team the link.",
     why: [
-      "Turns a compliance deadline into a reason to buy: every EU robot maker faces the same 20 January 2027 date.",
-      "Upsell on the pilot: a compliance report tier on top of the platform (assumption: €40k/year per OEM).",
-      "Positions Qualia with notified bodies early, before competitors frame the category.",
+      "What changed: Rerun 0.46 (11 Dec) writes recordings and layouts into a Rerun catalog from Python, and LeRobot already installs Rerun.",
+      "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, without Qualia building a viewer.",
+      "Qualia shows up inside a tool the customer opens every day.",
     ], score: 9,
   }),
   item({
-    title: "The Robot Report Podcast, episode 274: the hidden data problem holding back physical AI (with LatentWorlds' CTO)",
-    url: "https://www.therobotreport.com/the-hidden-data-problem-holding-back-physical-ai/", domain: "therobotreport.com", date: "2026-12-11",
-    topic: "industry", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.podcast,
-    take: "Alejandro Daniel Noel, LatentWorlds' co-founder and CTO, explains their DataCore product: robot fleet data infrastructure, policy CI/CD, edge-to-cloud capture and reproducible datasets.",
-    value: "A competitor's CTO on what makes robot episodes worth training on, which is Adrian's evaluation work.",
-    use: "Adrian lists the three quality claims they make and checks each against Qualia's FAIL/PASS episode scores before Thursday's call.",
-    why: [
-      "Engineering hears the competitor's quality claims first-hand, not from a press release.",
-      "Their focus is fleet plumbing; Qualia's edge is judging what happened in each episode.",
-      "Under an hour, and it's from yesterday.",
-    ], score: 8,
-  }),
-  // Then tools, to the person who will use them.
-  item({
-    title: "LeRobot v0.7.1: episode scoring is now one command (lerobot-score)",
-    url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
-    topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
-    take: "Hugging Face's LeRobot replaced its reward-weighting scripts with lerobot-score, which writes per-episode scores that training reads for sample weighting.",
-    value: "Puts Qualia's quality scores straight into the most-used open robot training stack.",
-    use: "Export Qualia episode scores in the lerobot-score format and test weighted training on one pilot dataset.",
-    why: [
-      "The humanoid pilot said they'd use it tomorrow: a direct path to a paid contract (assumption: €60k/year).",
-      "Every LeRobot user becomes a possible Qualia user with zero integration work.",
-      "About a week of research engineering, no new infrastructure.",
-    ], score: 8,
-  }),
-  item({
-    title: "Rerun 0.46: upload to catalog datasets from Python, resume the dataloader mid-epoch",
-    url: "https://github.com/rerun-io/rerun/releases/tag/0.46.0", domain: "github.com", date: "2026-12-11",
-    topic: "ai_repo", topicLabel: "Open source · robot data viewer", to: "matan", basis: B.rerun,
-    take: "Rerun, the open-source viewer and database for multimodal robot data, adds Python writes to catalog datasets, a stable Viewer API and dataloader resume.",
-    value: "Customers get an episode viewer with Qualia's labels on the timeline without Qualia building one.",
-    use: "Prototype 'open in Rerun' for one pilot episode with Qualia labels as annotated spans.",
-    why: [
-      "Answers the two pilot teams' request this month instead of next quarter.",
-      "Saves building and maintaining a custom video and timeline viewer.",
-      "Open source with an MCP server, so agents can query the same data.",
-    ], score: 7,
-  }),
-  item({
-    title: "Machine Minds podcast: why 1,000 hours of data beats a million (Innodata's VP of Robotics)",
+    title: "Podcast: 1,000 curated robot hours beat a million. Qualia can tell the customer which of their 4,000 hours count",
     url: "https://machineminds.buzzsprout.com/2212148/episodes/20206731-why-1-000-hours-of-data-beats-a-million-with-frank-tanner", domain: "machineminds.buzzsprout.com", date: "2026-12-02",
     topic: "ainews", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.mm,
-    take: "Frank Tanner on why so much robotics training data goes unused, real-time quality checks before training, and why curated datasets beat raw volume.",
-    value: "Outside evidence for the answer customers keep asking for: how much of their data is worth training on.",
-    use: "Pull two quotable points for the customer data-quality report template.",
+    take: "Frank Tanner (Innodata) explains why most robotics training data goes unused, and argues for quality checks before training and curated sets over raw volume.",
+    value: "A third party now states Qualia's claim in public. Paired with Qualia's own count of usable episodes, the customer gets an outside benchmark and their own number in the same report.",
+    use: "Adrian runs Qualia over a sample of the customer's teleop hours, reports the share that passes, and quotes the episode in the cover note.",
     why: [
-      "Makes Qualia's core claim with a third party's voice in customer decks.",
-      "Covers real-to-sim-to-real pipelines, close to Adrian's humanoid work.",
-      "One listen, reusable in every pilot review.",
-    ], score: 6,
+      "What changed: Innodata's VP of Robotics said on record (2 Dec) that curated data beats volume, so the claim no longer rests on Qualia alone.",
+      "Impact: the customer gets their own usable-hours number next to an outside benchmark, and every new pilot can be offered the same data audit.",
+      "A day of Adrian's evaluation work plus one listen.",
+    ], score: 8,
   }),
 ];
