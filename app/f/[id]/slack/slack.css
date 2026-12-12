@@ -37,3 +37,9 @@
 .sk-foot a{color:var(--ink,#171717)}
 .sk-foot button{font:inherit;font-size:14px;background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--ink,#171717)}
 @media (max-width:700px){.sk-app{grid-template-columns:1fr}.sk-side{display:none}}
+/* Scroll: only the message column scrolls; the frame fits the window. */
+.sk-wrap{height:100vh;min-height:0;box-sizing:border-box;padding:16px}
+.sk-app{flex:1;height:auto;min-height:0;grid-template-rows:minmax(0,1fr)}
+.sk-main,.sk-side{min-height:0}
+.sk-msgs{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.sk-head{position:static;backdrop-filter:none;background:#fff}
