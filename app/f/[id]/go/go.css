@@ -25,3 +25,4 @@
 .go-done ul{padding-left:18px}
 .go-more{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
 .go-value{font-size:16px;color:var(--ink);margin:14px 0 0}
+.go-why{margin:12px 0 0;padding-left:20px;font-size:15px}.go-why li{margin:6px 0}

@@ -81,6 +81,11 @@ try {
     expect(qi.filter((a) => a.topic === "ai_repo").every((a) => a.domain === "github.com"), "repo cards come from github.com");
     expect(qf.team?.length === 3 && qi[0].value && typeof qi[0].score === "number", "Start loads the team and each card has a value line and score");
     expect((await call("GET", `/f/${q.j.id}/go`)).status === 200, "manager top-3 page renders");
+    const dm = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample", demo: true });
+    const dt = (await call("GET", `/api/founders/${dm.j.id}/team`)).j;
+    const di = (await call("GET", `/api/founders/${dm.j.id}`)).j.issues[0].items;
+    expect(di.length === 3 && di.every((a) => a.why?.length === 3), "demo month: 3 cards with 3 why bullets each");
+    expect(dt.suggestions.map((x) => x?.to).join(",") === "ali,mia,noah", `demo cards go to Ali, Mia, Noah (${dt.suggestions.map((x) => x?.to).join(",")})`);
   }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);

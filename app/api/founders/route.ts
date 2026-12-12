@@ -9,7 +9,7 @@ const Body = z.object({
   stage: z.string().min(1).max(40), sector: z.string().max(120),
   topics: z.array(z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS])).max(4),
   style: z.enum(Object.keys(STYLES) as [keyof typeof STYLES]), focus: z.string().max(200),
-  team: z.literal("sample").optional(),
+  team: z.literal("sample").optional(), demo: z.boolean().optional(),
 });
 
 export async function POST(req: Request) {
