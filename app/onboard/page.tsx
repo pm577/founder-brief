@@ -136,10 +136,13 @@ export default function Onboard() {
     setPhase("save"); setErr("");
     const script = res.script, demo = !!script || res.source === "demo";
     const sector = (script ? QUALIA.company : res.source === "demo" ? "TheAgentCompany, a B2B SaaS HR-tech startup (AI hiring and people analytics)" : `${company}${res.about ? `: ${res.about}` : ""}`).slice(0, 120);
-    const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
-      name, stage: "seed", sector, focus: "", topics: ["industry", "ainews", "fundraising", "ai_repo"], style: "tactical", email: "", demo, ...(script ? { script } : {}),
-      org: people.map(({ id, name, role, dept, manager, topics, focus, url, tools }) => ({ id, name, role, dept, manager, topics, focus, url, tools })),
-    }) });
+    const org = people.map(({ id, name, role, dept, manager, topics, focus, url, tools }) => ({ id, name, role, dept, manager, topics, focus, url, tools }));
+    const post = (b: object, ms: number) => fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b), signal: AbortSignal.timeout(ms) });
+    const base = { name, stage: "seed", sector, focus: "", topics: ["industry", "ainews", "fundraising", "ai_repo"], style: "tactical", email: "", org };
+    // Never hang on stage: if the server is slow or searching, fall back to the scripted month.
+    let r: Response;
+    try { r = await post({ ...base, demo, ...(script ? { script } : {}) }, demo ? 6000 : 12000); }
+    catch { r = await post({ ...base, demo: true, ...(script ? { script } : {}) }, 8000).catch(() => new Response(JSON.stringify({ error: "The server didn't answer. Try again." }), { status: 503 })); }
     const j = await r.json().catch(() => ({}));
     if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Could not save"); setPhase("edit"); }
   }
