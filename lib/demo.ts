@@ -23,6 +23,8 @@ export const DEMO_BASIS: Record<string, Basis> = {
     quote: "Because your product screens candidates with AI, legal needs an EU AI Act compliance clause in the MSA before we sign. What applies to you, and by when?" },
   garak: { source: "Gmail", from: "Hannah Weiss, Head of IT at Northwind Logistics (prospect)", date: "2026-12-09", about: "a security objection blocking the Northwind pilot",
     quote: "Before your hiring assistant touches our candidate and employee data we need to see how you test it against prompt injection and data leaks. Until then the pilot is on hold." },
+  spott: { source: "Gmail", from: "Anna Krogh, angel investor", date: "2026-12-10", about: "how we differ from AI-native recruitment platforms",
+    quote: "Ahead of the bridge round: how do you answer 'why not Spott?' They're AI-native recruitment and have a $21M Series A behind them." },
   agentdesk: { source: "Slack", channel: "#website", from: "Mia Holm", date: "2026-12-10", about: "visitors leaving the pricing page without booking a demo",
     quote: "Pricing page gets ~900 visits a week but only 12 demo bookings. Most chat questions come in after 18:00 when nobody answers." },
 };
@@ -32,24 +34,35 @@ const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[];
 export const DEMO_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
   item({
     title: "Factorial acquires Kenjo and Agyn and launches an AI Lab", url: "https://www.eu-startups.com/2026/12/spanish-unicorn-factorial-acquires-kenjo-and-agyn-and-launches-dedicated-ai-lab/",
-    domain: "eu-startups.com", date: "2026-12-10", topic: "industry", topicLabel: "Industry news · competitor", to: "jonas", basis: DEMO_BASIS.factorial,
+    domain: "eu-startups.com", date: "2026-12-10", topic: "industry", topicLabel: "Industry news · competitor", to: "founder", basis: DEMO_BASIS.factorial,
     take: "Factorial bought Kenjo (about 1,100 customers, mostly logistics and manufacturing) to grow in Germany, and Agyn to run AI agents inside companies.",
     value: "Factorial will now show up in every German logistics deal.", use: "Write a frontline-hiring battlecard before the Kraus and Nordfracht calls.",
     why: [
       "€110k in open German logistics deals now face a competitor that just bought a logistics-focused HR tool.",
       "A one-page battlecard on frontline hiring keeps both deals from turning into a price fight.",
-      "Jonas owns both deals and can send it this week.",
+      "Decide this week whether frontline hiring is a market you defend or cede.",
     ], score: 10,
   }),
   item({
     title: "EU AI Act: high-risk rules for AI in hiring now apply from 2 December 2027", url: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
-    domain: "eur-lex.europa.eu", date: "2026-07-24", topic: "industry", topicLabel: "Industry news · regulation", to: "sara", basis: DEMO_BASIS.aiact,
+    domain: "eur-lex.europa.eu", date: "2026-07-24", topic: "industry", topicLabel: "Industry news · regulation", to: "founder", basis: DEMO_BASIS.aiact,
     take: "Regulation (EU) 2026/1744 moved the Annex III high-risk obligations, which cover AI used in recruitment and employment, from 2 August 2026 to 2 December 2027.",
     value: "Lets the Northwind clause commit to a dated plan instead of open-ended compliance.", use: "Draft the MSA clause with the 2 Dec 2027 date and our provider plan.",
     why: [
       "Keeps the €84k Northwind contract moving: the clause can name a real date instead of waiting on a 3-week legal draft.",
       "The same clause answers every enterprise buyer's AI questionnaire next year.",
-      "Fines reach €15M or 3% of turnover (the lower for startups), so a written plan is a selling point.",
+      "Fines reach €15M or 3% of turnover (the lower for startups), so a written plan is a selling point for you in every enterprise deal.",
+    ], score: 9,
+  }),
+  item({
+    title: "RecTalk podcast: Spott's co-founder on AI-native recruiting, a $21M Series A and AI token costs", url: "https://rectalk.co.uk/episodes/is-ai-about-to-transform-the-recruitment-industry-forever-manu-vanderveeren-spott",
+    domain: "rectalk.co.uk", date: "2026-12-09", topic: "industry", topicLabel: "Podcast · competitor funding", to: "founder", basis: DEMO_BASIS.spott,
+    take: "52 minutes with Spott's co-founder on going from three consultants to a $21M Series A, whether AI-native platforms replace legacy ATS, and how AI token costs shape pricing.",
+    value: "Gives you a sharp 'why us, not Spott' before the bridge round.", use: "Listen before the investor call and write the three-line answer.",
+    why: [
+      "Your investor asked the exact question this episode answers from the competitor's side.",
+      "Their take on AI token costs is a check on your own gross margin before you raise.",
+      "52 minutes on the commute beats a week of guessing their roadmap.",
     ], score: 9,
   }),
   item({
