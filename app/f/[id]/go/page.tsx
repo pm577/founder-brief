@@ -10,7 +10,8 @@ import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 type Ans = { idx: number; yes: boolean; sent?: { name: string; role: string } };
-const TOP = 3;
+const TOP = 4; // three AI tools, then one industry item
+const AUTO_MS = 1400;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -19,6 +20,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [auto, setAuto] = useState(false);
 
   const load = useCallback(async () => {
     const a = await fetch(`/api/founders/${id}`, { cache: "no-store" });
@@ -49,6 +51,14 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, busy, tv, idx]);
+
+  // Autopilot: every card goes to its owner without a Yes; the founder watches and can undo.
+  useEffect(() => {
+    if (!auto || done || item === undefined || busy) return;
+    const t = setTimeout(() => answer(true), AUTO_MS);
+    return () => clearTimeout(t);
+  }, [auto, done, item, busy, answer]);
+  const undoSend = (j: number) => setAns((a) => a.map((x, k) => (k === j ? { ...x, yes: false, sent: undefined } : x)));
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -88,9 +98,14 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         {i > 0 && !done ? <button type="button" className="go-back" onClick={() => setAns((a) => a.slice(0, -1))}>← Back</button>
           : <Link className="go-back" href="/">← Back</Link>}
         <strong>{company}</strong>
-        <span className="mute">Month {is.no} · for the founder</span>
+        <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
-      <p className="go-how">3 AI tools for your team right now · why each adds value · <b>Yes</b> sends it to the person who will use it</p>
+      <p className="go-how">{auto ? <>Autopilot is on: each item goes straight to the person who owns it. You can undo any send.</> : <>Month {is.no} · AI tools and industry news for your team · <b>Yes</b> sends it to the person who will use it</>}</p>
+      {auto && ans.length > 0 && (
+        <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
+          <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${b.date}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
+            {a.sent && <button type="button" className="go-link" onClick={() => undoSend(j)}>Undo</button>}</li>); })}</ul>
+      )}
 
       {is.no > 1 && i === 0 && is.events.length > 0 && (
         <section className="go-changed">
@@ -112,17 +127,18 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">Open {item.domain === "github.com" ? item.url.replace("https://", "") : item.domain} →</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
           {item.use && <p className="go-take"><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</p>}
+          {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
-        <div className="go-btns">
+        {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
           <button type="button" className="go-yes" onClick={() => answer(true)}>{w ? `Yes, send to ${w.name}` : "Yes, keep it"}</button>
-        </div>
-        {last && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
+        </div>}
+        {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}
 
       {done && (
         <section className="go-card go-done">
-          <h1>Done for this month</h1>
+          <h1>{auto ? "Autopilot sent this month" : "Done for this month"}</h1>
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
           <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
@@ -132,7 +148,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
 
       <nav className="go-more">
         <span className="mute">More:</span>
-        <Link href={`/f/${id}`}>All {items.length} launches and the profile</Link>
+        <Link href={`/f/${id}`}>All {items.length} items and the profile</Link>
         <Link href={`/f/${id}/swipe`}>Tasks</Link>
         <Link href={`/f/${id}/library`}>Library</Link>
         <Link href={`/f/${id}/mvp`}>MVPs</Link>

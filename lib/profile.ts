@@ -8,6 +8,7 @@ export const TOPICS = {
   ai_gtm: ["AI launches · sales & marketing", "AI tool or feature for sales, marketing or customer success teams"],
   ai_repo: ["GitHub repo", "open-source AI agent tool, framework or MCP integration on GitHub"],
   ai_mcp: ["MCP server", "Model Context Protocol (MCP) server or connector that lets AI agents use a business tool such as an ATS, CRM, finance or website system"],
+  industry: ["Industry news", "news about competitors, customers, regulation and funding in their market"],
   ai_ceo: ["AI launches · CEO", "AI tool or feature for a startup CEO: planning, hiring, investor updates or exec productivity"],
   ai_fin: ["AI launches · finance", "AI tool or feature for finance teams: forecasting, FP&A, accounting or spend"],
   fundraising: ["Fundraising", "raising a round and managing investors"],
@@ -84,9 +85,9 @@ export function newProfile(s: Survey): Profile {
 export const AI_NEWS = "ainews";
 export const AI_NEWS_DAYS = 30; // monthly: what each person can use right now
 // Role-specific AI news topics: each maps to a teammate role, so every item can be forwarded.
-export const AI_ROLE_TOPICS = ["ainews", "ai_repo", "ai_mcp", "ai_ceo", "ai_eng", "ai_gtm", "ai_fin"] as const;
+export const AI_ROLE_TOPICS = ["ainews", "ai_repo", "ai_mcp", "industry", "ai_ceo", "ai_eng", "ai_gtm", "ai_fin"] as const;
 // Who on a team uses each role topic; the CEO is the founder and keeps those items.
-export const AI_ROLE_OF: Record<string, string> = { ai_ceo: "CEO", ai_eng: "CTO", ai_gtm: "go-to-market lead", ai_fin: "CFO", ainews: "whoever on the team it fits", ai_repo: "whoever on the team it fits", ai_mcp: "whoever owns that business tool" };
+export const AI_ROLE_OF: Record<string, string> = { ai_ceo: "CEO", ai_eng: "CTO", ai_gtm: "go-to-market lead", ai_fin: "CFO", ainews: "whoever on the team it fits", ai_repo: "whoever on the team it fits", ai_mcp: "whoever owns that business tool", industry: "whoever on the team it affects" };
 export const isAiNews = (id: string) => id === AI_NEWS || (AI_ROLE_TOPICS as readonly string[]).includes(id);
 export const AI_NEWS_FLOOR = 3;
 export const AI_NEWS_FLOOR_WEIGHT = 0.6;
@@ -121,6 +122,7 @@ export function plan(p: Profile, now = new Date()): PlanEntry[] {
     if (isAiNews(t.id)) {
       let query = t.id === AI_NEWS
         ? `launch announcement of a newly released AI model, product, developer tool, agent framework, API or feature`
+        : t.id === "industry" ? `news this month about competitors, customers, regulation or funding in the market of ${p.sector}, relevant to a team that sells and builds there`
         : t.id === "ai_repo" ? `GitHub repository of a new ${t.phrase}, released or trending this month`
         : t.id === "ai_mcp" ? `announcement or repository of a new ${t.phrase}`
         : `launch announcement of a newly released ${t.phrase}`;
