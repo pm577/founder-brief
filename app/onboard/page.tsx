@@ -22,6 +22,7 @@ import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
 import "./onboard.css";
 import { ConnectStep } from "@/app/Apps";
+import { ModePicker, useMode } from "@/app/RelayMode";
 
 const TOOLS_FOR: Record<Dept | "ceo", string[]> = {
   ceo: ["Slack", "Gmail", "Calendar", "Notion"], founders: ["Slack", "Gmail", "Calendar", "Notion"], eng: ["Slack", "GitHub", "Linear"],
@@ -47,6 +48,7 @@ export default function Onboard() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [res, setRes] = useState<(Pick<OrgResearch, "source" | "notes" | "about"> & { script?: "qualia" }) | null>(null);
   const [people, setPeople] = useState<OrgPerson[]>([]);
+  const [mode, setMode] = useMode();
   const [miss, setMiss] = useState({ name: "", role: "" });
   async function addMissing(e: React.FormEvent) {
     e.preventDefault(); const name = tidyName(miss.name), role = tidyRole(miss.role) || "Team member"; if (!name) return;
@@ -203,7 +205,7 @@ export default function Onboard() {
         </section>
       )}
 
-      {phase === "tools" && <ConnectStep onDone={() => { setShown(1); setPhase("build"); }} />}
+      {phase === "tools" && <><ModePicker mode={mode} set={setMode} /><ConnectStep onDone={() => { setShown(1); setPhase("build"); }} /></>}
       {phase === "profile" && (
         <section className="go-card ob-profile">
           <h1><span>Is this you?</span></h1>
