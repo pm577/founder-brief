@@ -81,3 +81,6 @@
 .go-pick{background:var(--panel);color:var(--ink)}
 @media(hover:hover) and (pointer:fine){.go-pick:hover{background:var(--alt)}}
 @media(max-width:520px){.go-btns{grid-template-columns:1fr 1fr}.go-btns .go-yes{grid-column:1/-1;grid-row:1}}
+/* Settings sits on the top bar beside Autopilot, not on a line of its own */
+.go-top:has(.go-gear){grid-template-columns:auto 1fr auto auto}
+.go-top .go-gear{float:none;margin:0 -8px 0 0}
