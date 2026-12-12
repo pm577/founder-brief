@@ -1,22 +1,46 @@
 # Founder onboarding, screen by screen
 
-From a founder's name to the first delegated tool in under five minutes, then a loop that gets sharper with every answer. The demo company is TheAgentCompany (fictional B2B SaaS HR-tech, team: Ali CTO, Mia website lead, Noah product designer, Sara CFO, Jonas go-to-market). The worked example through every step is the EU AI Act card.
+From a founder's name to their first decision in about a minute. The stage demo is **Fabian Kerj, Co-Founder & CEO of Qualia** (Copenhagen, robot-data understanding; $9M led by Partech, launched 30 Nov 2026). Everything on his screens is public, business-level and sourced (`lib/demo-qualia.ts`); the workspace messages and € figures on the cards are fictional and labelled.
 
 ```mermaid
 flowchart LR
-  A["1 · You<br/>/research<br/>name + company"] --> B["2 · Profile<br/>/research<br/>confirm what the web says"]
-  B --> C["3 · Tools<br/>/f/:id/connect<br/>Slack, Gmail, Notion,<br/>GitHub, Calendar"]
-  C --> D["4 · Top 3<br/>/f/:id/go<br/>evidence + 3 reasons"]
-  D -->|Yes| E["5 · Your team<br/>delegated to the owner<br/>org tree lights up"]
-  D -->|No| F["recorded with reason<br/>topic weight down"]
-  D -->|Autopilot| E
-  E --> G["6 · Next issue<br/>what changed + new top 3"]
-  F --> G
-  G --> D
-  S["Landing /<br/>Start (demo)"] -.skips 1-3.-> D
+  W["1 · Who are you?<br/>/onboard<br/>name only"] --> S["2a · Looking you up<br/>sources tick in"]
+  S --> P["2b · Is this you?<br/>profile, a source per line"]
+  P -->|Not me| C["Which company?"] --> S
+  P -->|That's me| T["3 · Your team<br/>org chart builds itself<br/>fix titles, reports-to, tools"]
+  T --> G["4 · Top 3<br/>/f/:id/go<br/>3 founder cards, then team tools"]
+  G -->|Yes / Autopilot| D["Delegation flight<br/>down the org chart"]
+  G -->|No| L["Learns: topic weight down"]
+  D --> N["Next issue<br/>what changed + new top 3"]
+  L --> N --> G
 ```
 
-The header on every page shows the same six steps: **You · Profile · Tools · Top 3 · Your team · Next issue**.
+## The stage script (Fabian Kerj, Qualia)
+
+| # | Screen | What the founder does | What they see | Time |
+|---|---|---|---|---|
+| 1 | Who are you? | Types "Fabian Kerj", Continue | One field, one button | 5 s |
+| 2a | Looking you up | Nothing | Lines tick in every ~0.4 s, each with its source host: LinkedIn profile → qualia.dev → $9M round (Dealroom) → "11 people with a current role" → four names and titles | 5 s |
+| 2b | Is this you? | "That's me: build my team" | Qualia's site card and a real Qualia output from qualia.dev, then six facts, each linked: founder, company, co-founders, funding, launch, team size | 10 s |
+| 3 | Your team | Optionally fixes a title or a reporting line, ticks tools, "Looks right: show my top 3" | Fabian, then Co-founders (Oscar, Ludvig, Max) and Engineering (Quantao's research team, Matan's platform team) appear one by one, ~140 ms apart | 15 s |
+| 4 | Top 3 | Keep / No on three founder cards, then Yes on team tools | EU Machinery Regulation 20 Jan 2027 → LatentWorlds $31M seed (9 Dec) → Robot Report Podcast ep. 274 with LatentWorlds' CTO; then LeRobot v0.7.1 → Quantao, Rerun 0.46 → Matan, Machine Minds podcast → Adrian, each Yes flying down the chart | 30 s |
+
+Why it is preloaded: on stage the research must be instant and identical every time, so typing "Fabian Kerj" (or company "Qualia") replays research verified on 12 Dec 2026. Any other name runs the live search (`lib/orgResearch.ts`), which works the same way: the founder's own profile pins the company page, so namesakes (there are at least three "Qualia"s) never mix in.
+
+## Gold-standard onboarding, and how Relay meets each principle
+
+| Principle | Where it comes from | Relay |
+|---|---|---|
+| **Time to value first.** The first session must end in the product's core value, not in setup. | Samuel Hulick, UserOnboard teardowns (useronboard.com, 2014 on); Wes Bush, *Product-Led Onboarding* (2021), "the Bowling Alley" | Name → top 3 in about a minute; tools are connected later, from the cards that need them |
+| **Ask for as little as possible, infer the rest.** | Luke Wroblewski, "gradual engagement" (2008); Superhuman's concierge onboarding (Rahul Vohra, First Round Review, 2018) | One field. Company only if the name is ambiguous. Everything else is researched and shown for confirmation |
+| **One question per screen, visible progress.** | Typeform-style conversational forms; Linear and Arc onboarding | Four steps, a four-segment progress bar, one primary button each |
+| **Show your work; let users correct.** Trust comes from seeing where data came from. | Nielsen Norman Group, visibility of system status (Nielsen, 1994 heuristics) | Every fact and person links to its source; "Not me" goes back; reporting lines are labelled as guesses and editable |
+| **Progressive disclosure.** | Nielsen Norman Group, "Progressive Disclosure" (2006) | The edit panel appears only after the chart is built; tools per person sit under each row |
+| **Personalisation payoff must be visible.** The user must feel the product used what they gave it. | Duolingo and Headspace onboarding teardowns, Growth.Design case studies (growth.design) | The chart is *their* company; the first card is a regulation their customers face, the second a competitor that raised this week |
+| **Permissions after value, never before.** | Hulick; Appcues onboarding guides | Nothing is connected or sent before the top 3; tool access is asked per person, later |
+| **Motion explains, never decorates.** Ease-out on enter, under ~300 ms, no motion on frequent actions, respect reduced motion. | Emil Kowalski, "Great animations" and animations.dev (2024) | Search lines enter with ease-out and a drawn check; the chart builds parent-first; delegation flies along the reporting line; reduced motion shows the end state at once |
+
+Weak point to watch: the build-up and search animation are a replay for the stage. For a real founder the live search takes 5 to 15 seconds, so the feed must show real progress (it does: lines are added as results return), and the "guessed from titles" note matters more because public titles are often vague.
 
 ## 1 · You (`/research`)
 

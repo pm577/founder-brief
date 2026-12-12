@@ -15,6 +15,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
 import { DEPTS, deptOf, DEPT_START, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ORG } from "@/lib/demo-qualia";
+import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
 import "./onboard.css";
@@ -188,6 +189,15 @@ export default function Onboard() {
         <section className="go-card ob-profile">
           <h1><span>Is this you?</span></h1>
           <p className="mute">Every line links to where we found it.</p>
+          {res?.script && <div className="ob-brand">
+            <a className="ob-site" href={QUALIA.site} target="_blank" rel="noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`https://www.google.com/s2/favicons?domain=qualia.dev&sz=64`} alt="" width={28} height={28} onError={(e) => { e.currentTarget.style.display = "none"; }} />
+              <span><b>Qualia</b><small>{host(QUALIA.site)} · the understanding engine for robot data</small></span>
+            </a>
+            <Preview url={QUALIA.site} title="Qualia · The understanding engine for robot data" />
+            <figure className="ob-sample"><figcaption>{QUALIA.sample.label}</figcaption><code><b>{QUALIA.sample.verdict}</b> · confidence {QUALIA.sample.confidence} · {QUALIA.sample.summary}</code></figure>
+          </div>}
           <ul className="ob-facts">{facts.map((f, k) => <li key={f.label} style={{ "--i": k } as React.CSSProperties}><b>{f.label}</b><span>{f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.value}</a> : f.value}</span></li>)}</ul>
           <div className="go-btns">
             <button type="button" className="go-no" onClick={() => { setPhase("company"); setLines([]); }}>Not me</button>

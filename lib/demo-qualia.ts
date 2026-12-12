@@ -33,6 +33,9 @@ export const QUALIA_PEOPLE = teamOf(QUALIA_ORG);
 export const QUALIA = {
   company: "Qualia, the understanding engine for robot data (Copenhagen)",
   name: "Fabian Kerj",
+  site: "https://qualia.dev",
+  // Shown as-is from qualia.dev's own homepage example (12 Dec 2026).
+  sample: { label: "What Qualia returns for one robot episode (from qualia.dev)", verdict: "FAIL", confidence: 0.98, summary: "The box placed by the right arm on the lower tier tips onto its side during release and remains that way at the end, although the container is empty and both arms retract." },
   founderRole: "Co-Founder & CEO",
   about: "Turns robot training and deployment data into understanding: what the robot did, how it grasped, where it hesitated, what went right and wrong. Platform or API, any robot, any model.",
   facts: [
