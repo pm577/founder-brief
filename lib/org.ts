@@ -14,6 +14,8 @@ export type OrgPerson = {
   topics: TopicKey[]; focus: string[];
   url?: string;     // public profile the role was read from (onboarding research)
   tools?: string[]; // the person's own connector set, picked at onboarding
+  works?: string;   // one line on what they work on now, from public posts (onboarding research)
+  deptLabel?: string; // this company's own name for the team (e.g. "ML & robot learning")
 };
 
 export const FOUNDER_ID = "you";
@@ -100,7 +102,7 @@ export function orgOf(people: OrgPerson[] = ORG) {
     for (let x = by.get(id); x && !seen.has(x.id); x = x.manager ? by.get(x.manager) : undefined) { seen.add(x.id); out.unshift(x.id); }
     return out[0] === FOUNDER_ID ? out : [];
   };
-  const depts = DEPTS.map((d) => ({ ...d, heads: people.filter((x) => x.dept === d.id && x.manager === FOUNDER_ID), size: people.filter((x) => x.dept === d.id).length })).filter((d) => d.size);
+  const depts = DEPTS.map((d) => ({ ...d, label: people.find((x) => x.dept === d.id && x.deptLabel)?.deptLabel ?? d.label, heads: people.filter((x) => x.dept === d.id && x.manager === FOUNDER_ID), size: people.filter((x) => x.dept === d.id).length })).filter((d) => d.size);
   return { people, byId: by, reportsOf: reports, orgPath: path, depts };
 }
 export const teamOf = (people: OrgPerson[]): Teammate[] => people.filter((x) => x.id !== FOUNDER_ID).map((x) => ({

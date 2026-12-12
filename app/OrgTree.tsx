@@ -31,7 +31,7 @@ function Node({ x, lit, hit, lead }: { x: OrgPerson; lit: boolean; hit: boolean;
   const cls = `org-node${lead ? " lead" : ""}${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}${layer && layerOf(x.id, org.byId) !== layer ? " dim" : ""}`;
   const body = <>
     <Avatar id={x.id} size={lead ? 34 : 28} name={x.name} dept={x.dept} />
-    <span className="org-txt"><b>{x.name}</b><small title={x.role}>{x.role}</small></span>
+    <span className="org-txt"><b>{x.name}</b><small title={x.role}>{x.role}</small>{x.works && <small className="org-works" title={x.works}>{x.works}</small>}</span>
     {n > 0 && <span className="org-n" aria-label={`${n} received`}>{n}</span>}
   </>;
   return onPick
