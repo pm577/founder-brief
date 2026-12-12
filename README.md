@@ -38,6 +38,9 @@ Calendar rules are deterministic, like the feedback rules: event titles are matc
 
 Adding an integration is one file that implements `Channel` or `Source` from `lib/integrations/types.ts`, registered in `lib/integrations/index.ts`.
 
+## Swipe and delegation
+- `/f/[id]/swipe`: swipe right for Useful, left for Not for me, up for More like this, down to Delegate. The app picks the teammate from routing history, topic coverage and Exa footprint, then emails them the item plus 2 Exa podcast episodes. When the same person gets 2 routes on a topic, they become its owner and the founder's weight on it drops by 0.15.
+
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
 - Email link scanners can pre-fetch one-click GET links and record votes nobody cast. Before real users, change `/api/f` to show a confirm button that POSTs.
