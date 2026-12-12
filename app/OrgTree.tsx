@@ -1,0 +1,148 @@
+"use client";
+// The org chart, and the delegation flight: when the founder taps Yes, a small
+// card leaves the founder's node and travels down the chain of command to the
+// person it was sent to, lighting the path as it goes.
+// Motion: ease-in-out for movement already on screen, ease-out for the arrival
+// (Emil Kowalski's rules), ~300 ms per hop, transform/opacity only. With
+// prefers-reduced-motion the path and the person light up with no travel.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { byId, DEPTS, FOUNDER_ID, ORG, orgPath, reportsOf, type OrgPerson } from "@/lib/org";
+import "./org.css";
+
+const MOVE = "cubic-bezier(0.645, 0.045, 0.355, 1)"; // ease-in-out (quad), for on-screen travel
+const OUT = "cubic-bezier(0.23, 1, 0.32, 1)";        // strong ease-out, for arrival
+const HOP = 320;
+
+const initials = (n: string) => n === "You" ? "You" : n.split(" ").map((w) => w[0]).join("").slice(0, 2);
+type Edge = { from: string; to: string; d: string };
+
+function Node({ x, lit, hit }: { x: OrgPerson; lit: boolean; hit: boolean }) {
+  return (
+    <div className={`org-node${lit ? " lit" : ""}${hit ? " hit" : ""}`} data-org={x.id}>
+      <span className="org-av">{initials(x.name)}</span>
+      <span className="org-txt"><b>{x.name}</b><small>{x.role}</small></span>
+    </div>
+  );
+}
+
+function Reports({ of, lit, hit }: { of: string; lit: Set<string>; hit: string }) {
+  const rs = reportsOf(of);
+  if (!rs.length) return null;
+  return (
+    <ul className="org-list">
+      {rs.map((r) => <li key={r.id}><Node x={r} lit={lit.has(r.id)} hit={hit === r.id} /><Reports of={r.id} lit={lit} hit={hit} /></li>)}
+    </ul>
+  );
+}
+
+export default function OrgTree({ to, title, run = 0, onDone }: { to?: string; title?: string; run?: number; onDone?: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  const fly = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState<Edge[]>([]);
+  const [lit, setLit] = useState<Set<string>>(new Set());
+  const [hit, setHit] = useState("");
+
+  // Connector lines, measured from the laid-out nodes (elbows: down from the manager, across to the report).
+  const measure = useCallback(() => {
+    const b = box.current; if (!b) return;
+    const o = b.getBoundingClientRect();
+    const r = (id: string) => { const el = b.querySelector(`[data-org="${id}"]`); if (!el) return null; const q = el.getBoundingClientRect(); return { l: q.left - o.left, t: q.top - o.top, w: q.width, h: q.height }; };
+    const out: Edge[] = [];
+    for (const x of ORG) {
+      if (!x.manager) continue;
+      const m = r(x.manager), c = r(x.id); if (!m || !c) continue;
+      if (x.manager === FOUNDER_ID) {
+        const y = (m.t + m.h + c.t) / 2;
+        out.push({ from: x.manager, to: x.id, d: `M${m.l + m.w / 2},${m.t + m.h} V${y} H${c.l + c.w / 2} V${c.t}` });
+      } else {
+        const sx = m.l + 15;
+        out.push({ from: x.manager, to: x.id, d: `M${sx},${m.t + m.h} V${c.t + c.h / 2} H${c.l}` });
+      }
+    }
+    setEdges(out);
+  }, []);
+  useLayoutEffect(() => {
+    measure();
+    const ro = new ResizeObserver(measure); if (box.current) ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [measure]);
+
+  // The flight.
+  useEffect(() => {
+    if (!to) return;
+    const path = orgPath(to);
+    const b = box.current, f = fly.current;
+    if (!b || !f || path.length < 2) { setLit(new Set(path)); setHit(to); onDone?.(); return; }
+    const timers: number[] = [];
+    let anim: Animation | null = null;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setHit(""); setLit(new Set([path[0]]));
+    if (reduce) {
+      timers.push(window.setTimeout(() => { setLit(new Set(path)); setHit(to); }, 50));
+      timers.push(window.setTimeout(() => onDone?.(), 1200));
+      return () => timers.forEach(clearTimeout);
+    }
+    const o = b.getBoundingClientRect();
+    const pts = path.map((id) => {
+      const q = b.querySelector(`[data-org="${id}"]`)!.getBoundingClientRect();
+      return { x: q.left - o.left + q.width / 2 - f.offsetWidth / 2, y: q.top - o.top + q.height / 2 - f.offsetHeight / 2 };
+    });
+    // One keyframe per node, with equal time per hop; ease-in-out on each hop, a slight lift while travelling.
+    const n = pts.length - 1, total = HOP * n + 220;
+    const kf: Keyframe[] = pts.map((p, k) => ({ transform: `translate(${p.x}px,${p.y}px) scale(${k === 0 ? 0.9 : 1})`, opacity: 1, offset: (HOP * k) / total, easing: MOVE }));
+    kf[0].opacity = 0;
+    const last = pts[n];
+    kf.push({ transform: `translate(${last.x}px,${last.y}px) scale(0.6)`, opacity: 0, offset: 1, easing: OUT });
+    anim = f.animate(kf, { duration: total, fill: "forwards" });
+    path.forEach((id, k) => { if (k) timers.push(window.setTimeout(() => setLit((s) => new Set([...s, id])), HOP * k - 60)); });
+    timers.push(window.setTimeout(() => setHit(to), HOP * n));
+    timers.push(window.setTimeout(() => onDone?.(), total + 700));
+    return () => { timers.forEach(clearTimeout); anim?.cancel(); };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [to, run]);
+
+  const founder = byId.get(FOUNDER_ID)!;
+  return (
+    <div className="org" ref={box}>
+      <svg className="org-lines" aria-hidden="true">
+        {edges.map((e) => <path key={e.to} d={e.d} />)}
+        {edges.map((e) => <path key={"l" + e.to} d={e.d} pathLength={1} className={`org-trail${lit.has(e.from) && lit.has(e.to) ? " lit" : ""}`} />)}
+      </svg>
+      <div className="org-root"><Node x={founder} lit={lit.has(founder.id)} hit={hit === founder.id} /></div>
+      <div className="org-cols">
+        {DEPTS.map((d) => {
+          const lead = byId.get(d.lead)!;
+          return (
+            <section key={d.id} className="org-col" aria-label={d.label}>
+              <div className="org-dept">{d.label} · {ORG.filter((x) => x.dept === d.id).length}</div>
+              <Node x={lead} lit={lit.has(lead.id)} hit={hit === lead.id} />
+              <Reports of={lead.id} lit={lit} hit={hit} />
+            </section>
+          );
+        })}
+      </div>
+      <div className="org-fly" ref={fly} aria-hidden="true">{title ?? "New"}</div>
+    </div>
+  );
+}
+
+// Sheet shown on the founder screen right after "Yes": the tree, the flight, one line of copy.
+export function DelegateSheet({ to, title, onClose }: { to: string; title: string; onClose: () => void }) {
+  const x = byId.get(to);
+  const via = orgPath(to).slice(1, -1).map((id) => byId.get(id)!.name.split(" ")[0]);
+  const [done, setDone] = useState(false);
+  useEffect(() => { if (!done) return; const t = setTimeout(onClose, 1400); return () => clearTimeout(t); }, [done, onClose]);
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
+  if (!x) return null;
+  return (
+    <div className="org-sheet" role="dialog" aria-label={`Sent to ${x.name}`} onClick={onClose}>
+      <div className="org-panel" onClick={(e) => e.stopPropagation()}>
+        <div className="org-head">
+          <p><b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
+          <button type="button" className="go-back" onClick={onClose}>Close</button>
+        </div>
+        <div className="org-scroll"><OrgTree to={to} title={title} onDone={() => setDone(true)} /></div>
+      </div>
+    </div>
+  );
+}
