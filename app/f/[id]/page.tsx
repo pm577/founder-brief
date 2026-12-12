@@ -129,7 +129,7 @@ export default function FounderPage({ params }: { params: Promise<{ id: string }
   if (!f) return <main><div className="w"><p className="mute">Loading…</p></div></main>;
   const n = f.issues.length;
   return (<>
-    <Header step={n > 1 ? 3 : 2} />
+    <Header step={n > 1 ? 5 : 3} />
     <main><div className="w grid">
       <div>
         {[...f.issues.keys()].reverse().map((k) => (
