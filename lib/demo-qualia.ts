@@ -81,15 +81,15 @@ export const QUALIA = {
 
 // Fictional messages, from outside the company.
 const B: Record<string, Basis> = {
-  machinery: { source: "Gmail", from: "Head of Product Safety at a cobot maker (pilot customer)", date: "2026-12-10", about: "evidence of training data for the Machinery Regulation technical file",
+  machinery: { source: "Gmail", from: "Sample message from a cobot maker's head of product safety", date: "2026-12-10", about: "evidence of training data for the Machinery Regulation technical file",
     quote: "Our cobot line ships under the new Machinery Regulation from 20 January 2027. Can Qualia give us per-episode evidence of what data our grasping policy was trained on? Our notified body will ask." },
-  latent: { source: "Gmail", from: "Partner at a Nordic fund (investor update reply)", date: "2026-12-10", about: "how Qualia differs from LatentWorlds",
+  latent: { source: "Gmail", from: "Sample message from a Nordic fund partner", date: "2026-12-10", about: "how Qualia differs from LatentWorlds",
     quote: "Saw LatentWorlds raised $31M from Northzone yesterday for 'data infrastructure for physical AI'. How do you position against them when you pitch the next round?" },
   podcast: { source: "Discord", channel: "#research", from: "Sample message", date: "2026-12-11", about: "a competitor's CTO explaining their pitch on a podcast",
     quote: "Before Thursday's call with the logistics robot team: the LatentWorlds CTO was on The Robot Report Podcast today. Worth knowing their exact pitch." },
   rerun: { source: "Discord", channel: "#platform", from: "Sample message", date: "2026-12-09", about: "customers asking to inspect episodes next to Qualia's labels",
     quote: "Two pilot teams asked to scrub through an episode and see our labels on the same timeline. Do we build that viewer or use something?" },
-  lerobot: { source: "Gmail", from: "ML lead at a humanoid startup (pilot customer)", date: "2026-12-10", about: "using Qualia's episode scores inside LeRobot training",
+  lerobot: { source: "Gmail", from: "Sample message from a humanoid startup's ML lead", date: "2026-12-10", about: "using Qualia's episode scores inside LeRobot training",
     quote: "We train with LeRobot. If your per-episode quality scores came in a format LeRobot reads, we'd weight our training with them tomorrow." },
   mm: { source: "Discord", channel: "#research", from: "Sample message", date: "2026-12-08", about: "how much robot data actually gets used in training",
     quote: "Customer asked what share of their 4,000 teleop hours is worth training on. We need a crisp answer with outside evidence." },
@@ -105,7 +105,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     title: "LeRobot now trains on per-episode scores: Qualia's verdicts can decide what a customer's robot learns from",
     url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
     topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
-    target: { hours: 120, text: "~3 engineer-weeks of integration skipped, and a pilot one step from a ~€60k/year contract" },
+    target: { hours: 120, text: "~3 engineer-weeks of integration skipped, and a pilot one step from a paid contract (assumed ~€60k/year)" },
     take: "Until this week, weighting LeRobot training by episode quality meant a one-off script (compute_rabc_weights.py). v0.7.1 replaces it with lerobot-score: any per-episode score is stored under a score_name, and training reads it for sample weighting.",
     value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
     use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
