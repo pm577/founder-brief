@@ -77,7 +77,7 @@ function IssueCard({ f, k, live, ratings, setRating, free, setFree, onSubmit, bu
 
 function ProfilePanel({ p, prev }: { p: Profile; prev?: Profile }) {
   return (<section className="card"><h2>Profile</h2>
-    <p className="mute">Topic weights decide how many of the six slots each topic gets. The pink mark is the weight before the last pulse check.</p>
+    <p className="mute">Topic weights decide how many of the six slots each topic gets. The dark mark is the weight before the last pulse check.</p>
     <p className="mute">{p.stage} · {p.sector} · last {p.recency} days</p>
     {[...p.topics].sort((a, b) => b.weight - a.weight).map((t) => {
       const b = prev?.topics.find((x) => x.id === t.id)?.weight;
