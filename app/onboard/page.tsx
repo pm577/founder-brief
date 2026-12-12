@@ -14,7 +14,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
 import { DEPTS, deptOf, DEPT_START, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
-import { QUALIA, QUALIA_ORG } from "@/lib/demo-qualia";
+import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
@@ -66,6 +66,9 @@ export default function Onboard() {
 
   function replayQualia() {
     setPhase("search");
+    // Warm the real preview images (site og:image, GitHub social cards, article and podcast art)
+    // while the search plays, so the cards on /go show them instantly on stage.
+    for (const [u, t] of [[QUALIA.site, "Qualia · The understanding engine for robot data"], ...QUALIA_ITEMS.map((a) => [a.url, a.title])]) new Image().src = `/api/preview?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
     setCompany("Qualia");
     const team = QUALIA_ORG.filter((x) => x.id !== FOUNDER_ID);
     play([
