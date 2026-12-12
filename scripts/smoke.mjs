@@ -19,12 +19,13 @@ const stub = http.createServer((req, res) => {
       n++;
       const num = j.numResults ?? (j.urls?.length || j.ids?.length || 2);
       return res.end(JSON.stringify({ requestId: "r", results: Array.from({ length: num }, (_, i) => ({
-        id: `${n}-${i}`, title: `Article ${n}-${i} about sales pricing hiring`, url: `https://site${i % 3}.com/p${n}-${i}`,
+        id: `${n}-${i}`, title: `Article ${n}-${i} about sales pricing hiring`, url: j.includeDomains?.includes("github.com") ? `https://github.com/acme${n}/tool${i}` : `https://site${i % 3}.com/p${n}-${i}`,
         publishedDate: "2026-12-01", highlights: ["First sentence. Second sentence."], text: "Bio text about sales and pricing." })) }));
     }
     if (req.url.startsWith("/v1/messages")) {
       const p = JSON.stringify(j.messages);
-      const out = p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
+      const out = p.includes("librarian") ? { items: [0, 1, 2, 3].map((i) => ({ i, relevance: "Stub relevance.", suggestion: "Stub suggestion.", lens: "Stub lens." })) }
+        : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
         : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
         : p.includes("smallest thing") ? { spec: { name: "Stub onboarding pilot", problem: "p", reference: "r", steps: ["a", "b", "c"], firstWeek: "w", metric: "m", risks: ["x"] }, html: "<!doctype html><html><body><div>stub prototype</div></body></html>" }
         : {};
@@ -107,6 +108,26 @@ try {
   const sg = (await call("GET", `/api/founders/${id}/suggestions`)).j;
   expect(sg?.suggestions?.some((x) => x.task === dcard.task && x.to.id === tv.team[1].id), "suggestions API lists the delegated task");
 
+  // Librarian: GitHub repo + Anthropic/OpenAI lens per task, use/won't use, rewind, hand-off.
+  const lb = await call("POST", `/api/founders/${id}/library`, { action: "build", sample: true });
+  expect(lb.status === 200 && lb.j?.items?.length === 4, `librarian builds 4 suggestions (${lb.status} ${lb.t.slice(0, 200)})`);
+  expect(lb.j.items.every((x) => x.repoIsGithub && x.repo.url.startsWith("https://github.com/") && x.relevance === "Stub relevance."), "every suggestion points to a GitHub repo with a relevance note");
+  expect(lb.j.items.every((x) => x.estimate?.use?.p === 0.5), "estimates start at 50/50 with no history");
+  const inv = lb.j.items.find((x) => x.topic === "fundraising");
+  expect(inv && inv.assignee?.to, `investor update is suggested for a teammate (${inv?.assignee?.to})`);
+  const w0 = (await call("GET", `/api/founders/${id}`)).j.profile.topics.find((x) => x.id === "fundraising").weight;
+  const used = await call("POST", `/api/founders/${id}/library`, { action: "decide", id: inv.id, pick: "use" });
+  const usedIt = used.j.items.find((x) => x.id === inv.id);
+  expect(used.status === 200 && usedIt.status === "used" && usedIt.changed?.before === w0 && usedIt.changed.after > w0, `"I'll use it" merges and raises the topic weight (${used.status})`);
+  expect((await call("POST", `/api/founders/${id}/library`, { action: "decide", id: inv.id, pick: "skip" })).status === 400, "double decision is rejected");
+  const rw = await call("POST", `/api/founders/${id}/library`, { action: "rewind", id: inv.id });
+  expect(rw.j.items.find((x) => x.id === inv.id).status === "open" && (await call("GET", `/api/founders/${id}`)).j.profile.topics.find((x) => x.id === "fundraising").weight === w0, "rewind reopens and restores the weight");
+  const other = lb.j.items.find((x) => x.id !== inv.id);
+  await call("POST", `/api/founders/${id}/library`, { action: "decide", id: other.id, pick: "skip" });
+  const sent = await call("POST", `/api/founders/${id}/library`, { action: "send", id: inv.id });
+  expect(sent.status === 200 && sent.j.items.find((x) => x.id === inv.id).routeId, `suggestion is handed to the CFO (${sent.status} ${sent.t.slice(0, 200)})`);
+  expect((await call("GET", `/f/${id}/library`)).status === 200, "librarian page renders");
+
   expect((await call("GET", `/api/founders/not-a-uuid/team`)).status === 404, "bad id is a 404, not a crash");
 
   const fb = await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: { 3: { vote: "down", reason: "source" }, 4: { vote: "down", reason: "knew" }, 5: { vote: "more" } }, free: "enterprise deal stories" });
@@ -117,6 +138,7 @@ try {
   expect(fields.some((x) => x.startsWith("Routing:")), "change list includes delegation routing");
   expect(is2.events.some((e) => e.why.includes("the task")), "change list includes task delegation");
   expect(fields.some((x) => x.startsWith("MVP:")), "change list includes MVPs sent");
+  expect(fields.some((x) => x.startsWith("Librarian:")), "change list includes librarian use/won't-use answers");
   expect(fields.includes("Excluded sources") && fields.includes("Recency window"), "change list includes vote rules");
   expect(fields.includes("New topic"), "change list includes free-text topic");
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");

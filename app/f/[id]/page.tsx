@@ -138,6 +138,7 @@ export default function FounderPage({ params }: { params: Promise<{ id: string }
         ))}
       </div>
       <aside>
+        <section className="card"><h2>The librarian</h2><p className="mute">Who already built what you&apos;re working on this week, how Anthropic and OpenAI approach it, and one suggestion per task.</p><a className="btn go" href={`/f/${f.id}/library`}>Open the librarian →</a></section>
         <ProfilePanel p={f.profile} prev={n > 1 ? f.snapshots[n - 2] : undefined} />
         {f.email && <section className="card"><h2>Email</h2><p className="mute">Send this issue to {f.email} with one-click ratings.</p><button className="ghost" onClick={send}>Send issue {n}</button><div className="status">{sendMsg}</div></section>}
         <section className="card"><h2>Update rules</h2>
