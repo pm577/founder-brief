@@ -63,6 +63,27 @@ Founders know AI could take work off their team, but finding the right tool is a
 ### Insight (what we know that others don't)
 The crowd of 2026 YC companies in AI adoption looks **inside-out**: map how work happens, then automate it (Autostep, P26; Ontora, P26, Berlin; BaseFrame, W26; Linc, S23; screenpipe, S26), or govern and measure the tools already in use (Wayne, ELI; Mica, S24, for sharing internally built skills). We look **outside-in**: the world ships a new fix every week, and the scarce thing is the match between one launch and one dated problem, plus the person who will actually use it. The match is cheap to make and expensive to make well; what makes it good is outcome data. Nobody else records "CFO at a 30-person SaaS company said yes to tool X for problem Y, and was still using it 30 days later". That data set is the moat, and it starts on day one.
 
+### The VC case (Thiel's questions)
+Framed on Peter Thiel and Blake Masters (2014), *Zero to One*, Crown Business: the secret, the monopoly built by starting small, and durability ("last mover advantage").
+
+**Contrarian line:** Founders don't have an information problem, they have a routing problem. The news about new AI tools is everywhere; what is missing is knowing who in the company should know about it and act on it.
+
+**The secret:** No one maps who in a company should know or act on what. Org charts list titles, and project tools list tasks someone already assigned. Nothing records "this kind of new thing belongs to Mette", and that knowledge lives only in the founder's head. Relay learns it from every yes, no and "not mine".
+
+**The data moat, three assets that build with use:**
+1. **Ownership graph** (per company): who owns which kind of problem, learned from yes/no routing and "not mine" corrections. It gets sharper each week and leaves with no one.
+2. **Adoption ledger** (across companies): which tools are still used 30 days later, by role, company size and problem. This is the part a competitor cannot copy without the same history.
+3. **Problem index** (across companies): the dated problems teams actually write about, anonymised and grouped. It shows which problems are common before vendors know.
+
+**Monopoly path:** Start with Danish founders of 10 to 50 person companies, a market small enough to own in a year and dense enough that founders talk to each other. Then the Nordics, then every company with more work than its founder can route. Each step reuses the ledger, so the picks get better as the market grows.
+
+**Endgame: automated delegation recommendations.** Today the founder decides who gets each card. Next, Relay recommends the owner for each new thing across the whole company (tools, tasks, requests, inbound) and the founder taps to approve. Then Autopilot: routes the team has approved often enough go straight to the owner, and the founder sees a weekly summary and can undo. Each step is earned by approval rates, not switched on by default.
+
+**Weak points an investor will push on:**
+- The ownership graph is mostly company-specific, so its network effect is weaker than it sounds; the cross-company value sits in the adoption ledger, which needs scale before it beats a good guess.
+- Autopilot asks founders to give up a control they value. The trust ladder (recommend, approve, automate per route) has to be shown with real approval rates, not promised.
+- Routing is a feature others could add: Slack, Notion and Microsoft already have the org data. The defence is speed and the outcome history, so the ledger has to start now.
+
 ### Market (bottom-up)
 - Price: €300 per company per month (≈ €3,600 a year), flat to start; per-seat for the teammates who receive cards later.
 - Beachhead: Denmark's ~2,500 VC-funded startups (Venture Insights and DI, Startup Barometer 2026, CVR data) → ~€9M ARR at full penetration. Small, but it is the EU's highest-adoption market and lets us learn fast in one language and one founder network.
@@ -84,8 +105,52 @@ Evidence on time spent (no rigorous study measures tool-research time alone; rea
 - **Engineers spend even more.** 30% of developers spend 6 to 10 hours a week learning AI or new technologies and 28% spend more than 10 (BairesDev Dev Barometer Q3 2026; n=705, vendor survey).
 - Left out on purpose: "73% of founders spend 10+ hours a week researching AI tools" (Startup Stage newsletter, 2025). It comes from reading Reddit threads, not a survey.
 
-### Business model
-SaaS subscription paid by the founder. One simple model: €300/month per company, free for the first month on one connected tool. Outcome data improves picks for every customer, which is the reason to pay rather than read a newsletter.
+### Business model: open core
+**Open source (free, self-host):** the routing engine, the connectors (Slack, Gmail, Notion, GitHub, Calendar), the MCP server, the Slack bot and the worth-switching rules. Anyone can run Relay on their own server, and the community writes the next connectors. This is the distribution: a founder or CTO tries it in an afternoon without a sales call.
+
+**Paid:**
+1. **Relay Cloud**, €300 per company per month: hosted in the EU, no setup, kept up to date.
+2. **Ledger picks**: launches ranked by what was still in use 30 days later at similar companies and roles. Give to get: only companies that contribute their own outcomes (opt-in, anonymised, aggregates only, never message text) receive ledger-ranked picks. It is on in Cloud by default with a clear off switch, and available to self-hosters who opt in.
+3. **Team and Autopilot**, from €10 per employee per month: owner recommendations for everything new across the company, approval flows, and Autopilot for routes the team has approved often enough.
+4. **VC portfolio licence**, about €30k per fund per year: Relay Cloud for every portfolio company plus portfolio-wide adoption benchmarks ("which tools stuck across our 40 companies").
+
+**The tension, stated plainly:** once the engine is open, the ledger is the only moat. Anyone can fork the routing; nobody can fork three years of "who adopted what, and was it still in use after 30 days". So opt-in contribution is the number to watch from day one. If fewer than half of Cloud companies contribute, the moat is not forming.
+
+**Comparables:** both are open-source or source-available companies with a hosted paid tier, valued at roughly 50 to 60 times estimated ARR. Supabase raised at $10.5B in June 2026 (CNBC) on about $170M ARR (Sacra estimate), and n8n took SAP money at $5.2B in May 2026 on about $100M ARR (Sacra estimate). The catch: both have developer funnels in the millions (Supabase about 10M developers, n8n 1.7M monthly builders). Relay's buyer is a founder, a much smaller and slower funnel, so don't borrow their multiples without that caveat.
+
+### Year one, specifically (to December 2027)
+Targets, each one an assumption to test:
+- **Adoption:** 2,000 self-hosted installs, 250 Relay Cloud companies (Denmark first, then Sweden and Norway), 5 VC funds covering about 150 portfolio companies.
+- **Revenue:** 250 × €3,600 + 5 × €30k ≈ **€1.05M ARR**.
+- **Data**, from about 300 contributing companies on average across the year (Cloud, fund portfolios and opted-in self-hosters), 3 cards a week:
+  - about **45,000 founder yes/no decisions**, each with a reason when no;
+  - about **18,000 delegations** at a 40% yes rate, each with the teammate's "mine / not mine", which is the training data for the ownership graph across about 15,000 people;
+  - about **4,500 adoption ledger rows** at 25% still in use after 30 days, each with role, company size, problem type, tool and the tool it replaced;
+  - about **225,000 dated problems** in the problem index (15 per company per week).
+- **What the data must prove by month 12:**
+  - Owner recommendations are right first time at least 80% of the time on held-out routes. That unlocks year 2.
+  - Ledger-ranked picks get a yes more often than picks without the ledger.
+  - At least 50% of Cloud companies contribute to the ledger.
+- **Honest limit:** 4,500 ledger rows spread over about 50 roles × 30 problem types is about 3 outcomes per cell, too thin to rank tools cell by cell. Year one needs a hierarchical model that borrows strength across similar roles and problems (the same method as the psychometric scoring work on the team), and it has to say how sure it is.
+
+### Path to a decacorn (€10B)
+At 15 to 20 times ARR, €10B needs about €500 to 700M ARR. At open-source multiples it needs less, but plan on the conservative case. Both payroll decacorns were valued near $17B at about $1B annual revenue: Rippling ($16.8B, May 2025) and Deel ($17.3B, October 2025). Both sell per employee to growing companies, and that is the pricing Relay has to reach.
+
+| Stage | Years | Product | Market | Paying companies | Price | ARR |
+|---|---|---|---|---|---|---|
+| 1. Tool scout | 1 | three AI launches a week, yes/no, delegate | Denmark → Nordics | 400 | €300/company + fund licences | ~€1M |
+| 2. Owner recommendations | 2 | recommends an owner for everything new: tools, requests, inbound email, tasks | Nordics | 2,000 | €300 + €10/employee (~30 staff) | ~€14M |
+| 3. Autopilot | 3–4 | approved routes go straight to the owner, founder gets a weekly summary | EU + UK | 10,000 | ~€20/employee (~40 staff) | ~€96M |
+| 4. Company routing layer + ledger | 5–7 | the default place where new work finds its owner; anonymised adoption benchmarks sold to funds and vendors, priced per verified adoption | + US | 40,000 | ~€20/employee (~45 staff), plus data | ~€430M + ~€100M ≈ €530M |
+
+40,000 companies is under 3% of the EU's 1.53M firms with 10+ staff plus a similar US base.
+
+**What has to be true at each step:**
+- Stage 2 needs owners recommended at 80%+ accuracy.
+- Stage 3 needs routes approved 95%+ of the time across the last 20 decisions before Autopilot switches on for that route.
+- Stage 4 needs Relay used by every employee, not only the founder. That jump from founder to everyone is the riskiest step on the path.
+
+**Where it breaks:** Rippling's "employee graph" and Microsoft or Slack already hold the org data and could add routing. The answer is the outcome history and the open-source distribution, and both have to be started in year one.
 
 ### Traction plan (we have a working product, no customers yet; say so)
 Built in one hackathon day: connectors (Slack, Notion, Calendar, GitHub, website), the weekly three-card brief, swipe yes/no, delegation to teammates with a "not mine" correction, worth-switching reports, a Slack bot and an MCP server.
