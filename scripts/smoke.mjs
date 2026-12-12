@@ -152,6 +152,11 @@ try {
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");
   expect(!is2.items.some((a) => f.issues[0].items.some((b) => b.url === a.url)), "no repeated links");
   expect((await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: {}, free: "" })).status === 409, "stale pulse is rejected");
+  // Name-only onboarding: quick Exa lanes return, nothing is stored, consent is required.
+  const rs = await call("POST", "/api/research", { name: "Sarah Johnson", company: "TheAgentCompany", consent: true });
+  expect(rs.status === 200 && rs.j?.lanes?.length >= 6 && rs.j?.proposal?.topics, `research returns lanes and a proposal (${rs.status} ${rs.j?.lanes?.length})`);
+  expect((await call("POST", "/api/research", { name: "Sarah Johnson" })).status === 400, "research without consent is refused");
+  expect((await call("GET", "/research")).status === 200, "research page renders");
   console.log("\nSMOKE PASS");
 } catch (e) { fail(e.stack || String(e)); }
 app.kill(); stub.close(); rmSync(work, { recursive: true, force: true });

@@ -58,6 +58,18 @@ Adding an integration is one file that implements `Channel` or `Source` from `li
 - The teammate gets an email with the spec, a link to the prototype and "Yes, I'll try it" / "Not now" links (`/api/mvp/answer`). Same rule as delegation: dry run to `data/outbox/` unless `DELEGATE_SEND=1` with Resend. Each MVP adds an `MVP:` line to the next issue's change list.
 - Prototypes are model-written HTML, so `/api/mvp` serves them under `Content-Security-Policy: sandbox allow-scripts` with no network: opaque origin, no app cookies or API. If Claude is not configured or declines, a fixed checklist template is used and the UI says so.
 
+## Start from a name
+
+`/research` lets a founder type their full name and company name. Exa then researches both, and the founder confirms the result before anything is saved.
+
+- **Quick pass** (`POST /api/research` with `{name, company, consent: true, deep: true}`): seven Exa lanes run in parallel. They cover the person (people search), the company (company search), the company's team and hiring, the GitHub account (the founder's own and the company org, each checked against GitHub's profile), funding and news, talks and podcasts, and the founder's own writing.
+- **Deep pass**: an Exa Agent run (`effort: "medium"`) with a JSON output schema and citations for each field. The page polls `GET /api/research/[run]` and fills in only the fields the founder hasn't edited.
+- **Proposal**: deterministic, and every field carries a reason and a source link. The rules guard against name collisions. A people result only counts if it carries the full name and the company. A company result that doesn't mention the founder is flagged "check this is yours" and is not prefilled.
+- Confirming creates the founder through `/api/founders`. It then applies the confirmed GitHub account and site as context, so issue 2 already reflects them.
+- Consent is required (`consent: true`). Results are not stored.
+
+Tested on TheAgentCompany, a fictional company with the fictional CTO "Sarah Johnson". The people search returned real people called Sarah Johnson and the co-founders of a real Austin startup called "The Agent Company". The collision rules dropped all of them. Role came from the benchmark paper's employee roster, GitHub from the verified TheAgentCompany org, and the Austin company was flagged rather than used.
+
 ## The librarian
 
 `/f/[id]/library` (lib/librarian.ts, `/api/founders/[id]/library`): per task this week, a GitHub repo of someone who already built it, Anthropic and OpenAI material on the same problem, and a Claude-written "how it's relevant + suggestion". Each suggestion works like a pull request: "I'll use it" merges, "Won't use" closes, both move the topic weight by 0.05 and land in the next issue's change list; Rewind restores the exact weight. Estimates ("likely you use it", "likely the teammate says yes") are Beta(1,1) posteriors over the founder's own answers. "Send to" goes through the delegation layer. With no tasks synced it uses a sample week for the demo team (CEO evaluator, CFO, go-to-market lead, CTO). Pitch and roadmap: PITCH.md.
