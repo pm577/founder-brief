@@ -158,6 +158,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
           <button type="button" className="go-yes go-yes-av" onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}{w ? `Send to ${w.name}, ${w.role}` : "Keep it"}</button>
         </div>}
+        <p className="go-note">Please note: more is in development, including switching-cost estimates for each tool, MCP servers and GitHub repo recommendations.</p>
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}
 

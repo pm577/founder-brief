@@ -20,7 +20,7 @@ flowchart LR
 | # | Screen | What the founder does | What they see | Time |
 |---|---|---|---|---|
 | 1 | Who are you? | Types "Fabian Kerj", Continue | One field, one button | 5 s |
-| 2a | Looking you up | Nothing | Lines tick in every ~0.4 s, each with its source host: LinkedIn profile → qualia.dev → $9M round (Dealroom) → "11 people with a current role" → four names and titles | 5 s |
+| 2a | Looking you up | Nothing | Lines tick in every ~0.4 s, each with its source host: LinkedIn profile → qualia.dev → $9M round (Dealroom) → job posts (ways of working, tools) → "12 people with a current role" → four names and titles | 5 s |
 | 2b | Is this you? | "That's me: build my team" | Qualia's site card and a real Qualia output from qualia.dev, then six facts, each linked: founder, company, co-founders, funding, launch, team size | 10 s |
 | 3 | Your team | Optionally fixes a title or a reporting line, ticks tools, "Looks right: show my top 3" | Fabian, then Co-founders (Oscar, Ludvig, Max) and Engineering (Quantao's research team, Matan's platform team) appear one by one, ~140 ms apart | 15 s |
 | 4 | Top 3 | Three connect-the-dots cards, each a dated message + a release from the last two weeks that changes a fact + impact + who tries it. No obvious news. | LeRobot v0.7.1 lerobot-score (humanoid pilot wants scores in LeRobot) → Quantao; Rerun 0.46 catalog writes (pilots want labels on a timeline) → Matan; Machine Minds podcast, curated hours beat volume (customer asks which of 4,000 teleop hours count) → Adrian. Each Yes flies down the chart | 30 s |

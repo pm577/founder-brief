@@ -86,3 +86,19 @@
 .ob-teambar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .ob-teambar .go-how{flex:1;margin:0}
 .ob-teambar .go-yes{min-width:160px;flex:none;height:40px;padding:0 18px}
+.ob-finish{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+.ob-finish .go-yes{flex:none;min-width:160px;height:40px;padding:0 18px}
+.ob-about{flex:1;display:grid;gap:6px;font-size:13px;color:var(--ink2)}
+.ob-about>div{position:relative}
+.ob-about textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:40px;padding:10px 44px 10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.ob-about textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ob-mic{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;transition:transform .16s var(--ease-out,ease),background-color .16s}
+.ob-mic:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ob-mic:hover{background:var(--alt);color:var(--ink)}}
+.ob-mic.on{background:#ee0000;color:#fff;animation:ob-pulse 1.2s ease-in-out infinite}
+@keyframes ob-pulse{50%{box-shadow:0 0 0 6px rgba(238,0,0,.15)}}
+@media (prefers-reduced-motion:reduce){.ob-mic.on{animation:none}}
+@media (max-width:640px){.ob-finish{flex-direction:column;align-items:stretch}}
+/* Team step: centre the tree, however many departments there are. */
+.ob .org{min-width:0}
+.ob .org-cols{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,240px);justify-content:center}

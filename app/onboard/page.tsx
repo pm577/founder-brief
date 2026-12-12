@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
+import AboutBox from "./AboutBox";
 import { FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
@@ -76,6 +77,7 @@ export default function Onboard() {
       { text: `${QUALIA.name}, Co-Founder & CEO at Qualia, Copenhagen`, url: QUALIA.facts[0].url },
       { text: "Danish business register: Qualia ApS, CVR 45685985, CEO and chairman Fabian Kerj", url: "https://profiler.dk/45685985" },
       { text: "Reading qualia.dev: “the understanding engine for robot data”", url: QUALIA.site },
+      { text: "Reading Qualia's job posts: how the team works and which tools it uses", url: QUALIA.facts.find((f) => f.label === "Tools")?.url },
       { text: "$9M raised, led by Partech (30 Nov 2026)", url: "https://dealroom.co/news/177008-robotics-startup-qualia-raises-9m-to-scale-up-in-stockholm/" },
       { text: `Finding people with a current role at Qualia ApS: ${team.length} found`, url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
       ...team.slice(0, 4).map((x) => ({ text: `${x.name}, ${x.role}`, url: x.url })),
@@ -150,9 +152,9 @@ export default function Onboard() {
       <div className="go-top">
         <Link className="go-back" href="/">Back</Link>
         <strong>{company || "Relay"}</strong>
-        <span className="mute">Step {step} of 4</span>
+        <span className="mute">Step {step} of 3</span>
       </div>
-      <div className="ob-steps" aria-hidden="true">{[1, 2, 3, 4].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
+      <div className="ob-steps" aria-hidden="true">{[1, 2, 3].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
 
       {(phase === "who" || phase === "company") && (
         <form key={phase} className="go-card ob-ask" onSubmit={who}>
@@ -204,12 +206,13 @@ export default function Onboard() {
             {phase === "build" ? `Drawing your team: ${Math.max(0, Math.min(shown, order.length) - 1)} of ${n}…`
               : `Your team at ${company}: ${n} people, from their public profiles.`}
           </p>
-          {phase !== "build" && <>
-            <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
-          </>}
         </div>
         {err && <p className="err">{err}</p>}
         <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
+        {phase !== "build" && <div className="ob-finish">
+          <AboutBox />
+          <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
+        </div>}
       </>)}
     </main>
   );
