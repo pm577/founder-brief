@@ -53,9 +53,9 @@ export default function Onboard() {
   // Lines tick in one at a time, like a search reading sources.
   const play = (ls: Line[], then: () => void) => {
     setLines([]);
-    const gap = reduced() ? 0 : LINE_MS;
+    const gap = reduced() ? 0 : Math.min(LINE_MS, 2000 / Math.max(1, ls.length)); // whole lookup under ~2.5s
     ls.forEach((l, k) => timers.current.push(window.setTimeout(() => setLines((x) => [...x, l]), gap * k)));
-    timers.current.push(window.setTimeout(then, gap * ls.length + (reduced() ? 0 : 500)));
+    timers.current.push(window.setTimeout(then, gap * ls.length + (reduced() ? 0 : 300)));
   };
 
   function who(e: React.FormEvent) {
