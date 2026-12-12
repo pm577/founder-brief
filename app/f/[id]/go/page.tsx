@@ -54,6 +54,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const idx = order[i];
   const item = idx === undefined ? undefined : items[idx];
   const done = order.length > 0 && i >= order.length;
+  // When the month's run finishes, the last hand-off sheet gets out of the way of the summary.
+  useEffect(() => { if (!done) return; const t = setTimeout(() => setFly(null), 2600); return () => clearTimeout(t); }, [done]);
   const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { id: m.id, name: s.name.split(" ")[0], role: m.role } : null; };
 
   const answer = useCallback((yes: boolean) => {
