@@ -221,7 +221,6 @@ export default function Onboard() {
               <span><b>Qualia</b><small>{host(QUALIA.site)} · the understanding engine for robot data</small></span>
             </a>
             <Preview url={QUALIA.site} title="Qualia · The understanding engine for robot data" />
-            <figure className="ob-sample"><figcaption>{QUALIA.sample.label}</figcaption><code><b>{QUALIA.sample.verdict}</b> · confidence {QUALIA.sample.confidence} · {QUALIA.sample.summary}</code></figure>
           </div>}
           <ul className="ob-facts">{facts.map((f, k) => <li key={f.label} style={{ "--i": k } as React.CSSProperties}><b>{f.label}</b><span>{f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.value}</a> : f.value}</span></li>)}</ul>
           <div className="go-btns">

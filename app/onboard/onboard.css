@@ -79,10 +79,6 @@
 .ob-site img{border-radius:6px}
 .ob-site span{display:flex;flex-direction:column}.ob-site small{color:var(--mute);font-size:12px}
 .ob-brand .preview img{width:100%;border-radius:var(--r);border:1px solid var(--line)}
-.ob-sample{margin:0;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--alt);font-size:12.5px}
-.ob-sample figcaption{color:var(--mute);margin-bottom:4px}
-.ob-sample code{font-family:var(--mono);white-space:normal;line-height:1.5}
-.ob-sample code b{color:var(--bad,#b91c1c)}
 .ob-teambar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
 .ob-teambar .go-how{flex:1;margin:0}
 .ob-teambar .go-yes{min-width:160px;flex:none;height:40px;padding:0 18px}
