@@ -1,0 +1,98 @@
+/* hallmark · floor: no eyebrows, no dot-joined meta, no glued arrows, one action per screen, ~80 words. motion: Emil Kowalski. */
+/* /go: one card, one decision. 8px grid, neutral chrome; the item carries the weight.
+   Yes/No stay sticky at the bottom so they are on screen at ~800px tall.
+   Motion follows Emil Kowalski: Yes/No get press feedback only (they are used dozens of times);
+   the confirmation toast enters Sonner-style (400ms ease, from 8px, never from 0). */
+.go-main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+.go-top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:8px}
+.go-top strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.go-top .mute{font-size:13px}
+.go-back{display:inline-flex;align-items:center;gap:4px;height:32px;font:inherit;font-size:13px;font-weight:500;background:none;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;color:var(--ink2);text-decoration:none;cursor:pointer}
+@media(hover:hover) and (pointer:fine){.go-back:hover{background:var(--alt);color:var(--ink)}}
+.go-how{margin:0 0 16px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-how b{color:var(--ink);font-weight:500}
+.go-progress{display:flex;gap:4px;margin-bottom:12px}
+.go-progress span{flex:1;height:2px;border-radius:1px;background:var(--line);transition:background-color 200ms ease}
+.go-progress span.d{background:var(--mute)}.go-progress span.on{background:var(--pri)}
+.go-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:24px;box-shadow:var(--shadow)}
+.go-card h1{font-size:20px;line-height:1.3;font-weight:600;letter-spacing:-.015em;margin:8px 0 4px;text-wrap:balance}
+.go-card h1 a{color:var(--ink);text-decoration:none}
+@media(hover:hover) and (pointer:fine){.go-card h1 a:hover{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
+.go-card>.mute{font-size:13px}
+.go-tag{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.go-basis{margin:24px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line2)}
+.go-basis blockquote{margin:0;color:var(--ink);font-size:15px;line-height:1.55;text-wrap:pretty}
+.go-basis figcaption{margin-top:8px;font-size:13px;color:var(--mute)}
+.go-take{font-size:15px;line-height:1.6;color:var(--ink2);margin:16px 0 0;text-wrap:pretty}
+.go-value{font-size:15px;line-height:1.6;color:var(--ink);margin:16px 0 0}
+.go-why{margin:12px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink)}
+.go-why li{position:relative;padding-left:16px;margin:4px 0;font-weight:500}
+.go-why li::before{content:"";position:absolute;left:2px;top:.65em;width:4px;height:4px;border-radius:50%;background:var(--mute)}
+.go-linkline{margin:12px 0 0;font-size:13px}
+.go-linkline a{color:var(--ink2);text-underline-offset:3px;text-decoration-color:var(--line2)}
+.go-hint{font-size:13px;color:var(--mute);margin:16px 0 0}
+.go-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:8px;position:sticky;bottom:0;padding:8px 0 12px;background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
+.go-btns button,.go-wide{font:inherit;font-size:16px;font-weight:500;height:48px;padding:0 16px;border-radius:var(--rb);cursor:pointer;border:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-no{background:var(--panel);color:var(--ink)}
+.go-yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+@media(hover:hover) and (pointer:fine){.go-no:hover{background:var(--alt)}.go-yes:hover{opacity:.9}}
+.go-wide{width:100%;margin-top:24px}.go-wide:disabled{opacity:.5;cursor:wait}
+.go-toast{display:flow-root;line-height:1.5;overflow-wrap:anywhere;max-width:100%;box-sizing:border-box;margin:8px 0 0;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:8px 16px;box-shadow:0 4px 12px rgb(0 0 0/.06);transition:opacity 400ms ease,transform 400ms ease}
+@starting-style{.go-toast{opacity:0;transform:translateY(8px)}}
+.go-link{float:right;margin:0 -8px 0 12px;line-height:20px;background:none;border:0;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;padding:4px 8px;border-radius:var(--r)}
+@media(hover:hover) and (pointer:fine){.go-link:hover{background:var(--alt)}}
+.go-changed{border:1px solid var(--line);border-radius:var(--rb);padding:16px 24px;margin-bottom:16px}
+.go-changed h2{font-size:14px;font-weight:600;margin:0 0 8px}
+.go-changed ul{margin:0;padding:0;list-style:none}
+.go-changed li{margin:0;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.go-changed li:first-child{border-top:0}
+.go-changed li .mute{font-size:13px}
+.go-done ul{padding-left:20px}
+.go-more{display:flex;flex-wrap:wrap;gap:16px;margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+.go-more a{color:var(--ink2);text-decoration:none}
+@media(hover:hover) and (pointer:fine){.go-more a:hover{color:var(--ink)}}
+@media(max-width:520px){.go-card{padding:20px 16px}.go-btns{grid-template-columns:1fr 1fr}}
+.go-auto{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:500;cursor:pointer;user-select:none}
+.go-auto input{width:16px;height:16px;accent-color:var(--pri)}
+.go-feed{list-style:none;margin:0 0 12px;padding:0;font-size:14px}
+.go-feed li{padding:8px 12px;margin:6px 0;background:var(--okbg);border-radius:var(--r)}
+.go-autonote{margin:12px 0 0;font-size:13px;color:var(--mute)}
+.go-use{display:flex;gap:10px;align-items:flex-start}.go-use .avatar{margin-top:1px}
+.go-yes-av{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0}
+.go-yes-av>img{flex:none}
+.go-btns button{white-space:normal;height:auto;min-height:48px;padding:6px 12px;line-height:1.2;overflow:visible;text-wrap:balance}
+.go-yes-av>span{min-width:0;text-wrap:balance;overflow-wrap:anywhere;font-size:clamp(13px,1.2vw + 8px,16px)}
+.go-target{margin:12px 0;padding:10px 12px;border-radius:var(--r);background:var(--alt);font-size:14px;color:var(--ink);display:grid;gap:2px}
+.go-target span{font-size:12px;color:var(--ink2)}
+.go-target small{font-size:11px;color:var(--mute)}
+.go-total{font-size:15px}
+.go-note{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mute);text-align:left;text-wrap:pretty}
+.go-done .go-wide+.go-wide{margin-top:8px}
+/* Relay Wrapped: one dark card, one number, three plain share actions */
+.wr{margin:16px 0 12px}
+.wr-card{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:12px;background:#171717;color:#fafafa}
+.wr-k{font-size:12px;color:#a1a1a1}
+.wr-n{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.02em;margin-top:8px}
+.wr-l{font-size:15px}
+.wr-l small{color:#a1a1a1;font-size:12px}
+.wr-top{font-size:13px;color:#d4d4d4;margin-top:10px}
+.wr-share{display:flex;gap:8px;margin-top:8px}
+.wr-share>*{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r,6px);background:var(--panel);color:var(--ink);cursor:pointer}
+
+.go-pick{background:var(--panel);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.go-pick:hover{background:var(--alt)}}
+@media(max-width:520px){.go-btns{grid-template-columns:1fr 1fr}.go-btns .go-yes{grid-column:1/-1;grid-row:1}}
+/* Settings sits on the top bar beside Autopilot, not on a line of its own */
+.go-top:has(.go-gear){grid-template-columns:auto 1fr auto auto}
+.go-top .go-gear{float:none;margin:0 -8px 0 0}
+
+/* Live Slack alert, then two rows: Interesting / Not interesting, then Send to {owner} / other people */
+.go-urgent{display:flex;align-items:center;gap:8px;margin-top:8px}
+.go-upill{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#b42318;color:#fff}
+.go-ubtn{flex:1;min-height:44px;padding:0 14px;border-radius:var(--rb);border:1px solid #b42318;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.go-ubtn:disabled{cursor:default;opacity:.85}
+@media(hover:hover) and (pointer:fine){.go-ubtn:not(:disabled):hover{background:color-mix(in srgb,#b42318 12%,transparent)}}
+.go-ucap{margin:4px 0 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-btns.go-btns2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.go-btns.go-btns2 .go-yes{grid-column:auto;grid-row:auto}
+.go-btns.go-btns2 .go-span{grid-column:1/-1}

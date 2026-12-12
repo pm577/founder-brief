@@ -1,0 +1,8 @@
+node_modules
+.next
+data/*.json
+.env*
+!.env.example
+next-env.d.ts
+data/outbox/
+tsconfig.tsbuildinfo

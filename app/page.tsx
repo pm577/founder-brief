@@ -1,0 +1,33 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { Header } from "./Header";
+import { Hero } from "./Hero";
+import { STAGE, STAGE_ORG } from "@/lib/demo-stage";
+
+export default function Home() {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function quick() {
+    setBusy(true); setErr("");
+    const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: STAGE.name, stage: "seed", sector: STAGE.company, focus: "", topics: ["industry", "ainews", "fundraising", "ai_repo"], style: "tactical", email: "", demo: true, script: "stage", org: STAGE_ORG }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Something went wrong"); setBusy(false); }
+  }
+
+  return (<>
+    <Header step={-1} />
+    <main><div className="w" style={{ maxWidth: 760 }}>
+      <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
+        <Hero />
+        <h2 style={{ fontSize: 24 }}>What your team needs to know this month</h2>
+        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>Three things that shipped this month, each matched to something a customer or your team already asked for. Send one and it lands with the teammate who will use it. Say no and next month gets sharper.</p>
+        <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={() => router.push("/onboard")}>Start</button>
+        <p style={{ marginTop: 12 }}><button className="ghost" type="button" disabled={busy} onClick={quick}>{busy ? "Opening the demo month…" : "Skip to the demo month"}</button></p>
+        {err && <div className="status err">{err}</div>}
+      </section>
+    </div></main>
+  </>);
+}

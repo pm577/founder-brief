@@ -1,0 +1,116 @@
+.ob-ask{max-width:520px;margin:24px auto;display:flex;flex-direction:column;gap:8px}
+.ob-ask h1{font-size:24px;margin:0}
+.ob-ask input[type=text]{width:100%}
+.ob-consent{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink2);margin:6px 0 10px}
+.ob-grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+@media(max-width:980px){.ob-grid{grid-template-columns:1fr}}
+.ob-edit h2{margin:0 0 4px;font-size:18px}
+.ob-list{list-style:none;margin:12px 0;padding:0;max-height:56vh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.ob-list li{border-top:1px solid var(--line);padding-top:10px}
+.ob-row{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.ob-row b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ob-row input{flex:1;min-width:0;padding:5px 8px;font-size:13px}
+.ob-row select{max-width:150px;font-size:13px;padding:5px}
+.ob-tools{display:flex;flex-wrap:wrap;gap:4px}
+.ob-tools .chip{font-size:12px;padding:2px 8px}
+.ob-add{display:flex;gap:6px;margin:8px 0 12px}
+.ob-add input{flex:1;min-width:0;padding:6px 8px;font-size:13px}
+.ob-depts{font-size:12px;margin-top:10px}
+
+/* Motion layer (UI thread). Emil Kowalski rules: ease-out cubic-bezier(.23,1,.32,1), enter from 8px never from 0,
+   nothing over 400ms except the one-time hero, no stagger above 40ms a step, reduced motion = opacity only.
+   Editorial cue from tergy-sagava.com: headlines rise out of a mask, one cycling word, quiet everywhere else.
+   Hooks: .ob-ask h1 | .ob-cycle>span (one word visible at a time, style --n = word count) | .ob-feed li
+   ([data-state=active|done], else the last li is active) | .ob-facts (+ li with style --i) | .ob-edit. */
+.ob{--ob-out:cubic-bezier(.23,1,.32,1)}
+.ob-ask h1{overflow:clip;padding-bottom:2px}
+.ob-ask h1{animation:ob-in 400ms var(--ob-out) both}
+.ob-ask h1:has(>span){animation:none}
+.ob-ask h1>span{display:inline-block;animation:ob-rise 700ms var(--ob-out) both}
+.ob-ask>*:not(h1){animation:ob-in 400ms var(--ob-out) 120ms both}
+@keyframes ob-rise{from{transform:translateY(105%)}to{transform:none}}
+@keyframes ob-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* One cycling word: words stack in one grid cell, each takes its turn sliding up through the mask. */
+.ob-cycle{display:inline-grid;overflow:clip;vertical-align:bottom}
+.ob-cycle>span{grid-area:1/1;animation:ob-word calc(var(--n,3)*1.8s) var(--ob-out) infinite both;animation-delay:calc(var(--i,0)*1.8s)}
+@keyframes ob-word{0%{transform:translateY(100%);opacity:0}6%,28%{transform:none;opacity:1}34%,100%{transform:translateY(-100%);opacity:0}}
+
+/* Staged search feed: each line ticks in; the running one shimmers; done ones get a drawn check. */
+.ob-feed{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--ink2)}
+.ob-feed li{display:flex;align-items:center;gap:10px;min-height:24px;animation:ob-in 260ms var(--ob-out) both}
+.ob-feed li::before{content:"";flex:none;box-sizing:border-box;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--line2);border-top-color:var(--ink);animation:ob-spin 700ms linear infinite}
+.ob-feed li[data-state=done]::before,.ob-feed li:not(:last-child):not([data-state])::before{border:0;border-radius:0;animation:ob-check 240ms var(--ob-out) both;
+  background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.ob-feed li[data-state=done],.ob-feed li:not(:last-child):not([data-state]){color:var(--mute)}
+.ob-feed li[data-state=active],.ob-feed li:last-child:not([data-state]){color:transparent;background:linear-gradient(90deg,var(--ink2) 0%,var(--ink2) 40%,var(--mute) 50%,var(--ink2) 60%,var(--ink2) 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ob-in 260ms var(--ob-out) both,ob-shimmer 1.6s linear infinite}
+.ob-feed li[data-state=active]::before,.ob-feed li:last-child:not([data-state])::before{color:var(--ink)}
+@keyframes ob-spin{to{transform:rotate(360deg)}}
+@keyframes ob-check{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes ob-shimmer{from{background-position:100% 0}to{background-position:-50% 0}}
+
+/* Profile card and edit panel: enter once, facts follow 40ms apart. */
+.ob-facts{animation:ob-in 320ms var(--ob-out) both}
+.ob-facts li{animation:ob-in 260ms var(--ob-out) both;animation-delay:calc(80ms + var(--i,0)*40ms)}
+.ob-edit{animation:ob-side 320ms var(--ob-out) both}
+@keyframes ob-side{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+@media(prefers-reduced-motion:reduce){
+  .ob-ask h1,.ob-ask h1>span,.ob-ask>*,.ob-feed li,.ob-facts,.ob-facts li,.ob-edit{animation:ob-fade 200ms ease both!important}
+  .ob-cycle>span:not(:first-child){display:none}.ob-cycle>span{animation:none!important}
+  .ob-feed li::before{animation:none!important}
+  .ob-feed li[data-state=active],.ob-feed li:last-child:not([data-state]){color:var(--ink2);background:none}
+}
+@keyframes ob-fade{from{opacity:0}to{opacity:1}}
+/* Steps and layout added with the "Who are you?" flow. */
+.ob-steps{display:flex;gap:6px;margin:0 0 14px}
+.ob-steps span{flex:1;height:3px;border-radius:2px;background:var(--line);transition:background-color 240ms ease}
+.ob-steps span.d,.ob-steps span.on{background:var(--ink)}
+.ob-ask input[type=text]{font-size:18px;padding:12px 14px}
+.ob-search,.ob-profile{display:flex;flex-direction:column;gap:10px}
+.ob-feed a{color:inherit;text-decoration:none}
+.ob-feed small{margin-left:8px;font-size:12px;color:var(--mute)}
+.ob-facts{list-style:none;margin:6px 0 12px;padding:0;display:flex;flex-direction:column;gap:8px}
+.ob-facts li{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.ob-facts b{font-weight:600;color:var(--mute);font-size:13px}
+.ob-facts a{color:var(--ink)}
+.ob-brand{display:flex;flex-direction:column;gap:10px;margin:4px 0}
+.ob-site{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.ob-site img{border-radius:6px}
+.ob-site span{display:flex;flex-direction:column}.ob-site small{color:var(--mute);font-size:12px}
+.ob-brand .preview img{width:100%;border-radius:var(--r);border:1px solid var(--line)}
+.ob-teambar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.ob-teambar .go-how{flex:1;margin:0}
+.ob-teambar .go-yes{min-width:160px;flex:none;height:40px;padding:0 18px}
+.ob-finish{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+.ob-finish .go-yes{flex:none;min-width:160px;height:40px;padding:0 18px}
+.ob-about{flex:1;display:grid;gap:6px;font-size:13px;color:var(--ink2)}
+.ob-about>div{position:relative}
+.ob-about textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:40px;padding:10px 44px 10px 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit;font-size:14px}
+.ob-about textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ob-mic{position:absolute;right:6px;top:6px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--mute);cursor:pointer;transition:transform .16s var(--ease-out,ease),background-color .16s}
+.ob-mic:active{transform:scale(.97)}
+@media (hover:hover) and (pointer:fine){.ob-mic:hover{background:var(--alt);color:var(--ink)}}
+.ob-mic.on{background:#ee0000;color:#fff;animation:ob-pulse 1.2s ease-in-out infinite}
+@keyframes ob-pulse{50%{box-shadow:0 0 0 6px rgba(238,0,0,.15)}}
+@media (prefers-reduced-motion:reduce){.ob-mic.on{animation:none}}
+@media (max-width:640px){.ob-finish{flex-direction:column;align-items:stretch}}
+/* Team step: centre the tree, however many departments there are. */
+.ob .org{min-width:0}
+.ob .org-cols{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,240px);justify-content:center}
+/* Team step: show full titles, wrapped to two lines. */
+.ob .org-txt small{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ob-extra{flex:1;display:grid;gap:12px}
+.ob-missing{display:grid;gap:6px;font-size:13px;color:var(--ink2)}
+.ob-missing>div{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}
+.ob-missing input{height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit;font-size:14px;min-width:0}
+.ob-missing input:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.ob-missing .go-no{height:40px;padding:0 16px;font:inherit;font-size:14px;border-radius:var(--rb);cursor:pointer}
+.ob-missing .go-no:disabled{opacity:.5;cursor:default}
+.ob-missing .go-no[aria-busy=true]{opacity:1;color:var(--mute)}
+.ob-missing input:disabled{color:var(--mute)}
+@media (max-width:640px){.ob-missing>div{grid-template-columns:1fr}}
+/* A hand-added person lands in their team. */
+.ob .org-node.ob-arrive{animation:ob-arrive .6s var(--ease-out,cubic-bezier(.23,1,.32,1)) both;box-shadow:0 0 0 2px var(--acc)}
+@keyframes ob-arrive{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ob .org-node.ob-arrive{animation:none}}

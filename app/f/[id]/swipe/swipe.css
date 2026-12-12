@@ -1,0 +1,29 @@
+/* Swipe deck. Uses the theme variables from globals.css. */
+.sw-stage{position:relative;min-height:340px;margin:18px 0 14px}
+.sw-card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:22px 22px 18px;box-shadow:0 2px 8px rgba(17,25,45,.06),0 12px 32px rgba(17,25,45,.08);cursor:grab;touch-action:none;user-select:none;transition:transform .22s ease;overflow:hidden}
+.sw-card.drag{transition:none;cursor:grabbing}
+.sw-card.back{transform:scale(.96) translateY(10px);opacity:.55;pointer-events:none}
+.sw-card h3{font-size:1.45rem;line-height:1.2;margin:10px 0 6px}
+.sw-card p{margin:10px 0 0}
+.sw-card[data-dir=right]{border-color:var(--ok)}
+.sw-card[data-dir=left]{border-color:var(--bad)}
+.sw-card[data-dir=up],.sw-card[data-dir=down]{border-color:var(--acc)}
+.sw-stamp{position:absolute;top:16px;right:16px;font:600 .8rem/1 var(--mono),monospace;text-transform:uppercase;letter-spacing:.06em;padding:6px 10px;border:2px solid currentColor;border-radius:var(--r);transform:rotate(6deg)}
+.sw-stamp.right{color:var(--ok)}.sw-stamp.left{color:var(--bad)}.sw-stamp.up,.sw-stamp.down{color:var(--acc)}
+.sw-hint{position:absolute;left:22px;right:22px;bottom:16px;font-size:.85rem;color:var(--mute);border-top:1px dashed var(--line);padding-top:10px}
+.sw-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sw-btns button{width:100%}
+.sw-reasons{align-items:center}
+.sw-keys{margin-top:10px}
+.linkish{background:none;border:0;padding:0;color:var(--acc);cursor:pointer;font:inherit;text-decoration:underline}
+.sw-mate{border-top:1px solid var(--line);padding:10px 0}
+.sw-mate a{margin-right:8px}
+.sw-row{display:flex;gap:14px;margin-top:4px}
+.sw-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.9rem;max-width:min(560px,90vw);z-index:10}
+aside input{margin-bottom:8px}
+@media(max-width:640px){.sw-btns{grid-template-columns:1fr 1fr}.sw-stage{min-height:380px}}
+.sw-mode{margin-bottom:10px}
+.sw-task{font-size:.85rem;color:var(--mute);background:var(--alt);border-radius:var(--r);padding:6px 10px;margin-bottom:8px}
+.sw-task b{color:var(--ink)}
+.sw-empty .sw-row{margin:10px 0;align-items:center}
+.sw-empty input{flex:1;margin:0}

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Founder brief · every Yes finds its person</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(oklch(.985 0 0),oklch(.145 0 0));
+  --panel:light-dark(oklch(1 0 0),oklch(.205 0 0));
+  --alt:light-dark(oklch(.97 0 0),oklch(.269 0 0));
+  --ink:light-dark(oklch(.145 0 0),oklch(.985 0 0));
+  --ink2:light-dark(oklch(.371 0 0),oklch(.85 0 0));
+  --mute:light-dark(oklch(.556 0 0),oklch(.708 0 0));
+  --line:light-dark(oklch(.922 0 0),oklch(1 0 0/.1));
+  --line2:light-dark(oklch(.87 0 0),oklch(1 0 0/.15));
+  --ring:light-dark(oklch(.708 0 0),oklch(.556 0 0));
+  --pri:light-dark(oklch(.205 0 0),oklch(.922 0 0));
+  --prifg:light-dark(oklch(.985 0 0),oklch(.205 0 0));
+  --acc:light-dark(oklch(.546 .245 262.881),oklch(.707 .165 254.624));
+  --acc2:light-dark(oklch(.97 .014 254.604),oklch(.282 .091 267.935));
+  --brand:var(--pri);--brand2:var(--pri);
+  --ok:light-dark(oklch(.527 .154 150.069),oklch(.765 .177 163.223));
+  --okbg:light-dark(oklch(.982 .018 155.826),oklch(.262 .051 172.552));
+  --bad:light-dark(oklch(.577 .245 27.325),oklch(.704 .191 22.216));
+  --badbg:light-dark(oklch(.971 .013 17.38),oklch(.258 .092 26.042));
+  --r:calc(.625rem - 2px);--rb:calc(.625rem + 4px);
+  --shadow:0 1px 2px 0 rgb(0 0 0/.05);
+  /* Motion, after Emil Kowalski's standards: strong custom curves, UI under 300ms, never ease-in. */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
+}
+:root{--text:"Geist"}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--text),-apple-system,"Helvetica Neue",Arial,sans-serif}
+.mute{color:var(--mute)}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 16px 40px}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.top h1{font-size:20px;font-weight:600;margin:0}
+.how{margin:0 0 16px;font-size:14px;color:var(--mute)}
+.stage{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:16px 18px;box-shadow:var(--shadow)}
+.tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--acc2);border-radius:999px;padding:2px 10px}
+.deal h2{font-size:17px;line-height:1.3;margin:8px 0 4px;font-weight:600}
+.deal p{margin:8px 0 0;font-size:14px;color:var(--ink2)}
+.btns{display:grid;grid-template-columns:1fr 1.6fr;gap:10px;margin-top:14px}
+.btns button{font:inherit;font-size:15px;font-weight:600;padding:11px;border-radius:var(--rb);border:1px solid var(--line2);cursor:pointer;transition:transform 160ms cubic-bezier(0.23,1,0.32,1)}
+.btns button:active,.btns button.press{transform:scale(0.97)}
+.yes{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.no{background:var(--panel);color:var(--ink)}.yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+.swap{transition:opacity 200ms ease,transform 200ms cubic-bezier(0.23,1,0.32,1)}.swap.out{opacity:0;transform:translateY(-6px)}
+.status{margin:12px 0 0;font-size:14px;min-height:44px}
+.ctrl{display:flex;gap:8px;margin-top:12px;font-size:13px}
+.ctrl button{font:inherit;font-size:13px;padding:4px 10px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer}
+.tree{overflow:auto}
+@media(prefers-reduced-motion:reduce){.swap,.btns button{transition:none}}
+/* Org chart + delegation flight. shadcn tokens only (see globals.css). */
+.org{position:relative;padding:4px 2px 8px;min-width:760px}
+.org-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.org-lines path{fill:none;stroke:var(--line2);stroke-width:1}
+.org-lines path.org-trail{stroke:var(--acc);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;stroke-linecap:round;stroke-linejoin:round;transition:stroke-dashoffset 300ms cubic-bezier(0.645,0.045,0.355,1)}
+.org-lines path.org-trail.lit{stroke-dashoffset:0}
+.org-root{display:flex;justify-content:center;margin-bottom:28px}
+.org-root .org-node{width:180px}
+.org-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start}
+.org-dept{position:relative;z-index:1;display:table;margin:0 auto 6px;padding:0 6px;background:var(--panel);font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;text-align:center}
+.org-list{list-style:none;margin:0;padding:0 0 0 14px}
+.org-list li{margin-top:6px}
+.org-node{position:relative;z-index:1;display:flex;align-items:center;gap:7px;padding:5px 7px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transition:border-color 200ms ease,background-color 200ms ease,transform 200ms cubic-bezier(0.23,1,0.32,1)}
+.org-av{flex:none;width:22px;height:22px;border-radius:50%;background:var(--alt);color:var(--ink2);display:grid;place-items:center;font-size:9px;font-weight:600;transition:background-color 200ms ease,color 200ms ease}
+.org-txt{display:flex;flex-direction:column;line-height:1.2;overflow:hidden}
+.org-txt b{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-txt small{font-size:10.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-node.lit{border-color:var(--acc)}
+.org-node.lit .org-av{background:var(--acc2);color:var(--acc)}
+.org-node.hit{background:var(--acc2);border-color:var(--acc);transform:scale(1.04)}
+.org-node.hit .org-av{background:var(--acc);color:var(--panel)}
+.org-fly{position:absolute;left:0;top:0;z-index:2;max-width:150px;padding:6px 9px;font-size:11px;font-weight:600;line-height:1.25;color:var(--prifg);background:var(--pri);border-radius:var(--r);box-shadow:0 6px 16px -4px rgb(0 0 0/.25);opacity:0;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;will-change:transform,opacity}
+.org-sheet{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:rgb(0 0 0/.35);animation:org-fade 200ms ease-out}
+.org-panel{width:min(900px,100%);max-height:92vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:var(--rb) var(--rb) 0 0;padding:12px 14px 16px;animation:org-up 300ms cubic-bezier(0.23,1,0.32,1)}
+@media(min-width:920px){.org-sheet{place-items:center}.org-panel{border-radius:var(--rb)}}
+.org-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.org-head p{margin:0;font-size:14px}
+.org-scroll{overflow:auto}
+@keyframes org-fade{from{opacity:0}}
+@keyframes org-up{from{transform:translateY(16px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.org-sheet,.org-panel{animation:none}.org-node,.org-lines path.org-trail{transition:none}.org-node.hit{transform:none}}
+.org-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.org-chip{font:inherit;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.org-chip:hover{background:var(--alt)}
+.org-try{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.org-try select{font:inherit;font-size:13px;padding:4px 6px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);color:var(--ink)}
+.org-status{margin:0 0 10px;font-size:14px;min-height:22px}
+
+.org-node.pick{width:100%;font:inherit;text-align:left;color:inherit;cursor:pointer}
+.org-node.pick:hover{background:var(--alt)}
+.org-node.picked{box-shadow:0 0 0 2px var(--ring)}
+.org-n{margin-left:auto;flex:none;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--acc);color:var(--panel);font-size:10.5px;font-weight:600;display:grid;place-items:center}
+.org-inbox{margin-top:12px}
+.org-inbox h2{font-size:15px;margin:0 0 2px}
+.org-inbox ul{list-style:none;margin:10px 0 0;padding:0}
+.org-inbox li{padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.org-inbox li a{font-weight:600}
+.org-inbox li .mute{font-size:12.5px}
+.org-grid{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:14px;align-items:start}
+@media(max-width:900px){.org-grid{grid-template-columns:1fr}}
+.org-root .org-node.pick{width:180px}
+
+.org-inbox h2{margin:0}
+.org-node .avatar{transition:box-shadow 200ms ease}.org-node.lit .avatar{box-shadow:0 0 0 2px var(--acc2)}.org-node.hit .avatar{box-shadow:0 0 0 2px var(--acc)}
+.org-txt b,.org-txt small{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>TheAgentCompany</h1><span class="mute">HR-tech SaaS · 34 people + you</span></div>
+  <p class="how">Your top AI news and tools this month. <b>Yes</b> sends each one to the person who will use it. Click anyone to see what they have received.</p>
+  <div class="stage">
+    <div>
+      <article class="card deal swap" id="deal">
+        <span class="tag" id="d-tag"></span>
+        <h2 id="d-title"></h2>
+        <p id="d-why"></p>
+        <div class="btns"><button type="button" class="no" id="b-no">No</button><button type="button" class="yes" id="b-yes"></button></div>
+      </article>
+      <p class="status" id="status" aria-live="polite"><span class="mute">Tap Yes, or watch it play.</span></p>
+      <div class="ctrl"><button type="button" id="b-auto">Pause</button><span class="mute" id="count"></span></div>
+      <div class="card org-inbox" id="inbox" style="margin-top:14px"></div>
+    </div>
+    <div class="card tree"><div class="org" id="org"><svg class="org-lines" id="lines" aria-hidden="true"></svg><div class="org-root" id="root"></div><div class="org-cols" id="cols"></div><div class="org-fly" id="fly" aria-hidden="true"></div></div></div>
+  </div>
+</div>
+<script>
+const DATA = {"org":[{"id":"you","name":"You","role":"Founder & CEO","dept":"ceo","manager":null},{"id":"ali","name":"Ali Rahimi","role":"CTO","dept":"eng","manager":"you"},{"id":"lea","name":"Lea Nygaard","role":"Engineering manager, platform","dept":"eng","manager":"ali"},{"id":"oskar","name":"Oskar Friis","role":"Backend engineer","dept":"eng","manager":"lea"},{"id":"freja","name":"Freja Kjær","role":"Integrations engineer","dept":"eng","manager":"lea"},{"id":"emil","name":"Emil Sand","role":"Infrastructure engineer","dept":"eng","manager":"lea"},{"id":"tobias","name":"Tobias Lund","role":"Engineering manager, AI","dept":"eng","manager":"ali"},{"id":"ida","name":"Ida Vestergaard","role":"ML engineer","dept":"eng","manager":"tobias"},{"id":"karl","name":"Karl Holt","role":"Data engineer","dept":"eng","manager":"tobias"},{"id":"nora","name":"Nora Bach","role":"AI security engineer","dept":"eng","manager":"tobias"},{"id":"maja","name":"Maja Krogh","role":"QA engineer","dept":"eng","manager":"ali"},{"id":"clara","name":"Clara Winther","role":"Head of product","dept":"product","manager":"you"},{"id":"noah","name":"Noah Dahl","role":"Product designer","dept":"product","manager":"clara"},{"id":"asta","name":"Asta Møller","role":"Product designer","dept":"product","manager":"clara"},{"id":"viktor","name":"Viktor Lau","role":"Product manager","dept":"product","manager":"clara"},{"id":"selma","name":"Selma Juhl","role":"UX researcher","dept":"product","manager":"clara"},{"id":"ingrid","name":"Ingrid Falk","role":"Head of people science","dept":"science","manager":"you"},{"id":"rasmus","name":"Rasmus Kjeldsen","role":"Psychometrician","dept":"science","manager":"ingrid"},{"id":"yasmin","name":"Yasmin Haddad","role":"Assessment scientist","dept":"science","manager":"ingrid"},{"id":"jonas","name":"Jonas Berg","role":"Go-to-market lead","dept":"gtm","manager":"you"},{"id":"mia","name":"Mia Holm","role":"Website lead","dept":"gtm","manager":"jonas"},{"id":"alma","name":"Alma Dam","role":"Content marketer","dept":"gtm","manager":"mia"},{"id":"magnus","name":"Magnus Toft","role":"Head of sales","dept":"gtm","manager":"jonas"},{"id":"ellen","name":"Ellen Brix","role":"Account executive","dept":"gtm","manager":"magnus"},{"id":"felix","name":"Felix Ravn","role":"Account executive","dept":"gtm","manager":"magnus"},{"id":"liv","name":"Liv Hald","role":"SDR","dept":"gtm","manager":"magnus"},{"id":"anton","name":"Anton Krag","role":"Head of customer success","dept":"gtm","manager":"jonas"},{"id":"sofie","name":"Sofie Lykke","role":"Customer success manager","dept":"gtm","manager":"anton"},{"id":"hugo","name":"Hugo Storm","role":"Implementation lead","dept":"gtm","manager":"anton"},{"id":"pernille","name":"Pernille Ross","role":"Implementation consultant","dept":"gtm","manager":"hugo"},{"id":"sara","name":"Sara Lind","role":"CFO","dept":"ops","manager":"you"},{"id":"ella","name":"Ella Skov","role":"Finance manager","dept":"ops","manager":"sara"},{"id":"johan","name":"Johan Mark","role":"People & ops lead","dept":"ops","manager":"sara"},{"id":"agnes","name":"Agnes Bro","role":"Recruiter","dept":"ops","manager":"johan"},{"id":"laura","name":"Laura Ebbe","role":"Legal & compliance","dept":"ops","manager":"sara"}],"depts":[{"id":"eng","label":"Engineering","lead":"ali"},{"id":"product","label":"Product & design","lead":"clara"},{"id":"science","label":"People science","lead":"ingrid"},{"id":"gtm","label":"Go-to-market","lead":"jonas"},{"id":"ops","label":"Finance & ops","lead":"sara"}]};
+const CARDS = [{"to":"jonas","tag":"Industry news · competitor","title":"Factorial acquires Kenjo and Agyn and launches an AI Lab","why":"Factorial will now show up in every German logistics deal. Write a frontline-hiring battlecard before the Kraus and Nordfracht calls."},{"to":"sara","tag":"Industry news · regulation","title":"EU AI Act: high-risk rules for AI in hiring now apply from 2 December 2027","why":"Lets the Northwind clause commit to a dated plan instead of open-ended compliance. Draft the MSA clause with the 2 Dec 2027 date and our provider plan."},{"to":"ali","tag":"Industry news · AI launch","title":"greytHR launches an MCP server that connects HR data to Claude, ChatGPT and Gemini","why":"A ready blueprint for our own MCP server, so customers stop exporting CSVs. Spec our MCP server on greytHR's model: OAuth, role-scoped, audited."},{"to":"noah","tag":"Industry news · competitor","title":"Workday makes Talent Sentiment Agent generally available","why":"Buyers will now expect 'why' answers, not just engagement scores. Prototype a 'why it changed' panel on the engagement dashboard."},{"to":"ali","tag":"AI tool · security","title":"garak: open-source AI pentest scanner for LLM agents (NVIDIA)","why":"Answers the security objection with evidence. Scan the hiring assistant this week and attach the report to the security review."},{"to":"mia","tag":"AI tool · website","title":"AgentDesk: AI agent that answers website visitors","why":"Turns after-hours visits into booked demos. Trial it on the pricing page for two weeks and compare bookings."}]; // same cards as lib/demo.ts
+const SKIN = ["#F2D3B8", "#E8B992", "#D19A6E", "#A86E46", "#7A4A2C", "#F6DEC9"];
+const HAIR = ["#2B2118", "#4A3222", "#8A5A2B", "#C99A55", "#1F1F24", "#7C2D12", "#9CA3AF"];
+const SHIRT = ["#1F2937", "#2563EB", "#0F766E", "#7C3AED", "#BE185D", "#B45309", "#334155", "#15803D"];
+// Soft backgrounds per team, so a glance at the tree shows the department.
+const TINT = { ceo: "#E5E7EB", eng: "#DBEAFE", product: "#EDE9FE", science: "#DCFCE7", gtm: "#FEF3C7", ops: "#FCE7F3" };
+
+function hash(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function avatarSvg(seed, tint = "#E5E7EB") {
+  const h = hash(seed), pick = (a, k) => a[(h >>> k) % a.length];
+  const skin = pick(SKIN, 0), hair = pick(HAIR, 3), shirt = pick(SHIRT, 6);
+  const style = (h >>> 9) % 6, glasses = (h >>> 12) % 5 === 0, beard = (h >>> 14) % 6 === 0;
+  const hairs = [
+    `<path d="M30 40c0-12 9-20 20-20s20 8 20 20c-4-6-11-9-20-9s-16 3-20 9z" fill="${hair}"/>`,                                   // short
+    `<path d="M28 44c-2-16 8-26 22-26s24 10 22 26c-2-8-6-12-10-13-6 4-18 4-24 0-4 1-8 5-10 13z" fill="${hair}"/>`,              // side part
+    `<path d="M27 70V42c0-14 10-23 23-23s23 9 23 23v28h-8V44c-4-5-9-7-15-7s-11 2-15 7v26z" fill="${hair}"/>`,                   // long
+    `<circle cx="50" cy="30" r="14" fill="${hair}"/><path d="M31 42c1-10 9-17 19-17s18 7 19 17c-5-4-11-6-19-6s-14 2-19 6z" fill="${hair}"/>`, // curly top
+    `<path d="M31 38c2-10 10-16 19-16s17 6 19 16z" fill="${hair}"/><circle cx="66" cy="30" r="7" fill="${hair}"/>`,             // bun
+    `<path d="M32 36c3-8 10-12 18-12s15 4 18 12c-6-2-12-3-18-3s-12 1-18 3z" fill="${hair}"/>`,                                   // buzz
+  ];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="${tint}"/>`
+    + `<clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath><g clip-path="url(#c)">`
+    + (style === 2 ? hairs[2] : "")
+    + `<path d="M18 104c2-20 15-30 32-30s30 10 32 30z" fill="${shirt}"/>`
+    + `<rect x="44" y="60" width="12" height="16" rx="5" fill="${skin}"/>`
+    + `<ellipse cx="50" cy="46" rx="17" ry="19" fill="${skin}"/>`
+    + (style === 2 ? `<path d="M33 42c3-9 9-13 17-13s14 4 17 13c-6-3-11-4-17-4s-11 1-17 4z" fill="${hair}"/>` : hairs[style])
+    + `<circle cx="43.5" cy="47" r="1.9" fill="#1F2937"/><circle cx="56.5" cy="47" r="1.9" fill="#1F2937"/>`
+    + (glasses ? `<g fill="none" stroke="#1F2937" stroke-width="1.6"><circle cx="43.5" cy="47" r="5"/><circle cx="56.5" cy="47" r="5"/><path d="M48.5 47h3"/></g>` : "")
+    + (beard ? `<path d="M36 52c2 10 8 14 14 14s12-4 14-14c-3 4-8 6-14 6s-11-2-14-6z" fill="${hair}"/>` : `<path d="M45 56q5 4 10 0" fill="none" stroke="#1F2937" stroke-width="1.6" stroke-linecap="round"/>`)
+    + `</g></svg>`;
+}
+
+
+const av = (id) => `<img class="avatar" alt="" width="26" height="26" style="border-radius:50%;flex:none" src="data:image/svg+xml;utf8,${encodeURIComponent(avatarSvg(id, TINT[by.get(id).dept]))}">`;
+const MOVE = "cubic-bezier(0.645, 0.045, 0.355, 1)", OUT = "cubic-bezier(0.23, 1, 0.32, 1)", HOP = 320;
+const by = new Map(DATA.org.map((p) => [p.id, p]));
+const kids = (id) => DATA.org.filter((p) => p.manager === id);
+const path = (id) => { const o = []; for (let x = by.get(id); x; x = x.manager ? by.get(x.manager) : null) o.unshift(x.id); return o; };
+const first = (n) => n.split(" ")[0];
+const $ = (id) => document.getElementById(id);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ini = (n) => n === "You" ? "You" : n.split(" ").map((w) => w[0]).join("").slice(0, 2);
+const node = (p) => `<button type="button" class="org-node pick" data-org="${p.id}">${av(p.id)}<span class="org-txt"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span></button>`;
+const list = (id) => { const k = kids(id); return k.length ? `<ul class="org-list">${k.map((p) => `<li>${node(p)}${list(p.id)}</li>`).join("")}</ul>` : ""; };
+$("root").innerHTML = node(by.get("you"));
+$("cols").innerHTML = DATA.depts.map((d) => `<section class="org-col" aria-label="${d.label}"><div class="org-dept">${d.label} · ${DATA.org.filter((p) => p.dept === d.id).length}</div>${node(by.get(d.lead))}${list(d.lead)}</section>`).join("");
+const org = $("org"), fly = $("fly"), lines = $("lines");
+const el = (id) => org.querySelector(`[data-org="${id}"]`);
+const rect = (id) => { const o = org.getBoundingClientRect(), q = el(id).getBoundingClientRect(); return { l: q.left - o.left, t: q.top - o.top, w: q.width, h: q.height }; };
+function draw() {
+  const ds = DATA.org.filter((p) => p.manager).map((p) => {
+    const m = rect(p.manager), c = rect(p.id);
+    const d = p.manager === "you" ? `M${m.l + m.w / 2},${m.t + m.h} V${m.t + m.h + 12} H${c.l + c.w / 2} V${c.t}` : `M${m.l + 15},${m.t + m.h} V${c.t + c.h / 2} H${c.l}`;
+    return { from: p.manager, to: p.id, d };
+  });
+  lines.innerHTML = ds.map((e) => `<path d="${e.d}"/>`).join("") + ds.map((e) => `<path class="org-trail" data-e="${e.from}>${e.to}" d="${e.d}" pathLength="1"/>`).join("");
+}
+draw(); new ResizeObserver(draw).observe(org);
+document.fonts?.ready.then(draw);
+
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let i = 0, auto = true, timers = [], anim = null, busy = false, sent = 0;
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function clear() { timers.forEach(clearTimeout); timers = []; anim?.cancel(); org.querySelectorAll(".lit,.hit").forEach((x) => x.classList.remove("lit", "hit")); }
+function show() {
+  const c = CARDS[i % CARDS.length], p = by.get(c.to);
+  $("d-tag").textContent = c.tag; $("d-title").textContent = c.title; $("d-why").textContent = c.why;
+  $("b-yes").innerHTML = av(p.id) + `Yes, send to ${esc(first(p.name))}`;
+  $("count").textContent = `${(i % CARDS.length) + 1} of ${CARDS.length}`;
+}
+function lightUp(ids) { ids.forEach((id, k) => { el(id).classList.add("lit"); if (k) lines.querySelector(`[data-e="${ids[k - 1]}>${id}"]`)?.classList.add("lit"); }); }
+function send() {
+  if (busy) return; busy = true; clear();
+  const c = CARDS[i % CARDS.length], p = by.get(c.to), ids = path(c.to);
+  const via = ids.slice(1, -1).map((id) => first(by.get(id).name));
+  $("b-yes").classList.add("press"); setTimeout(() => $("b-yes").classList.remove("press"), 160);
+  $("status").innerHTML = `<b>Sent to ${esc(p.name)}</b> <span class="mute">${esc(p.role)}${via.length ? " · via " + via.join(" → ") : ""}</span>`;
+  const n = ids.length - 1, total = HOP * n + 220;
+  if (reduce.matches) { lightUp(ids); el(c.to).classList.add("hit"); receive(c); later(next, 2200); return; }
+  el(ids[0]).classList.add("lit");
+  fly.textContent = c.title;
+  const o = org.getBoundingClientRect();
+  const pts = ids.map((id) => { const q = el(id).getBoundingClientRect(); return { x: q.left - o.left + q.width / 2 - fly.offsetWidth / 2, y: q.top - o.top + q.height / 2 - fly.offsetHeight / 2 }; });
+  const kf = pts.map((pt, k) => ({ transform: `translate(${pt.x}px,${pt.y}px) scale(${k ? 1 : 0.9})`, opacity: k ? 1 : 0, offset: (HOP * k) / total, easing: MOVE }));
+  const L = pts[n]; kf.push({ transform: `translate(${L.x}px,${L.y}px) scale(0.6)`, opacity: 0, offset: 1, easing: OUT });
+  anim = fly.animate(kf, { duration: total, fill: "forwards" });
+  ids.forEach((id, k) => { if (k) later(() => lightUp(ids.slice(0, k + 1)), HOP * k - 60); });
+  later(() => { el(c.to).classList.add("hit"); receive(c); }, HOP * n);
+  later(next, total + 1600);
+}
+function next() {
+  busy = false; sent++; i++;
+  const d = $("deal"); d.classList.add("out");
+  later(() => { clear(); show(); d.classList.remove("out"); $("status").innerHTML = '<span class="mute">Tap Yes, or watch it play.</span>'; if (auto) later(send, 1400); }, 200);
+}
+$("b-yes").onclick = () => send();
+$("b-no").onclick = () => { if (!busy) { busy = true; $("status").innerHTML = '<span class="mute">Got it. Fewer like that next month.</span>'; later(next, 700); } };
+$("b-auto").onclick = () => { auto = !auto; $("b-auto").textContent = auto ? "Pause" : "Autoplay"; if (auto && !busy) later(send, 400); };
+// Who has received what, per person: badge on their node, inbox on click.
+const got = {}; let picked = "";
+function receive(c) {
+  (got[c.to] ??= []).unshift({ ...c, at: new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) });
+  const e = el(c.to); let b = e.querySelector(".org-n");
+  if (!b) { b = document.createElement("span"); b.className = "org-n"; e.appendChild(b); }
+  b.textContent = got[c.to].length;
+  inbox();
+}
+function inbox() {
+  const p = picked ? by.get(picked) : null;
+  const rows = p ? (got[p.id] ?? []).map((x) => ({ ...x, who: "" })) : Object.entries(got).flatMap(([to, xs]) => xs.map((x) => ({ ...x, who: by.get(to).name })));
+  const via = p ? path(p.id).slice(1, -1).map((id) => first(by.get(id).name)) : [];
+  $("inbox").innerHTML = (p ? `<h2>${esc(p.name)}</h2><div class="mute">${esc(p.role)}${via.length ? " · reports via " + via.join(" → ") : ""}</div>`
+    : `<h2>Everything you have sent</h2><div class="mute">${rows.length} item${rows.length === 1 ? "" : "s"} to ${Object.keys(got).length} ${Object.keys(got).length === 1 ? "person" : "people"}</div>`)
+    + (rows.length ? `<ul>${rows.map((x) => `<li><b>${esc(x.title)}</b><div class="mute">${x.who ? "To " + esc(x.who) + " · " : ""}${x.at} · ${esc(x.tag)}</div></li>`).join("")}</ul>`
+      : `<p class="mute" style="margin:10px 0 0">${p ? "Nothing sent to " + esc(first(p.name)) + " yet." : "Nothing sent yet."}</p>`);
+  org.querySelectorAll(".picked").forEach((x) => x.classList.remove("picked"));
+  if (p) el(p.id).classList.add("picked");
+}
+org.addEventListener("click", (e) => { const b = e.target.closest("[data-org]"); if (!b) return; const id = b.dataset.org; picked = picked === id || id === "you" ? "" : id; inbox(); });
+inbox(); show(); later(send, 1200);
+</script>
+</body>
+</html>
