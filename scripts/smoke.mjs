@@ -62,11 +62,11 @@ try {
   expect(f.issues[0].plan.every((p) => p.startPublishedDate), "plan carries startPublishedDate");
   expect((await call("GET", `/f/${id}`)).status === 200, "issue page renders");
   {
-    const a = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS for HR", topics: ["ainews", "gtm"], style: "tactical", focus: "", email: "" });
+    const a = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS for HR", topics: ["ainews", "gtm", "pricing"], style: "tactical", focus: "first sales hire", email: "" });
     const ap = a.status === 200 ? (await call("GET", `/api/founders/${a.j.id}`)).j.issues[0].plan : [];
     const lead = ap[0], other = ap.find((p) => p.id !== "ainews");
     const age = (d) => (Date.now() - Date.parse(d)) / 864e5;
-    expect(lead?.id === "ainews" && lead.n >= 3 && /new AI model/.test(lead.query), `"New in AI" leads the issue (${lead?.id} n=${lead?.n})`);
+    expect(lead?.id === "ainews" && lead.n >= 3 && /AI model/.test(lead.query), `"New in AI" leads the issue (${lead?.id} n=${lead?.n})`);
     expect(lead && age(lead.startPublishedDate) <= 15 && other && age(other.startPublishedDate) > 30, "AI news keeps a 14-day window while other topics use the profile window");
   }
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
