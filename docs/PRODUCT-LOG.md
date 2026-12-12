@@ -12,7 +12,8 @@ Priorities come from the jury first (Alexander Thorup, Alexey Taktarov / molefro
 | 3 | #68 | 8 | 7 | 8 | done screen names the 30-day "still using it?" check per teammate |
 | 4 | #70, #71, #73, #75 | 8 | 8 | 8 | Discord view and delivery choice (#73) answer Fabian; Relay Wrapped share card on the done screen |
 | 5 | #69, #74, #76 + this PR | 8 | 8 | 8 | delegation paragraph in PITCH.md and doc; pricing line reconciled (free brief, paid hand-offs) |
-| 7 | this PR | 8 | 8 | 7→8 | LeRobot card rewritten for surprise: concedes engineers know the release, leads with the channel and the second buyer (safety teams) |
+| 8 | #80 | 9 | 9 | 9 | Exa-backed rewrites: LeRobot (88,808 LeRobot datasets, 8,907 accounts), vla.cpp (bit-identical actions = no re-validation), LoongForge (Ego2Dex human video → robot demos), podcast (Innodata entering robot-data QA); Rerun MCP reads Qualia labels, SmolVLA invisible gripper flips, HumanWAM 81% model-estimated labels |
+| 7 | #79 | 8 | 8 | 7→8 | LeRobot card rewritten for surprise: concedes engineers know the release, leads with the channel and the second buyer (safety teams) |
 | 6 | #77 | 8 | 8 | 8 | craft pass for molefrog: Settings back on the top bar beside Autopilot, card dates read "10 Dec" not "2026-12-10" |
 
 ## Open objections (ranked)
