@@ -1,5 +1,99 @@
 # Founder brief: pitch notes
 
+## YC pitch (12 Dec 2026)
+
+### One-liner (YC asks for 50 characters or less)
+**Matches new AI tools to your team's real problems** (49 characters)
+
+Two-sentence version: Founder Brief reads a company's Slack, Gmail, Notion, GitHub and calendar, and each week shows the founder the three new AI tools that fix a problem the team actually wrote about, with the message and date as proof. The founder says yes or no; yes hands the tool to the right teammate, and every answer teaches us which tools get adopted by which role.
+
+### What we make (plain version, the "could you rebuild it from this" test)
+A Slack bot and web app for the founder of a 10 to 100 person company. It connects to the team's tools, extracts dated problems ("8 Dec, #sales: Mette says CRM notes take an hour after every call"), and matches them against the week's AI launches, open-source repos and MCP servers. The founder gets three cards, each with the evidence, the launch link and a worth-switching score against the tool the team already uses (time to switch, ease for staff, whether context comes along, whether it is clearly better, whether it will stay better). Yes routes the card to the teammate who owns the problem; No is recorded with its reason. Works in Slack, on the web, or from Claude and other assistants over MCP.
+
+### Problem
+Founders know AI could take work off their team, but finding the right tool is a second job. Hundreds of AI products launch each week, and the news is written for everyone, not for the Tuesday Slack thread where sales complained about CRM notes. So the founder reads, bookmarks, forgets, and the team keeps doing the work by hand. The evidence that discovery and fit, not access, is the bottleneck:
+- Only 28% of employees know how to use their company's AI applications (WalkMe, State of Digital Adoption 2025, vendor survey).
+- 77% of AI users switch between several AI tools every week, and a third use four or more (Glean Work AI Index 2026, n=6,000 US/UK/AU digital workers, self-report).
+- Only 26% of AI users say their leadership is aligned on AI, and 45% say it feels safer to stick to current goals than redesign work (Microsoft Work Trend Index 2026, n=20,000, self-report).
+- Of enterprise AI tools evaluated, 5% reach production, and the blocker the authors name is that tools don't learn from feedback or context (MIT Project NANDA, "The GenAI Divide", 2025; 300 public initiatives, 52 interviews, 153 survey responses; contested methodology, treat as directional).
+
+### Solution
+1. **Plug in.** Slack, Gmail, Notion, GitHub and Calendar, read-only. We keep the problem and its date, not the message archive.
+2. **Top three, with receipts.** Each card says "Based on the Slack message on 8 Dec about CRM notes, this launch removes that step," with the link and a worth-switching verdict (switch, pilot or wait).
+3. **Yes or no.** Yes delegates to the right teammate with a setup brief; the teammate can answer "not mine" and the routing corrects itself. No is logged with a reason and changes next week's picks.
+4. **Learns from outcomes.** Every yes, no, "not mine" and real adoption is a labelled example of what this team acts on.
+
+### Why now
+- **Launch volume.** The supply of AI tools, open-source agents and MCP servers grows weekly; no founder can track it, and generic newsletters can't match it to one company.
+- **Access to context became cheap and standard.** OAuth connectors and the Model Context Protocol mean a small product can read a team's tools in minutes, and assistants such as Claude can call our cards as a tool.
+- **Models can now read a messy Slack thread and state the problem precisely**, with the date and quote, at a cost of cents per company per week.
+- **SMEs are adopting now.** EU firms using AI went from 13.5% in 2024 to 20.0% in 2025; Denmark leads at 42.0% (+14.5 points in a year), and 37.5% of Danish firms with 10 to 49 staff already use AI (Eurostat isoc_eb_ai, 2025). The next question for them is not "should we" but "which tool, for which job, for whom".
+
+### Insight (what we know that others don't)
+The crowd of 2026 YC companies in AI adoption looks **inside-out**: map how work happens, then automate it (Autostep, P26; Ontora, P26, Berlin; BaseFrame, W26; Linc, S23; screenpipe, S26), or govern and measure the tools already in use (Wayne, ELI; Mica, S24, for sharing internally built skills). We look **outside-in**: the world ships a new fix every week, and the scarce thing is the match between one launch and one dated problem, plus the person who will actually use it. The match is cheap to make and expensive to make well; what makes it good is outcome data. Nobody else records "CFO at a 30-person SaaS company said yes to tool X for problem Y, and was still using it 30 days later". That data set is the moat, and it starts on day one.
+
+### Market (bottom-up)
+- Price: €300 per company per month (≈ €3,600 a year), flat to start; per-seat for the teammates who receive cards later.
+- Beachhead: Denmark's ~2,500 VC-funded startups (Venture Insights and DI, Startup Barometer 2026, CVR data) → ~€9M ARR at full penetration. Small, but it is the EU's highest-adoption market and lets us learn fast in one language and one founder network.
+- Expansion: the EU has ~1.53 million enterprises with 10+ employees (Eurostat ICT survey frame, 2025) → ~€5.5B a year at €3,600. Add the US and UK and the number roughly doubles.
+- Second revenue line (later, only with the data to back it): tool vendors pay to reach the role and problem their product fits, priced per verified adoption, not per impression. This only works if recommendations stay ranked by outcomes, so it waits until the core is trusted.
+
+### Business model
+SaaS subscription paid by the founder. One simple model: €300/month per company, free for the first month on one connected tool. Outcome data improves picks for every customer, which is the reason to pay rather than read a newsletter.
+
+### Traction plan (we have a working product, no customers yet; say so)
+Built in one hackathon day: connectors (Slack, Notion, Calendar, GitHub, website), the weekly three-card brief, swipe yes/no, delegation to teammates with a "not mine" correction, worth-switching reports, a Slack bot and an MCP server.
+- Weeks 1 to 2: 10 Danish founders from our own network on a free pilot; measure share of cards answered and share of yeses.
+- Weeks 3 to 6: target 40% of cards get a yes or no within 48 hours, and one adopted tool per company per month still in use 30 days later.
+- Weeks 6 to 10: first 10 paying companies; Demo Day line is "X companies, Y tools adopted, Z% still in use after 30 days".
+The metric that matters: **tools adopted and still used after 30 days**, not cards sent.
+
+### Why us
+[Fill in: one specific, impressive thing each founder has built or achieved. YC's most important question.]
+- Philip works at Atlas People as a research analyst on psychometric scoring (IRT and Bayesian models for the TT38 assessment). Predicting "which role adopts which tool" is the same problem shape as predicting behaviour from sparse, noisy answers; the outcome estimates in the product are already Beta posteriors per role.
+- We sell to Danish founders and are Danish founders: we can get ten of them on a call this week.
+- [Fill in: technical co-founder, how long the founders have known each other, full-time status.]
+
+### Risks we know about (YC rewards naming them)
+- **Trust to read Slack and Gmail.** The assumption most likely to break the plan. Mitigation: read-only scopes, store the extracted problem and date only, EU hosting, show every source. If founders won't connect, start with Calendar and Notion, which are lower risk.
+- **Recommendation is not adoption.** MIT NANDA's finding cuts against us too: finding a tool is not using it. That is why the metric is 30-day use, and why delegation, setup briefs and a "not mine" loop are in the first version.
+- **Crowded space.** At least five 2026 YC companies attack AI adoption. Our answer is outside-in plus outcome data; if a work-mapping company adds a launch feed, our edge is the adoption history, so we need it early.
+- **Denmark is small.** It is the test market, not the market. The product is language-agnostic from day one.
+
+### 60-second Demo Day script (≈140 words; speak slowly)
+> We're Founder Brief. Every Monday we tell a founder which three new AI tools fix a problem their team actually has, and hand each one to the right person.
+>
+> Hundreds of AI tools launch every week. Founders read about them, but nobody connects a launch to the Slack thread where sales said CRM notes take an hour per call.
+>
+> We do. Connect Slack, Gmail, Notion, GitHub and Calendar. You get three cards: "On 8 December, Mette wrote that CRM notes take an hour. This tool removes that step." Say yes, and it goes to Mette with a setup brief. Say no, and next week changes.
+>
+> We start in Denmark, where 42% of companies already use AI, the highest in Europe.
+>
+> Every yes and no tells us which tool gets adopted by which role. No one else has that data.
+>
+> Founder Brief: AI launches, matched to your team's problems.
+
+### Vertebrae (what an investor should remember)
+1. Three new AI tools a week, each tied to a dated problem in your own company.
+2. Yes delegates to the right teammate; no teaches the system.
+3. The moat is adoption data: which tool sticks with which role.
+
+### Sources
+- Paul Graham, "How to Apply to Y Combinator": https://www.ycombinator.com/howtoapply
+- Geoff Ralston (2016), "A Guide to Demo Day Presentations": https://www.ycombinator.com/blog/guide-to-demo-day-pitches
+- Kevin Hale / YC (2016), "How to Pitch Your Company": https://www.ycombinator.com/blog/how-to-pitch-your-company
+- Eurostat (2025), Use of AI in enterprises, isoc_eb_ai, doi:10.2908/isoc_eb_ai: https://ec.europa.eu/eurostat/web/products-eurostat-news/w/ddn-20251211-2
+- Venture Insights and DI (2026), Startup Barometer 2026: https://www.danskindustri.dk/globalassets/politik-og-analyser/analyser/2026/3/ivarksatterbarometret-2026/startup_barometer_2026_en_di.pdf
+- Glean (2026), Work AI Index: https://www.glean.com/work-ai-institute/reports/work-ai-index
+- Microsoft (2026), Work Trend Index Annual Report
+- WalkMe (2025), State of Enterprise AI Adoption: https://www.walkme.com/blog/enterprise-ai-adoption/
+- MIT Project NANDA (2025), The GenAI Divide (summary): https://ppc.land/mit-reveals-95-of-genai-initiatives-fail-as-learning-gap-widens-enterprise-divide
+- Comparables: https://www.ycombinator.com/companies/autostep, https://www.ycombinator.com/companies/ontora, BaseFrame launch post (LinkedIn, Apr 2026), https://getwayne.app/, https://www.eli.work/
+
+---
+
+## Product notes (earlier)
+
 ## One line
 A librarian for a company's AI news: it doesn't build things for you, it finds who already built what you're working on this week, says how it's relevant, suggests one step, and learns from whether you use it.
 

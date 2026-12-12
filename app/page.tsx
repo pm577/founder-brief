@@ -38,7 +38,7 @@ export default function Survey() {
     <main><div className="w" style={{ maxWidth: 760 }}>
       <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
         <h2 style={{ fontSize: 24 }}>The 3 AI things your team needs to know right now</h2>
-        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>For the manager of TheAgentCompany: three AI tools, each with three reasons it adds value to the company. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
+        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>For the founder of TheAgentCompany: three AI tools, each with three reasons it adds value to the company. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
         <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={quick}>{busy ? "Searching the web for this week's AI news…" : "Start"}</button>
         {err && <div className="status err">{err}</div>}
       </section>
