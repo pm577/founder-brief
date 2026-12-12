@@ -6,6 +6,7 @@
 // (Emil Kowalski's rules), ~300 ms per hop, transform/opacity only. With
 // prefers-reduced-motion the path and the person light up with no travel.
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { audience, LAYERS, layerOf, type Layer } from "@/lib/layers";
 import { byId, DEPTS, FOUNDER_ID, ORG, orgPath, reportsOf, type OrgPerson } from "@/lib/org";
 import { Avatar } from "./Visuals";
 import "./org.css";
@@ -17,13 +18,13 @@ const HOP = 320;
 type Edge = { from: string; to: string; d: string };
 
 // Optional: how many items each person has received, and a click handler to open their inbox.
-type Extra = { counts?: Record<string, number>; picked?: string; onPick?: (id: string) => void };
+type Extra = { counts?: Record<string, number>; picked?: string; onPick?: (id: string) => void; layer?: Layer | "" };
 const Ctx = createContext<Extra>({});
 
 function Node({ x, lit, hit }: { x: OrgPerson; lit: boolean; hit: boolean }) {
-  const { counts, picked, onPick } = useContext(Ctx);
+  const { counts, picked, onPick, layer } = useContext(Ctx);
   const n = counts?.[x.id] ?? 0;
-  const cls = `org-node${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}`;
+  const cls = `org-node${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}${layer && layerOf(x.id) !== layer ? " dim" : ""}`;
   const body = <>
     <Avatar id={x.id} size={26} />
     <span className="org-txt"><b>{x.name}</b><small>{x.role}</small></span>
@@ -138,10 +139,11 @@ export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?:
 }
 
 // Sheet shown on the founder screen right after "Yes": the tree, the flight, one line of copy.
-export function DelegateSheet({ to, title, onClose }: { to: string; title: string; onClose: () => void }) {
+export function DelegateSheet({ to, title, onClose, info }: { to: string; title: string; onClose: () => void; info?: Parameters<typeof audience>[0] }) {
   const x = byId.get(to);
   const via = orgPath(to).slice(1, -1).map((id) => byId.get(id)!.name.split(" ")[0]);
   const [done, setDone] = useState(false);
+  const a = info ? audience(info, to) : null;
   useEffect(() => { if (!done) return; const t = setTimeout(onClose, 1400); return () => clearTimeout(t); }, [done, onClose]);
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onClose]);
   if (!x) return null;
@@ -152,6 +154,7 @@ export function DelegateSheet({ to, title, onClose }: { to: string; title: strin
           <p className="org-who"><Avatar id={x.id} size={32} /> <b>Sent to {x.name}</b> <span className="mute">{x.role}{via.length ? ` · via ${via.join(" → ")}` : ""}</span></p>
           <button type="button" className="go-back" onClick={onClose}>Close</button>
         </div>
+        {a && <p className="org-rule"><span className="org-pill">{LAYERS.find((l) => l.id === a.layer)!.label} · {a.why}</span>{a.cc.map((c) => <span key={c.id} className="org-pill cc">Also to {byId.get(c.id)!.name.split(" ")[0]}: {c.why}</span>)}</p>}
         <div className="org-scroll"><OrgTree to={to} title={title} onDone={() => setDone(true)} /></div>
       </div>
     </div>
