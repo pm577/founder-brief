@@ -66,6 +66,11 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     // Record the send on the server right away, so the org chart and inboxes show it.
     const to = w ? tv?.suggestions[idx]?.to : undefined;
     if (to && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: [{ idx, to }] }) }).catch(() => {});
+    // A Yes with no recipient stays with the founder: remember it so the org chart shows it under "You".
+    if (yes && !w && is && item) try {
+      const k = `kept:${id}`, prev = JSON.parse(localStorage.getItem(k) ?? "[]") as { issue: number; idx: number }[];
+      if (!prev.some((x) => x.issue === is.no && x.idx === idx)) localStorage.setItem(k, JSON.stringify([...prev, { issue: is.no, idx, title: item.title, url: item.url, topicLabel: item.topicLabel, at: new Date().toISOString() }]));
+    } catch { /* storage off */ }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, busy, tv, idx]);
 
