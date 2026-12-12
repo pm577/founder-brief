@@ -11,7 +11,9 @@ const Body = z.object({ issue: z.number().int(), picks: z.array(z.object({ idx: 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const b = Body.safeParse(await req.json());
   if (!b.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const f = (await getFounder((await params).id)) as TeamFounder | null;
+  const id = (await params).id;
+  if (!/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const f = (await getFounder(id)) as TeamFounder | null;
   if (!f) return NextResponse.json({ error: "not found" }, { status: 404 });
   try {
     const out = await delegate(f, b.data.issue, b.data.picks);

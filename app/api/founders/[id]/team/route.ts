@@ -16,7 +16,9 @@ function view(f: TeamFounder) {
 }
 
 export async function GET(_: Request, { params }: Ctx) {
-  const f = (await getFounder((await params).id)) as TeamFounder | null;
+  const id = (await params).id;
+  if (!/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const f = (await getFounder(id)) as TeamFounder | null;
   return f ? NextResponse.json(view(f)) : NextResponse.json({ error: "not found" }, { status: 404 });
 }
 
@@ -30,7 +32,9 @@ const Body = z.discriminatedUnion("action", [
 export async function POST(req: Request, { params }: Ctx) {
   const b = Body.safeParse(await req.json());
   if (!b.success) return NextResponse.json({ error: "Invalid request" }, { status: 400 });
-  const f = (await getFounder((await params).id)) as TeamFounder | null;
+  const id = (await params).id;
+  if (!/^[0-9a-f-]{36}$/.test(id)) return NextResponse.json({ error: "not found" }, { status: 404 });
+  const f = (await getFounder(id)) as TeamFounder | null;
   if (!f) return NextResponse.json({ error: "not found" }, { status: 404 });
   f.team ??= [];
   const x = b.data;
