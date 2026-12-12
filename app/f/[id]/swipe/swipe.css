@@ -1,6 +1,6 @@
 /* Swipe deck. Uses the theme variables from globals.css. */
 .sw-stage{position:relative;min-height:340px;margin:18px 0 14px}
-.sw-card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 22px 18px;box-shadow:0 8px 28px rgba(0,0,0,.08);cursor:grab;touch-action:none;user-select:none;transition:transform .22s ease;overflow:hidden}
+.sw-card{position:absolute;inset:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb,12px);padding:22px 22px 18px;box-shadow:0 8px 28px rgba(0,0,0,.08);cursor:grab;touch-action:none;user-select:none;transition:transform .22s ease;overflow:hidden}
 .sw-card.drag{transition:none;cursor:grabbing}
 .sw-card.back{transform:scale(.96) translateY(10px);opacity:.55;pointer-events:none}
 .sw-card h3{font-size:1.45rem;line-height:1.2;margin:10px 0 6px}
