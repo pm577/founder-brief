@@ -89,7 +89,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <span className="mute">Month {is.no} · for the team manager</span>
       </div>
       <ol className="go-how">
-        <li><b>1</b> The 3 AI things your team needs to know right now: a launch, a GitHub repo, an MCP server</li>
+        <li><b>1</b> The 3 AI tools your team needs to know right now</li>
         <li><b>2</b> Why each adds value to the company</li>
         <li><b>3</b> Yes sends it to the person who will use it</li>
       </ol>
@@ -107,7 +107,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <div className="go-tag">{i + 1} of {order.length} · {item.topicLabel}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
           <div className="mute">{item.domain}{item.date ? " · " + item.date.slice(0, 10) : ""}</div>
-          {item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
+          {item.why?.length ? <><p className="go-take">{item.take}</p><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul></>
+            : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
           {item.use && <p className="go-take"><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</p>}
         </article>
         <div className="go-btns">

@@ -51,6 +51,8 @@ export type Item = {
   topic: string; topicLabel: string; preferred: boolean;
   vote?: Vote | null; reason?: Reason | null;
   use?: string; value?: string; // AI launches: how the owner uses it this month, and why it adds value to the company
+  why?: string[];               // scripted demo cards: three reasons it adds value
+  to?: string;                  // scripted demo cards: teammate id it goes to
   score?: number;                // AI launches: 1-10 relevance to the company right now; the manager sees the top 3
 };
 export type ProfileEvent = { field: string; before: string; after: string; why: string; topic?: string; source: "rule" | "free_text" };

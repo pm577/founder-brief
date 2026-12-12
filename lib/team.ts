@@ -84,6 +84,8 @@ export function owners(routes: Route[]) {
 export function suggest(f: TeamFounder, a: Item): Suggestion {
   if (a.topic === "ai_ceo") return null; // the manager keeps CEO launches
   const team = f.team ?? [], routes = f.routes ?? [];
+  const fixed = a.to ? team.find((m) => m.id === a.to) : null;
+  if (fixed) return { to: fixed.id, name: fixed.name, score: 9, why: `${fixed.name.split(" ")[0]} owns ${fixed.focus[0]}` };
   if (!team.length) return null;
   const task = (a as Routable).task ?? "";
   const text = words(`${task} ${a.title} ${a.take} ${a.topicLabel}`);

@@ -2,6 +2,7 @@ import { randomUUID } from "crypto";
 import { interpretFree, writeTakeaways } from "./claude";
 import { runPlan } from "./exa";
 import { SAMPLE_TEAM, type TeamFounder } from "./team";
+import { DEMO_ITEMS, DEMO_PEOPLE } from "./demo";
 import { getFounder, saveFounder } from "./store";
 import { applyFree, applyVotes, newProfile, plan, type Founder, type Item, type ProfileEvent, type Reason, type Survey, type Vote } from "./profile";
 
@@ -17,10 +18,15 @@ async function buildIssue(f: Founder, events: ProfileEvent[], free?: string) {
   f.seen.push(...items.map((a) => a.url));
 }
 
-export async function createFounder(s: Survey & { name?: string; email?: string; team?: "sample" }) {
+export async function createFounder(s: Survey & { name?: string; email?: string; team?: "sample"; demo?: boolean }) {
   const f: Founder = { id: randomUUID(), name: (s.name ?? "").slice(0, 80), email: s.email?.trim() || null, profile: newProfile(s), issues: [], seen: [], snapshots: [] };
-  if (s.team === "sample") (f as TeamFounder).team = JSON.parse(JSON.stringify(SAMPLE_TEAM));
-  await buildIssue(f, []);
+  if (s.team === "sample" || s.demo) (f as TeamFounder).team = clone([...SAMPLE_TEAM, ...(s.demo ? DEMO_PEOPLE : [])]);
+  if (s.demo) {
+    // Scripted first month for the stage demo; later months come from live search.
+    const items = clone(DEMO_ITEMS);
+    f.issues.push({ no: 1, at: new Date().toISOString(), plan: plan(f.profile), items, notes: ["Scripted demo month"], events: [] });
+    f.snapshots.push(clone(f.profile)); f.seen.push(...items.map((a) => a.url));
+  } else await buildIssue(f, []);
   await saveFounder(f);
   return f;
 }
