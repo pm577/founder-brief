@@ -42,7 +42,7 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?
 export const SAMPLE_TEAM: Teammate[] = [
   { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising", "ai_fin"], focus: ["runway", "board reporting", "investor updates", "metrics", "burn"], footprint: [], sample: true },
   { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing", "ai_gtm"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
-  { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf", "ai_eng"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
+  { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf", "ai_eng", "ainews"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
 ];
 
 export const topicsIn = (text: string) => (Object.keys(KEYWORDS) as TopicKey[]).filter((k) => KEYWORDS[k].test(text) || text.toLowerCase().includes(TOPICS[k][0].toLowerCase()));
