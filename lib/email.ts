@@ -12,7 +12,7 @@ export async function sendIssue(f: Founder) {
   const is = f.issues.at(-1)!;
   const link = (i: number, v: string) => `${base}/api/f?founder=${f.id}&issue=${is.no}&item=${i}&v=${v}`;
   const html = `<div style="font-family:system-ui,sans-serif;max-width:620px;color:#0b1f4b">
-<h1 style="font-size:24px">Your founder brief, issue ${is.no}</h1>
+<h1 style="font-size:24px">Your Relay, month ${is.no}</h1>
 ${is.items.map((a, i) => `<div style="border-top:1px solid #d9dfec;padding:14px 0">
 <div style="font-size:12px;color:#e0115f;font-weight:700">${esc(a.topicLabel)}</div>
 <a href="${esc(a.url)}" style="font-size:17px;font-weight:700;color:#0b1f4b">${esc(a.title)}</a>
@@ -22,6 +22,6 @@ ${is.items.map((a, i) => `<div style="border-top:1px solid #d9dfec;padding:14px 
 </div>`).join("")}
 <p><a href="${base}/f/${f.id}">Open the issue to tell us what you want more of</a></p></div>`;
   const resend = new Resend(process.env.RESEND_API_KEY);
-  const { error } = await resend.emails.send({ from: process.env.RESEND_FROM, to: f.email, subject: `Founder brief #${is.no}`, html });
+  const { error } = await resend.emails.send({ from: process.env.RESEND_FROM, to: f.email, subject: `Relay #${is.no}`, html });
   if (error) throw new Error(error.message);
 }

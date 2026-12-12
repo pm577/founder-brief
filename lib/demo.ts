@@ -1,6 +1,7 @@
-// Scripted demo month for TheAgentCompany (fictional B2B SaaS HR-tech startup). The three cards are
-// real products/repos; the "why" bullets are written for the fictional company
-// and make no claims about the products beyond what they are.
+// Scripted demo month for TheAgentCompany (fictional B2B SaaS HR-tech startup: AI hiring
+// and people analytics). News first: four real HR-tech news items from 1-12 Dec 2026, then
+// two tools. Facts in titles/takes come from the linked sources; the team, the messages and
+// the € figures are the fictional company's own.
 import type { Item } from "./profile";
 import type { Teammate } from "./team";
 
@@ -9,69 +10,90 @@ export const DEMO_PEOPLE: Teammate[] = [
   { id: "noah", name: "Noah Dahl", role: "Product designer", email: "noah@example.com", url: null, topics: [], focus: ["design system", "UI components", "prototypes", "onboarding flow"], footprint: [], sample: true },
 ];
 
-// The workspace messages each card is based on (fictional, dated relative to the demo).
+// The workspace messages each card is based on (fictional), written to match the news.
 export type Basis = { source: "Gmail" | "Slack"; from: string; date: string; about: string; quote: string; channel?: string };
 export const DEMO_BASIS: Record<string, Basis> = {
-  ali: { source: "Gmail", from: "Hannah Weiss, Head of IT at Northwind Logistics (prospect)", date: "2026-12-09", about: "a security objection blocking the Northwind pilot",
+  factorial: { source: "Slack", channel: "#sales", from: "Jonas Berg", date: "2026-12-11", about: "German logistics prospects comparing us with Factorial",
+    quote: "Both German logistics deals (Spedition Kraus, €62k and Nordfracht, €48k) said they're 'also looking at Factorial'. We have no story for frontline and shift workers." },
+  workday: { source: "Slack", channel: "#product", from: "Noah Dahl", date: "2026-12-10", about: "customers asking why engagement scores dropped",
+    quote: "Third renewal call this month where the HR lead asked 'why did engagement drop in Ops?' Our dashboard only shows the score, not the reason." },
+  greythr: { source: "Slack", channel: "#engineering", from: "Ali Rahimi", date: "2026-12-09", about: "customers exporting CSVs into Claude and ChatGPT",
+    quote: "Two customers export our people data to CSV every week and paste it into Claude. Should we just ship an MCP server?" },
+  aiact: { source: "Gmail", from: "Lena Vogt, Procurement at Northwind Logistics (prospect)", date: "2026-12-08", about: "an EU AI Act clause in the contract",
+    quote: "Because your product screens candidates with AI, legal needs an EU AI Act compliance clause in the MSA before we sign. What applies to you, and by when?" },
+  garak: { source: "Gmail", from: "Hannah Weiss, Head of IT at Northwind Logistics (prospect)", date: "2026-12-09", about: "a security objection blocking the Northwind pilot",
     quote: "Before your hiring assistant touches our candidate and employee data we need to see how you test it against prompt injection and data leaks. Until then the pilot is on hold." },
-  mia: { source: "Slack", channel: "#website", from: "Mia Holm", date: "2026-12-10", about: "visitors leaving the pricing page without booking a demo",
+  agentdesk: { source: "Slack", channel: "#website", from: "Mia Holm", date: "2026-12-10", about: "visitors leaving the pricing page without booking a demo",
     quote: "Pricing page gets ~900 visits a week but only 12 demo bookings. Most chat questions come in after 18:00 when nobody answers." },
-  sara: { source: "Slack", channel: "#finance", from: "Sara Lind", date: "2026-12-08", about: "an enterprise contract asking for an EU AI Act clause",
-    quote: "Northwind's procurement wants an EU AI Act compliance clause in the MSA because we screen candidates with AI. Legal quoted 3 weeks. Do we know what actually applies to us?" },
-  noah: { source: "Slack", channel: "#product", from: "Noah Dahl", date: "2026-12-11", about: "a dashboard that slows down every pilot setup",
-    quote: "Northwind's HR admin needed a 45-minute call just to find the screening settings. We have three button styles and no shared components." },
 };
 
-const base = { date: "2026-12-10", text: "", preferred: false } as const;
+const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[]; basis: Basis }) => ({ text: "", preferred: false, ...x });
 
-// Figures in the bullets are the fictional company's own numbers, not claims about the products.
 export const DEMO_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
-  {
-    ...base, title: "garak: open-source AI pentest scanner for LLM agents (NVIDIA)", url: "https://github.com/NVIDIA/garak", domain: "github.com",
-    topic: "ai_repo", topicLabel: "AI security · GitHub", to: "ali", basis: DEMO_BASIS.ali,
+  item({
+    title: "Factorial acquires Kenjo and Agyn and launches an AI Lab", url: "https://www.eu-startups.com/2026/12/spanish-unicorn-factorial-acquires-kenjo-and-agyn-and-launches-dedicated-ai-lab/",
+    domain: "eu-startups.com", date: "2026-12-10", topic: "industry", topicLabel: "Industry news · competitor", to: "jonas", basis: DEMO_BASIS.factorial,
+    take: "Factorial bought Kenjo (about 1,100 customers, mostly logistics and manufacturing) to grow in Germany, and Agyn to run AI agents inside companies.",
+    value: "Factorial will now show up in every German logistics deal.", use: "Write a frontline-hiring battlecard before the Kraus and Nordfracht calls.",
+    why: [
+      "€110k in open German logistics deals now face a competitor that just bought a logistics-focused HR tool.",
+      "A one-page battlecard on frontline hiring keeps both deals from turning into a price fight.",
+      "Jonas owns both deals and can send it this week.",
+    ], score: 10,
+  }),
+  item({
+    title: "EU AI Act: high-risk rules for AI in hiring now apply from 2 December 2027", url: "https://eur-lex.europa.eu/eli/reg/2026/1744/oj/eng",
+    domain: "eur-lex.europa.eu", date: "2026-07-24", topic: "industry", topicLabel: "Industry news · regulation", to: "sara", basis: DEMO_BASIS.aiact,
+    take: "Regulation (EU) 2026/1744 moved the Annex III high-risk obligations, which cover AI used in recruitment and employment, from 2 August 2026 to 2 December 2027.",
+    value: "Lets the Northwind clause commit to a dated plan instead of open-ended compliance.", use: "Draft the MSA clause with the 2 Dec 2027 date and our provider plan.",
+    why: [
+      "Keeps the €84k Northwind contract moving: the clause can name a real date instead of waiting on a 3-week legal draft.",
+      "The same clause answers every enterprise buyer's AI questionnaire next year.",
+      "Fines reach €15M or 3% of turnover (the lower for startups), so a written plan is a selling point.",
+    ], score: 9,
+  }),
+  item({
+    title: "greytHR launches an MCP server that connects HR data to Claude, ChatGPT and Gemini", url: "https://www.greythr.com/blog/introducing-greythr-mcp/",
+    domain: "greythr.com", date: "2026-12-07", topic: "ai_mcp", topicLabel: "Industry news · AI launch", to: "ali", basis: DEMO_BASIS.greythr,
+    take: "greytHR shipped an MCP server with OAuth 2.1 sign-in, actions limited to the user's role, and every request logged.",
+    value: "A ready blueprint for our own MCP server, so customers stop exporting CSVs.", use: "Spec our MCP server on greytHR's model: OAuth, role-scoped, audited.",
+    why: [
+      "Ends the weekly CSV exports two customers do today, which also leak data outside our audit log.",
+      "Being inside the customer's AI assistant makes us harder to replace at renewal.",
+      "greytHR's security model is the checklist Ali can copy for IT approval.",
+    ], score: 8,
+  }),
+  item({
+    title: "Workday makes Talent Sentiment Agent generally available", url: "https://blog.workday.com/en-us/introducing-talent-sentiment-agent-turn-employee-feedback-into-action.html",
+    domain: "blog.workday.com", date: "2026-12-09", topic: "industry", topicLabel: "Industry news · competitor", to: "noah", basis: DEMO_BASIS.workday,
+    take: "Workday's agent reads employee feedback, explains what is driving the scores, and flags each insight by urgency and impact.",
+    value: "Buyers will now expect 'why' answers, not just engagement scores.", use: "Prototype a 'why it changed' panel on the engagement dashboard.",
+    why: [
+      "Three renewals this month asked exactly this question; a 'why' panel protects that revenue.",
+      "Workday just set the bar, so mid-market buyers will ask for it in demos.",
+      "Noah can prototype it on existing data in a week.",
+    ], score: 7,
+  }),
+  item({
+    title: "garak: open-source AI pentest scanner for LLM agents (NVIDIA)", url: "https://github.com/NVIDIA/garak", domain: "github.com",
+    date: "2026-12-10", topic: "ai_repo", topicLabel: "AI tool · security", to: "ali", basis: DEMO_BASIS.garak,
     take: "Run an automated attack scan on our hiring assistant and send Northwind the report.",
-    value: "Unblocks the €84k Northwind deal by answering the security objection with evidence.",
-    use: "Scan the hiring assistant this week and attach the report to the Northwind security review.",
+    value: "Answers the security objection with evidence.", use: "Scan the hiring assistant this week and attach the report to the security review.",
     why: [
       "Unblocks the €84k/year Northwind pilot that is on hold today.",
-      "A scan report in every proposal cuts security review from ~6 weeks to days for the next enterprise buyers.",
+      "A scan report in every proposal cuts security reviews from weeks to days.",
       "No new budget: open source, Ali can run it this week.",
-    ], score: 10,
-  },
-  {
-    ...base, title: "AgentDesk: AI agent that answers website visitors", url: "https://agentdesk.ai", domain: "agentdesk.ai",
-    topic: "ainews", topicLabel: "AI launch · website", to: "mia", basis: DEMO_BASIS.mia,
-    take: "Put an AI agent on the pricing page to answer the after-hours questions and book demos.",
-    value: "Turns after-hours pricing-page visits into booked demos.",
-    use: "Trial it on the pricing page for two weeks and compare demo bookings.",
+    ], score: 6,
+  }),
+  item({
+    title: "AgentDesk: AI agent that answers website visitors", url: "https://agentdesk.ai", domain: "agentdesk.ai",
+    date: "2026-12-10", topic: "ainews", topicLabel: "AI tool · website", to: "mia", basis: DEMO_BASIS.agentdesk,
+    take: "Put an AI agent on the pricing page to answer after-hours questions and book demos.",
+    value: "Turns after-hours visits into booked demos.", use: "Trial it on the pricing page for two weeks and compare bookings.",
     why: [
       "Lifting bookings from 12 to 20 a week is ~35 more demos a month for Jonas's pipeline.",
       "Answers the questions that arrive after 18:00, when nobody is online today.",
       "Mia can run the trial alone: no engineering time.",
-    ], score: 8,
-  },
-  {
-    ...base, title: "shadcn/ui: open-source UI components you copy into your app", url: "https://github.com/shadcn-ui/ui", domain: "github.com",
-    topic: "ai_repo", topicLabel: "UI · GitHub", to: "noah", basis: DEMO_BASIS.noah,
-    take: "Rebuild the agent settings screens on one shared component set.",
-    value: "Makes pilot setup self-serve instead of a 45-minute call.",
-    use: "Prototype the agent settings and onboarding flow with its components.",
-    why: [
-      "Self-serve setup saves ~45 minutes of founder time on every pilot.",
-      "Faster setup means pilots start in days, so revenue lands a month earlier.",
-      "Engineering ships Noah's prototype as is: no redesign handover.",
-    ], score: 7,
-  },
-  {
-    ...base, title: "EU AI Act: AI used in hiring and HR is classed as high-risk", url: "https://artificialintelligenceact.eu/", domain: "artificialintelligenceact.eu",
-    topic: "industry", topicLabel: "Industry news · regulation", to: "sara", basis: DEMO_BASIS.sara,
-    take: "AI used for recruitment and employee management sits in the Act's high-risk list, so the clause can be written from those specific obligations instead of a 3-week open-ended legal draft.",
-    value: "Keeps the Northwind contract on schedule.",
-    use: "Map our screening and analytics features to the high-risk obligations and draft the MSA clause with legal.",
-    why: [
-      "Keeps the €84k Northwind contract on schedule instead of waiting 3 weeks for legal.",
-      "The same clause answers the next enterprise buyer's procurement questionnaire.",
-      "Sara owns contracts and compliance, so nothing waits on the founder.",
-    ], score: 6,
-  },
+    ], score: 5,
+  }),
 ];

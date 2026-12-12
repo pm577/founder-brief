@@ -57,7 +57,7 @@ export default function Connect() {
     </section>
 
     {ask && <section className="card" role="dialog" aria-label={`Sign in to ${ask.label}`}>
-      <div className="row"><Logo id={ask.id} size={40} /><h2>Founder Brief wants to access {ask.label}</h2></div>
+      <div className="row"><Logo id={ask.id} size={40} /><h2>Relay wants to access {ask.label}</h2></div>
       <p>Account: <b>{ask.account}</b></p>
       <p className="mute">It will be able to:</p>
       <ul>{ask.scopes.map((s) => <li key={s}><code>{s}</code></li>)}</ul>

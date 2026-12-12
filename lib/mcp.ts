@@ -76,7 +76,7 @@ export async function handle(m: Rpc) {
     case "initialize": {
       const v = String(m.params?.protocolVersion ?? PROTOCOL);
       return ok(m.id, { protocolVersion: /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : PROTOCOL, capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "founder-brief", version: "1.0.0" },
+        serverInfo: { name: "relay", version: "1.0.0" },
         instructions: "Call get_brief for this week's AI launch cards. Ask the CEO Yes or No on each; answer_card with yes delegates it to the right teammate. worth_switching gives a fuller report for one card." });
     }
     case "ping": return ok(m.id, {});

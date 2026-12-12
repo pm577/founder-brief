@@ -11,7 +11,7 @@ import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
-const TOP = 4; // three AI tools, then one industry item
+const TOP = 6; // news first, then tools
 const AUTO_MS = 1400;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
@@ -45,6 +45,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   // One per kind (launch, repo, MCP) first, then the rest; highest relevance first, search order breaks ties.
   const order = useMemo(() => {
     const ranked = items.map((_, k) => k).sort((x, y) => (items[y].score ?? 0) - (items[x].score ?? 0) || x - y);
+    if (items.every((x) => x.basis)) return ranked.slice(0, TOP); // scripted month: already news first
     const firsts = ranked.filter((k, n) => ranked.findIndex((j) => items[j].topic === items[k].topic) === n);
     return [...firsts, ...ranked.filter((k) => !firsts.includes(k))].slice(0, TOP);
   }, [items]);
