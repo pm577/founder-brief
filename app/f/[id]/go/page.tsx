@@ -133,6 +133,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/f/${id}/swipe`}>Tasks</Link>
         <Link href={`/f/${id}/library`}>Library</Link>
         <Link href={`/f/${id}/mvp`}>MVPs</Link>
+        <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href="/research">Research a name</Link>
       </nav>
     </main>
