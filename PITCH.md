@@ -14,6 +14,14 @@ Alternate (Format 2, problem then how): Relay tells startup founders which new A
 
 Sources: Michael Seibel (2016), "How to Pitch Your Company" (YC partners rework the two-sentence pitch "every group office hours for the entire batch"; the Email Test), https://www.ycombinator.com/blog/how-to-pitch-your-company. Kevin Hale (2019), "How to Pitch Your Startup" (lead with what, not why or how), https://www.ycombinator.com/library/6q-how-to-pitch-your-startup. The two formats and the common mistakes come from "YC Pitch & Deal Structure 101", a copy of YC batch material hosted by a third party, https://3cubed.vc/documents/YC-PDS101.pdf.
 
+### Stage version for this jury (Qualia demo, 12 Dec 2026)
+Two sentences, using the demo's own example so the pitch and the screen say the same thing:
+**Relay matches what shipped this week to what your customers and team already asked for, and hands each match to the person who will use it. On 10 December a humanoid pilot customer asked Qualia for episode scores LeRobot can read; the same day LeRobot v0.7.1 shipped `lerobot-score`, so Fabian gets one card, taps Send, and Quantao has the export task that afternoon.**
+
+Why this beats "the engineers already follow LeRobot": the engineer sees the release, the CEO sees the customer email, and nobody holds both on the same afternoon. Relay's unit is the pair (dated ask + dated release + owner), not the news item.
+
+ROI line for stage (one card, not the survey average): the LeRobot card turns a ~3 engineer-week integration into a file export and moves a pilot one step from a paid contract. Relay costs €300 a month; one card like that a quarter covers a year. The generic version (three people, two hours a week, €51.7/h) stays as backup.
+
 ### What we make (plain version, the "could you rebuild it from this" test)
 A Slack bot and web app for the founder of a 10 to 100 person company. It connects to the team's tools, extracts dated problems ("8 Dec, #sales: Mette says CRM notes take an hour after every call"), and matches them against the week's AI launches, open-source repos and MCP servers. The founder gets three cards, each with the evidence, the launch link and a worth-switching score against the tool the team already uses (time to switch, ease for staff, whether context comes along, whether it is clearly better, whether it will stay better). Yes routes the card to the teammate who owns the problem; No is recorded with its reason. Works in Slack, on the web, or from Claude and other assistants over MCP.
 
