@@ -242,3 +242,44 @@ button:disabled{cursor:not-allowed}
 .go-settings{margin-bottom:12px}
 .go-settings .rm{margin:0}
 @media (max-width:520px){.rm-opts{grid-template-columns:1fr}}
+
+/* "Add other people" pop-up (app/PeoplePicker.tsx): glass org tree, opens from the card's button. */
+.at-scrim{position:fixed;inset:0;z-index:41;background:rgb(10 10 10/.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity 200ms ease}
+.at-scrim[data-open=true]{opacity:1;pointer-events:auto}
+.at-panel{position:fixed;right:20px;bottom:20px;z-index:42;width:min(880px,calc(100vw - 40px));max-height:calc(100vh - 40px);overflow:auto;padding:20px;box-sizing:border-box;
+  background:linear-gradient(140deg,rgb(255 255 255/.97),rgb(250 250 250/.93));backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+  border:1px solid rgb(255 255 255/.7);border-radius:20px;box-shadow:0 24px 64px rgb(0 0 0/.16),inset 0 1px 0 rgb(255 255 255/.8);
+  transform-origin:calc(100% - 80px) calc(100% - 18px);transform:scale(.25);opacity:0;pointer-events:none;
+  transition:transform 180ms cubic-bezier(.4,0,1,1),opacity 150ms ease}
+.at-panel[data-open=true]{transform:none;opacity:1;pointer-events:auto;transition:transform 420ms cubic-bezier(.32,1.25,.5,1),opacity 200ms ease}
+.at-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin-bottom:20px}
+.at-find{height:34px;width:100%;max-width:280px;justify-self:end;box-sizing:border-box;font-size:13px;background:rgb(255 255 255/.6)}
+.at-node[data-dim=true]{opacity:.3}
+.at-tok{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px 0 4px;font:inherit;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:transform 160ms var(--ease-out);animation:at-in 200ms var(--ease-out) both}
+.at-tok:active{transform:scale(.97)}
+.at-tok>span{color:var(--mute)}
+.at-head .mute{font-size:13px}
+.at-x{font:inherit;font-size:13px;height:30px;padding:0 10px;border-radius:var(--r);border:1px solid rgb(0 0 0/.08);background:rgb(255 255 255/.5);cursor:pointer}
+.at-root{display:flex;justify-content:center;margin-bottom:20px}
+.at-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start;position:relative;padding-top:16px;border-top:1px solid rgb(0 0 0/.08)}
+.at-col{display:flex;flex-direction:column;gap:8px}
+.at-sub{padding-left:14px;border-left:1px solid rgb(0 0 0/.08)}
+.at-node{display:flex;align-items:center;gap:8px;width:100%;min-width:0;padding:8px 10px;text-align:left;font:inherit;background:rgb(255 255 255/.55);border:1px solid rgb(255 255 255/.8);border-radius:12px;box-shadow:0 1px 2px rgb(0 0 0/.04);cursor:pointer;transition:transform 160ms var(--ease-out),background-color 150ms ease,box-shadow 200ms ease}
+.at-node:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.at-node:hover{background:rgb(255 255 255/.8)}}
+.at-node[aria-pressed=true]{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+.at-node span{display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.at-node b{font-size:13px;font-weight:600}
+.at-node small{font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.at-root .at-node{width:auto}
+.at-panel[data-open=true] .at-node{animation:at-in 300ms var(--ease-out) both;animation-delay:calc(120ms + var(--i,0)*18ms)}
+@keyframes at-in{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
+.at-panel[data-origin=center]{inset:0;margin:auto;height:fit-content;transform-origin:50% 100%;transform:scale(.9)}
+.at-panel[data-origin=center][data-open=true]{transform:none}
+.at-node em{font-style:normal;font-weight:500;font-size:10px;color:var(--acc);margin-left:6px}
+.at-send{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.at-send .mute{font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.at-send .go-yes{flex:none;height:44px;padding:0 20px;font:inherit;font-weight:500;border-radius:var(--rb);cursor:pointer}
+.at-send .go-yes:disabled{opacity:.4;cursor:default}
+.at-foot{margin:16px 0 0;font-size:13px;color:var(--ink2)}
+@media(prefers-reduced-motion:reduce){.at-panel,.at-panel[data-open=true]{transform:none;transition:opacity 150ms ease}.at-panel[data-open=true] .at-node{animation:none}}

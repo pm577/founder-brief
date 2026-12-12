@@ -13,6 +13,7 @@ import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 import { ReadingFrom } from "@/app/Apps";
 import { Wrapped } from "./Wrapped";
+import { PeoplePicker } from "@/app/PeoplePicker";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[] | null };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
@@ -66,13 +67,15 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (!done) return; const t = setTimeout(() => setFly(null), 2600); return () => clearTimeout(t); }, [done]);
   const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { id: m.id, name: s.name.split(" ")[0], role: m.role } : null; };
 
-  const answer = useCallback((yes: boolean) => {
+  // `picked`: people chosen in "Add other people"; the flight goes to the first one.
+  const [picking, setPicking] = useState(false);
+  const answer = useCallback((yes: boolean, picked?: OrgPerson[]) => {
     if (item === undefined || busy) return;
-    const w = yes ? who(idx) : null;
+    const w = picked?.length ? { id: picked[0].id, name: picked[0].name.split(" ")[0], role: picked.length > 1 ? `and ${picked.length - 1} more` : picked[0].role } : yes ? who(idx) : null;
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
     // Record the send on the server right away, so the org chart and inboxes show it.
-    const to = w ? tv?.suggestions[idx]?.to : undefined;
-    if (to && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: [{ idx, to }] }) }).catch(() => {});
+    const tos = picked?.length ? picked.map((p) => p.id) : w ? [tv?.suggestions[idx]?.to].filter((x): x is string => !!x) : [];
+    if (tos.length && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: tos.map((to) => ({ idx, to })) }) }).catch(() => {});
     // A Yes with no recipient stays with the founder: remember it so the org chart shows it under "You".
     if (yes && !w && is && item) try {
       const k = `kept:${id}`, prev = JSON.parse(localStorage.getItem(k) ?? "[]") as { issue: number; idx: number }[];
@@ -167,8 +170,9 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
-          <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Send to ${w.name.split(" ")[0]}` : "Keep it"}</span></button>
+          <button type="button" className="go-no" onClick={() => answer(false)}>Not interesting</button>
+          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]}` : "Yes, keep it"}</span></button>
+          <button type="button" className="go-pick" onClick={() => setPicking(true)}>Add other people</button>
         </div>}
         <p className="go-note">Please note: more is in development, including switching-cost estimates for each tool, MCP servers and GitHub repo recommendations.</p>
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
@@ -197,6 +201,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href={`/f/${id}`}>All items</Link>
       </nav>
+      <PeoplePicker open={picking} onClose={() => setPicking(false)} people={tv?.org ?? undefined} suggested={item && who(idx)?.id} onSend={(ps) => { setPicking(false); answer(true, ps); }} />
     </main>
   );
 }
