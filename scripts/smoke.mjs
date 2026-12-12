@@ -91,6 +91,11 @@ try {
     const ot = (await call("GET", `/api/founders/${oc.j.id}/team`)).j;
     expect(ot.org?.length === 3 && ot.team.map((m) => m.id).join(",") === "bo-lead,cy-dev", `the confirmed org is the team (${ot.team?.map((m) => m.id)})`);
     expect((await call("GET", `/f/${oc.j.id}/org`)).status === 200, "own org chart page renders");
+    // The verified Qualia stage demo: its scripted month and its own org.
+    const { QUALIA_ORG } = { QUALIA_ORG: [{ id: "you", name: "Fabian Kerj", role: "Co-Founder & CEO", dept: "ceo", manager: null, topics: [], focus: [] }, { id: "quantao", name: "Quantao Yang", role: "Founding Research Engineer", dept: "eng", manager: "you", topics: ["ai_repo"], focus: [] }] };
+    const qc = await call("POST", "/api/founders", { name: "Fabian Kerj", stage: "seed", sector: "Qualia", focus: "", topics: ["industry"], style: "tactical", email: "", demo: true, script: "qualia", org: QUALIA_ORG });
+    const qf = (await call("GET", `/api/founders/${qc.j?.id}`)).j;
+    expect(qc.status === 200 && qf.issues[0].items.some((a) => /LatentWorlds/.test(a.title)) && qf.issues[0].items.filter((a) => a.to === "founder").length === 3, `Qualia demo month: 3 founder cards incl. competitor funding (${qc.status})`);
   }
   expect((await call("GET", "/org-delegation.html")).t.includes("TheAgentCompany"), "standalone org animation is served");
   {

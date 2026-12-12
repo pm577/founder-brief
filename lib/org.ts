@@ -7,7 +7,7 @@
 import type { TopicKey } from "./profile";
 import type { Teammate } from "./team";
 
-export type Dept = "eng" | "product" | "science" | "gtm" | "ops";
+export type Dept = "founders" | "eng" | "product" | "science" | "gtm" | "ops";
 export type OrgPerson = {
   id: string; name: string; role: string; dept: Dept | "ceo";
   manager: string | null; // id of their manager; null only for the founder
@@ -18,6 +18,7 @@ export type OrgPerson = {
 
 export const FOUNDER_ID = "you";
 export const DEPTS: { id: Dept; label: string; lead: string }[] = [
+  { id: "founders", label: "Co-founders", lead: "" },
   { id: "eng", label: "Engineering", lead: "ali" },
   { id: "product", label: "Product & design", lead: "clara" },
   { id: "science", label: "People science", lead: "ingrid" },
@@ -110,6 +111,7 @@ export const teamOf = (people: OrgPerson[]): Teammate[] => people.filter((x) => 
 // Which department a job title belongs to, and the topics/focus it starts with.
 export function deptOf(role: string): Dept {
   const r = role.toLowerCase();
+  if (/co-?founder/.test(r) && !/\b(cto|ceo|cfo|engineer)/.test(r)) return "founders";
   if (/\b(cto|engineer|developer|devops|infrastructure|ml|machine learning|data|architect|qa|security|tech)/.test(r)) return "eng";
   if (/\b(product|design|ux|ui|research(er)?)\b/.test(r)) return "product";
   if (/\b(psycholog|scien|psychometric|assessment|analyst|research)/.test(r)) return "science";
@@ -117,6 +119,7 @@ export function deptOf(role: string): Dept {
   return "ops";
 }
 export const DEPT_START: Record<Dept, { topics: TopicKey[]; focus: string[] }> = {
+  founders: { topics: ["fundraising", "leadership"], focus: ["strategy", "customers", "hiring"] },
   eng: { topics: ["ai_eng", "ai_repo"], focus: ["AI agents", "infrastructure", "security"] },
   product: { topics: ["pmf"], focus: ["design system", "onboarding flow", "prototypes"] },
   science: { topics: ["pmf"], focus: ["validity", "fairness audits", "EU AI Act"] },
