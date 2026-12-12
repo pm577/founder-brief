@@ -7,7 +7,7 @@ const SKIN = ["#F2D3B8", "#E8B992", "#D19A6E", "#A86E46", "#7A4A2C", "#F6DEC9"];
 const HAIR = ["#2B2118", "#4A3222", "#8A5A2B", "#C99A55", "#1F1F24", "#7C2D12", "#9CA3AF"];
 const SHIRT = ["#1F2937", "#2563EB", "#0F766E", "#7C3AED", "#BE185D", "#B45309", "#334155", "#15803D"];
 // Soft backgrounds per team, so a glance at the tree shows the department.
-export const TINT: Record<string, string> = { ceo: "#E5E7EB", eng: "#DBEAFE", product: "#EDE9FE", science: "#DCFCE7", gtm: "#FEF3C7", ops: "#FCE7F3" };
+export const TINT: Record<string, string> = { ceo: "#E5E7EB", founders: "#E0E7FF", eng: "#DBEAFE", product: "#EDE9FE", science: "#DCFCE7", gtm: "#FEF3C7", ops: "#FCE7F3" };
 
 function hash(s: string) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
 

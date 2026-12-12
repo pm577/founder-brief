@@ -4,6 +4,7 @@ import { runPlan } from "./exa";
 import { SAMPLE_TEAM, type TeamFounder } from "./team";
 import { DEMO_ITEMS, DEMO_PEOPLE } from "./demo";
 import { teamOf, type OrgPerson } from "./org";
+import { QUALIA_ITEMS } from "./demo-qualia";
 import { getFounder, saveFounder } from "./store";
 import { applyFree, applyVotes, newProfile, plan, type Founder, type Item, type ProfileEvent, type Reason, type Survey, type Vote } from "./profile";
 
@@ -19,13 +20,13 @@ async function buildIssue(f: Founder, events: ProfileEvent[], free?: string) {
   f.seen.push(...items.map((a) => a.url));
 }
 
-export async function createFounder(s: Survey & { name?: string; email?: string; team?: "sample"; demo?: boolean; org?: OrgPerson[] }) {
+export async function createFounder(s: Survey & { name?: string; email?: string; team?: "sample"; demo?: boolean; script?: "qualia"; org?: OrgPerson[] }) {
   const f: Founder = { id: randomUUID(), name: (s.name ?? "").slice(0, 80), email: s.email?.trim() || null, profile: newProfile(s), issues: [], seen: [], snapshots: [] };
   if (s.team === "sample" || s.demo) (f as TeamFounder).team = clone([...SAMPLE_TEAM, ...(s.demo ? DEMO_PEOPLE : [])]);
   if (s.org?.length) { const org = s.org as OrgPerson[]; (f as TeamFounder & { org?: OrgPerson[] }).org = org; (f as TeamFounder).team = teamOf(org); }
   if (s.demo) {
     // Scripted first month for the stage demo; later months come from live search.
-    const items = clone(DEMO_ITEMS);
+    const items = clone(s.script === "qualia" ? QUALIA_ITEMS : DEMO_ITEMS);
     f.issues.push({ no: 1, at: new Date().toISOString(), plan: plan(f.profile), items, notes: ["Scripted demo month"], events: [] });
     f.snapshots.push(clone(f.profile)); f.seen.push(...items.map((a) => a.url));
   } else await buildIssue(f, []);

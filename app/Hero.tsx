@@ -5,7 +5,7 @@ import { Avatar } from "./Visuals";
 import { byId, DEPTS } from "@/lib/org";
 
 export function Hero() {
-  const leads = DEPTS.map((d) => byId.get(d.lead)!);
+  const leads = DEPTS.filter((d) => byId.has(d.lead)).map((d) => byId.get(d.lead)!);
   return (
     <div className="hero" aria-hidden="true">
       <div className="hero-card">
