@@ -37,10 +37,10 @@ function IssueCard({ f, k, live, ratings, setRating, free, setFree, onSubmit, bu
       <ul className="log">{is.events.length ? is.events.map((e, i) => (
         <li key={i}><b>{e.field}</b>: {e.before !== "" && <>{e.before} → </>}{e.after}<div className="why">{e.why}{e.source === "free_text" ? " (read by Claude)" : ""}</div></li>
       )) : <li>No feedback given, so nothing changed except that sent links are not repeated.</li>}</ul>
-      <h3>What Exa searched for this time</h3>
+      <h3>What we searched for this time</h3>
       <PlanDiff a={prev.plan} b={is.plan} profile={f.snapshots[k] ?? f.profile} />
     </>) : (
-      <details><summary className="mute">What Exa searched for</summary>
+      <details><summary className="mute">What we searched for</summary>
         <div className="diff" style={{ marginTop: 10 }}>{is.plan.map((x) => <div key={x.id} className="qb"><span className="k">{x.label} · {x.n} slot(s) · published after {x.startPublishedDate}</span>{x.query}</div>)}</div>
       </details>
     )}
@@ -70,7 +70,7 @@ function IssueCard({ f, k, live, ratings, setRating, free, setFree, onSubmit, bu
       <h3>Pulse check</h3>
       <label className="q" htmlFor="free">What do you want more of next issue?</label>
       <input type="text" id="free" value={free} onChange={(e) => setFree(e.target.value)} placeholder="e.g. how other HR-tech founders priced their first enterprise deal" maxLength={500} />
-      <button className="go" type="button" onClick={onSubmit} disabled={busy}>{busy ? "Updating profile and searching Exa…" : `Update my profile and build issue ${is.no + 1}`}</button>
+      <button className="go" type="button" onClick={onSubmit} disabled={busy}>{busy ? "Updating profile and searching the web…" : `Update my profile and build issue ${is.no + 1}`}</button>
       {err && <div className="status err">{err}</div>}
     </>)}
   </section>);

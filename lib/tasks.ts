@@ -1,5 +1,5 @@
 // Task deck: the founder's current tasks, pulled from the systems they use,
-// each with Exa resources chosen for that task. The founder swipes the deck:
+// each with resources chosen for that task. The founder swipes the deck:
 // right/up/left rate the resource (same rules as the issue), down hands the
 // task plus the resource to a teammate through the delegation layer.
 //

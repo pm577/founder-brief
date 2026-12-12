@@ -14,6 +14,9 @@ export const KEYWORDS: Record<TopicKey, RegExp> = {
   ai: /\b(AI|LLM|agents?|copilot|automation|gpt|claude|rag|embeddings?|mcp)\b/i,
   ops: /\b(budget|runway|burn|board|accounting|finance|bookkeeping|audit|invoic\w*)\b/i,
   ainews: /\b(launch(?:ed|es)?|release[sd]?|new model|model release|api access|beta access|changelog|keynote|dev ?day)\b/i,
+  ai_eng: /\b(coding agent|copilot|code review|developer tools?|sdk|api|model release|llm)\b/i,
+  ai_gtm: /\b(ai sdr|sales agent|ai outbound|marketing ai|ai copywriting|crm ai)\b/i,
+  ai_fin: /\b(ai forecasting|fp&a|ai accounting|finance agent|spend management)\b/i,
   leadership: /\b(1:1|one-on-one|offsite|all[- ]hands|retro|team lead|performance review)\b/i,
 };
 // "AI" as a word is too common lowercase ("said" is safe thanks to \b, but "ai" in slugs is noisy); require upper case for the bare token.

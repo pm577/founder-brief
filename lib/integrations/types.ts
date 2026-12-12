@@ -15,7 +15,7 @@ export interface Channel {
 }
 
 export type Candidate = { login: string; url: string; evidence: string; name: string | null; blog: string | null; verified: string | null };
-// "confirm": the source found candidates (e.g. Exa found GitHub profiles) and needs the founder to pick one.
+// "confirm": the source found candidates (e.g. Found GitHub profiles) and needs the founder to pick one.
 export type Proposal = { source: string; mode: "live" | "sample" | "confirm"; events: ProfileEvent[]; notes: string[]; candidates?: Candidate[] };
 
 export interface Source {
