@@ -120,6 +120,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       <nav className="go-more">
         <span className="mute">More:</span>
         <Link href={`/f/${id}`}>Full issue and profile</Link>
+        <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href={`/f/${id}/swipe`}>Tasks</Link>
         <Link href={`/f/${id}/library`}>Library</Link>
         <Link href={`/f/${id}/mvp`}>MVPs</Link>
