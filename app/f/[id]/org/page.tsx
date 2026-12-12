@@ -5,6 +5,7 @@
 import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import OrgTree from "@/app/OrgTree";
+import { Avatar } from "@/app/Visuals";
 import { byId, FOUNDER_ID, ORG, orgPath } from "@/lib/org";
 import type { Route } from "@/lib/team";
 import "../go/go.css";
@@ -41,7 +42,7 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
         </div>
         <aside className="go-card org-inbox" aria-live="polite">
           {person ? <>
-            <h2>{person.name}</h2>
+            <h2 className="org-who"><Avatar id={person.id} size={36} />{person.name}</h2>
             <div className="mute">{person.role}{via(person.id).length ? ` · reports via ${via(person.id).join(" → ")}` : ""}</div>
             <button type="button" className="org-act" onClick={() => setPicked("")}>Show everyone</button>
           </> : <>

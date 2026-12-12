@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
 import { DelegateSheet } from "@/app/OrgTree";
+import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
@@ -129,6 +130,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <article className="go-card">
           <div className="go-tag">{item.topicLabel.split(" · ")[0]}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
+          <Preview url={item.url} title={item.title} />
           {item.basis && <figure className="go-basis">
             <blockquote>{item.basis.quote}</blockquote>
             <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {item.basis.date}</figcaption>
@@ -139,7 +141,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </article>
         {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes" onClick={() => answer(true)}>{w ? `Send to ${w.name}, ${w.role}` : "Keep it"}</button>
+          <button type="button" className="go-yes go-yes-av" onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}{w ? `Send to ${w.name}, ${w.role}` : "Keep it"}</button>
         </div>}
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}

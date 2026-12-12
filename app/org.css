@@ -49,3 +49,7 @@
 @media(max-width:900px){.org-grid{grid-template-columns:1fr}}
 .org-root .org-node.pick{width:180px}
 .org-act{display:block;background:none;border:0;padding:4px 0 0;font:inherit;font-size:13px;font-weight:500;color:var(--acc);cursor:pointer;text-align:left}.org-act:hover{text-decoration:underline}
+.org-node .avatar{transition:box-shadow 200ms ease}
+.org-node.lit .avatar{box-shadow:0 0 0 2px var(--acc2)}
+.org-node.hit .avatar{box-shadow:0 0 0 2px var(--acc)}
+.org-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
