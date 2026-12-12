@@ -83,3 +83,6 @@
 .ob-sample figcaption{color:var(--mute);margin-bottom:4px}
 .ob-sample code{font-family:var(--mono);white-space:normal;line-height:1.5}
 .ob-sample code b{color:var(--bad,#b91c1c)}
+.ob-teambar{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.ob-teambar .go-how{flex:1;margin:0}
+.ob-teambar .go-yes{min-width:160px;flex:none;height:40px;padding:0 18px}

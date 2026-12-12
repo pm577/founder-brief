@@ -1,6 +1,8 @@
 // Qualia (Copenhagen): the stage demo, as onboarding would find it. Every fact
 // about the company and its people was checked against a public source on
-// 12 Dec 2026 (listed in QUALIA.sources and on each person). Kept: names,
+// 12 Dec 2026 (listed in QUALIA.facts and on each person). The company is pinned to
+// Qualia ApS, CVR 45685985 (secondary name Qualia Studios ApS, which is the LinkedIn page
+// "qualia-studios" every person here lists); other companies named Qualia are excluded. Kept: names,
 // current titles, profile links. Not public, so inferred and editable on
 // screen: who reports to whom. Fictional: the workspace messages each card is
 // based on (written as from customers and investors, never put in the mouth of
@@ -18,7 +20,7 @@ export const QUALIA_ORG: OrgPerson[] = [
   P(FOUNDER_ID, "Fabian Kerj", "Co-Founder & CEO", "ceo", null, li("fabiankerj"), ["ai_ceo", "fundraising", "industry"], ["fundraising", "customers", "hiring"]),
   P("oscar", "Oscar R. Cortina", "Co-Founder", "founders", FOUNDER_ID, li("oscar-r-cortina"), ["fundraising", "leadership"], ["strategy", "customers", "partnerships"]),
   P("ludvig", "Ludvig Erikson Brangstrup", "Co-Founder", "founders", FOUNDER_ID, li("ludvig-erikson-brangstrup"), ["fundraising", "leadership"], ["Stockholm office", "strategy", "hiring"]),
-  P("max", "Max Fällström", "Co-Founder", "founders", FOUNDER_ID, "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/", ["leadership"], ["strategy", "product"]),
+  P("max", "Max Fällström", "Co-Founder & Director", "founders", FOUNDER_ID, "https://profiler.dk/45685985", ["leadership"], ["strategy", "product"]),
   P("quantao", "Quantao Yang", "Founding Research Engineer", "eng", FOUNDER_ID, li("quantao-yang-4636559a"), ["ai_repo", "ai_eng"], ["robot learning", "foundation models", "mobile manipulation", "datasets"]),
   P("matan", "Matan Shenhav", "Founding Engineer & Frontend Lead", "eng", FOUNDER_ID, li("matan-shenhav"), ["ai_eng", "ai_repo"], ["frontend", "data visualization", "analytics apps", "platform UI"]),
   P("adrian", "Adrian Llopart", "Senior AI and Robotics Engineer", "eng", "quantao", li("adrian-llopart"), ["ai_repo"], ["humanoid robotics", "sim-to-real", "motion", "robot evaluation"]),
@@ -40,7 +42,8 @@ export const QUALIA = {
   about: "Turns robot training and deployment data into understanding: what the robot did, how it grasped, where it hesitated, what went right and wrong. Platform or API, any robot, any model.",
   facts: [
     { label: "Founder", value: "Fabian Kerj, Co-Founder & CEO", url: li("fabiankerj") },
-    { label: "Company", value: "Qualia ApS, Copenhagen, with a new office in Stockholm", url: "https://qualia.dev/blog/qualia-launch/" },
+    { label: "Company", value: "Qualia ApS (also Qualia Studios ApS), CVR 45685985, Copenhagen, founded 17 June 2025", url: "https://profiler.dk/45685985" },
+    { label: "Registry", value: "Fabian Kerj is CEO and chairman; robotics and spatial-AI developer tools", url: "https://www.proff.dk/firma/qualia-aps/k%C3%B8benhavn-k/internetdesign-og-programmering/0R77J5I0C2C" },
     { label: "Co-founders", value: "Oscar Cortina, Max Fällström, Ludvig Brangstrup", url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
     { label: "Funding", value: "$9M (€8.3M), led by Partech with Heartcore, Perplexity and Florent; announced 30 Nov 2026", url: "https://dealroom.co/news/177008-robotics-startup-qualia-raises-9m-to-scale-up-in-stockholm/" },
     { label: "Launch", value: "Qualia Platform launched 30 Nov 2026", url: "https://www.linkedin.com/posts/fabiankerj_today-were-launching-the-new-qualia-platform-activity-7533069884419850240-Hgkl" },
@@ -54,7 +57,7 @@ const B: Record<string, Basis> = {
     quote: "Our cobot line ships under the new Machinery Regulation from 20 January 2027. Can Qualia give us per-episode evidence of what data our grasping policy was trained on? Our notified body will ask." },
   latent: { source: "Gmail", from: "Partner at a Nordic fund (investor update reply)", date: "2026-12-10", about: "how Qualia differs from LatentWorlds",
     quote: "Saw LatentWorlds raised $31M from Northzone yesterday for 'data infrastructure for physical AI'. How do you position against them when you pitch the next round?" },
-  podcast: { source: "Slack", channel: "#gtm", from: "Sample message", date: "2026-12-11", about: "a competitor's CTO explaining their pitch on a podcast",
+  podcast: { source: "Slack", channel: "#research", from: "Sample message", date: "2026-12-11", about: "a competitor's CTO explaining their pitch on a podcast",
     quote: "Before Thursday's call with the logistics robot team: the LatentWorlds CTO was on The Robot Report Podcast today. Worth knowing their exact pitch." },
   rerun: { source: "Slack", channel: "#platform", from: "Sample message", date: "2026-12-09", about: "customers asking to inspect episodes next to Qualia's labels",
     quote: "Two pilot teams asked to scrub through an episode and see our labels on the same timeline. Do we build that viewer or use something?" },
@@ -67,20 +70,7 @@ const B: Record<string, Basis> = {
 const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[]; basis: Basis }) => ({ text: "", preferred: false, ...x });
 
 export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
-  // Founder first: regulation, competitor funding, a podcast.
-  item({
-    title: "EU Machinery Regulation applies from 20 January 2027; AI safety rules for robots follow by 2 August 2028",
-    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744", domain: "eur-lex.europa.eu", date: "2026-07-24",
-    topic: "industry", topicLabel: "Industry news · regulation", to: "founder", basis: B.machinery,
-    take: "Regulation (EU) 2023/1230 applies from 20 January 2027, and machine-learning safety components need third-party conformity assessment (Annex I Part A, points 5 and 6). The Digital Omnibus on AI (Regulation (EU) 2026/1744) moved AI in machinery under the Machinery Regulation, with AI Act requirements added by delegated acts that apply by 2 August 2028.",
-    value: "Robot makers will need evidence of what their models were trained on, which is what Qualia already produces.",
-    use: "Package Qualia's episode-level data report as 'technical file evidence' and offer it to the cobot customer before January.",
-    why: [
-      "Turns a compliance deadline into a reason to buy: every EU robot maker faces the same 20 January 2027 date.",
-      "Upsell on the pilot: a compliance report tier on top of the platform (assumption: €40k/year per OEM).",
-      "Positions Qualia with notified bodies early, before competitors frame the category.",
-    ], score: 10,
-  }),
+  // Top 3, one of each kind: competitor funding (Fabian keeps it), EU regulation (Quantao), a podcast (Adrian).
   item({
     title: "LatentWorlds raises $31M seed led by Northzone for physical AI data infrastructure",
     url: "https://www.businesswire.com/news/home/20261209071256/en/LatentWorlds-Raises-%2431M-Seed-to-Build-the-Modern-Data-Infrastructure-Stack-for-Physical-AI", domain: "businesswire.com", date: "2026-12-09",
@@ -92,18 +82,31 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
       "Your next investors will ask this question; answer it before the round, not in it.",
       "They sell plumbing (collection, format, storage); Qualia sells what is in the data. Say it first.",
       "Their US expansion is in 2027: a window to win the European robotics teams now.",
+    ], score: 10,
+  }),
+  item({
+    title: "EU Machinery Regulation applies from 20 January 2027; AI safety rules for robots follow by 2 August 2028",
+    url: "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32026R1744", domain: "eur-lex.europa.eu", date: "2026-07-24",
+    topic: "industry", topicLabel: "Regulation · EU robotics", to: "quantao", basis: B.machinery,
+    take: "Regulation (EU) 2023/1230 applies from 20 January 2027, and machine-learning safety components need third-party conformity assessment (Annex I Part A, points 5 and 6). The Digital Omnibus on AI (Regulation (EU) 2026/1744) moved AI in machinery under the Machinery Regulation, with AI Act requirements added by delegated acts that apply by 2 August 2028.",
+    value: "Robot makers will need evidence of what their models were trained on, which is what Qualia already produces.",
+    use: "Quantao maps which fields of Qualia's per-episode report answer the notified body's questions, so the cobot pilot gets a technical-file export before January.",
+    why: [
+      "Turns a compliance deadline into a reason to buy: every EU robot maker faces the same 20 January 2027 date.",
+      "Upsell on the pilot: a compliance report tier on top of the platform (assumption: €40k/year per OEM).",
+      "Positions Qualia with notified bodies early, before competitors frame the category.",
     ], score: 9,
   }),
   item({
     title: "The Robot Report Podcast, episode 274: the hidden data problem holding back physical AI (with LatentWorlds' CTO)",
     url: "https://www.therobotreport.com/the-hidden-data-problem-holding-back-physical-ai/", domain: "therobotreport.com", date: "2026-12-11",
-    topic: "industry", topicLabel: "Podcast · competitor", to: "founder", basis: B.podcast,
+    topic: "industry", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.podcast,
     take: "Alejandro Daniel Noel, LatentWorlds' co-founder and CTO, explains their DataCore product: robot fleet data infrastructure, policy CI/CD, edge-to-cloud capture and reproducible datasets.",
-    value: "Their exact pitch, in their CTO's words, the day before your customer calls.",
-    use: "Listen on the way to Thursday's call; note the three claims to counter.",
+    value: "A competitor's CTO on what makes robot episodes worth training on, which is Adrian's evaluation work.",
+    use: "Adrian lists the three quality claims they make and checks each against Qualia's FAIL/PASS episode scores before Thursday's call.",
     why: [
-      "Hear the competitor's positioning first-hand instead of guessing from a press release.",
-      "Their focus is fleet plumbing; your edge is understanding what's in the episodes.",
+      "Engineering hears the competitor's quality claims first-hand, not from a press release.",
+      "Their focus is fleet plumbing; Qualia's edge is judging what happened in each episode.",
       "Under an hour, and it's from yesterday.",
     ], score: 8,
   }),
