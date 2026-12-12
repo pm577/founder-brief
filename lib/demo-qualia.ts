@@ -110,7 +110,7 @@ const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[];
 // Obvious news (funding rounds, launches Fabian would already have read) is left out.
 export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
   item({
-    title: "LeRobot now trains on per-episode scores: Qualia's verdicts can decide what a customer's robot learns from",
+    title: "LeRobot now reads a score file at training time. Qualia's verdicts can be that file in every LeRobot team's training run",
     url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
     topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
     target: { hours: 120, text: "~3 engineer-weeks of integration skipped, and a pilot one step from a paid contract (assumed ~€60k/year)" },
@@ -118,9 +118,9 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
     use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
     why: [
-      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads. Qualia already exports training sets in LeRobot format.",
-      "Impact: the humanoid pilot's ask becomes a file export, and Qualia sits inside their training loop, the step before a paid contract (assumption: €60k/year).",
-      "Bonus: the same file shows which episodes were down-weighted, the training-data evidence cobot makers need under the Machinery Regulation from 20 Jan 2027.",
+      "What your engineers already know: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score file that training reads.",
+      "What it means for Qualia: that file is a channel, not a feature. Qualia already exports LeRobot format, so the humanoid pilot's ask is one export, and every team training on LeRobot is one export from running Qualia inside training.",
+      "A second buyer: the file records which episodes were down-weighted and why. Cobot makers selling under the Machinery Regulation from 20 Jan 2027 can put that in their technical file, so the same export is a compliance record, sold to safety teams, not only ML teams.",
     ], score: 10,
   }),
   item({
