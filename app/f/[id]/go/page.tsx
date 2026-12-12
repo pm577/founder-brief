@@ -12,11 +12,15 @@ import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 import { ReadingFrom } from "@/app/Apps";
+import { Wrapped } from "./Wrapped";
+import { PeoplePicker } from "@/app/PeoplePicker";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[] | null };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
 const TOP = 7; // the founder's own news first, then what goes to the team
 const AUTO_MS = 1400;
+// "2026-12-10" → "10 Dec", the way the card bullets already write dates.
+const day = (d: string) => { const t = new Date(d + "T12:00:00Z"); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -65,13 +69,15 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (!done) return; const t = setTimeout(() => setFly(null), 2600); return () => clearTimeout(t); }, [done]);
   const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { id: m.id, name: s.name.split(" ")[0], role: m.role } : null; };
 
-  const answer = useCallback((yes: boolean) => {
+  // `picked`: people chosen in "Add other people"; the flight goes to the first one.
+  const [picking, setPicking] = useState(false);
+  const answer = useCallback((yes: boolean, picked?: OrgPerson[]) => {
     if (item === undefined || busy) return;
-    const w = yes ? who(idx) : null;
+    const w = picked?.length ? { id: picked[0].id, name: picked[0].name.split(" ")[0], role: picked.length > 1 ? `and ${picked.length - 1} more` : picked[0].role } : yes ? who(idx) : null;
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
     // Record the send on the server right away, so the org chart and inboxes show it.
-    const to = w ? tv?.suggestions[idx]?.to : undefined;
-    if (to && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: [{ idx, to }] }) }).catch(() => {});
+    const tos = picked?.length ? picked.map((p) => p.id) : w ? [tv?.suggestions[idx]?.to].filter((x): x is string => !!x) : [];
+    if (tos.length && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: tos.map((to) => ({ idx, to })) }) }).catch(() => {});
     // A Yes with no recipient stays with the founder: remember it so the org chart shows it under "You".
     if (yes && !w && is && item) try {
       const k = `kept:${id}`, prev = JSON.parse(localStorage.getItem(k) ?? "[]") as { issue: number; idx: number }[];
@@ -139,7 +145,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
-          <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${b.date}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
+          <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${day(b.date)}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
             {a.sent && <button type="button" className="go-link" onClick={() => undoSend(j)}>Undo</button>}</li>); })}</ul>
       )}
 
@@ -158,7 +164,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <Preview url={item.url} title={item.title} />
           {item.basis && <figure className="go-basis">
             <blockquote>{item.basis.quote}</blockquote>
-            <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {item.basis.date}</figcaption>
+            <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {day(item.basis.date)}</figcaption>
           </figure>}
           {item.target && <p className="go-target"><span>We believe this will provide</span> {item.target.text}<small>Relay estimate</small></p>}
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">{item.domain === "github.com" ? item.url.replace("https://", "") : item.domain}</a></p></>
@@ -166,8 +172,9 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
-          <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Send to ${w.name.split(" ")[0]}` : "Keep it"}</span></button>
+          <button type="button" className="go-no" onClick={() => answer(false)}>Not interesting</button>
+          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]}` : "Yes, keep it"}</span></button>
+          <button type="button" className="go-pick" onClick={() => setPicking(true)}>Add other people</button>
         </div>}
         <p className="go-note">Please note: more is in development, including switching-cost estimates for each tool, MCP servers and GitHub repo recommendations.</p>
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
@@ -180,6 +187,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{span(hours)}</b>.</p>}
           {sentList.length > 0 && <p className="mute">In 30 days Relay asks {sentList.map((a) => a.sent!.name).join(", ").replace(/, ([^,]*)$/, " and $1")} one question: still using it? That answer, not this estimate, is what counts.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
+          <Wrapped company={company} hours={hours > 0 ? span(hours) : ""} picks={sentList.map((a) => ({ name: a.sent!.name, title: items[a.idx].title }))} />
           {extra > 0 && <button type="button" className="go-yes go-wide" onClick={() => setMore(true)}>Show {extra} more for you and your team</button>}
           <button type="button" className={extra > 0 ? "go-no go-wide" : "go-yes go-wide"} disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
@@ -195,6 +203,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href={`/f/${id}`}>All items</Link>
       </nav>
+      <PeoplePicker open={picking} onClose={() => setPicking(false)} people={tv?.org ?? undefined} suggested={item && who(idx)?.id} onSend={(ps) => { setPicking(false); answer(true, ps); }} />
     </main>
   );
 }

@@ -31,7 +31,7 @@
 .go-linkline{margin:12px 0 0;font-size:13px}
 .go-linkline a{color:var(--ink2);text-underline-offset:3px;text-decoration-color:var(--line2)}
 .go-hint{font-size:13px;color:var(--mute);margin:16px 0 0}
-.go-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px;margin-top:8px;position:sticky;bottom:0;padding:8px 0 12px;background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
+.go-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);gap:8px;margin-top:8px;position:sticky;bottom:0;padding:8px 0 12px;background:linear-gradient(to bottom,transparent,var(--bg) 8px)}
 .go-btns button,.go-wide{font:inherit;font-size:16px;font-weight:500;height:48px;padding:0 16px;border-radius:var(--rb);cursor:pointer;border:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go-no{background:var(--panel);color:var(--ink)}
 .go-yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
@@ -67,3 +67,20 @@
 .go-total{font-size:15px}
 .go-note{margin:16px 0 0;font-size:12px;line-height:1.5;color:var(--mute);text-align:left;text-wrap:pretty}
 .go-done .go-wide+.go-wide{margin-top:8px}
+/* Relay Wrapped: one dark card, one number, three plain share actions */
+.wr{margin:16px 0 12px}
+.wr-card{display:flex;flex-direction:column;gap:4px;padding:20px;border-radius:12px;background:#171717;color:#fafafa}
+.wr-k{font-size:12px;color:#a1a1a1}
+.wr-n{font-size:48px;line-height:1;font-weight:600;letter-spacing:-.02em;margin-top:8px}
+.wr-l{font-size:15px}
+.wr-l small{color:#a1a1a1;font-size:12px}
+.wr-top{font-size:13px;color:#d4d4d4;margin-top:10px}
+.wr-share{display:flex;gap:8px;margin-top:8px}
+.wr-share>*{flex:1;text-align:center;text-decoration:none;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r,6px);background:var(--panel);color:var(--ink);cursor:pointer}
+
+.go-pick{background:var(--panel);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.go-pick:hover{background:var(--alt)}}
+@media(max-width:520px){.go-btns{grid-template-columns:1fr 1fr}.go-btns .go-yes{grid-column:1/-1;grid-row:1}}
+/* Settings sits on the top bar beside Autopilot, not on a line of its own */
+.go-top:has(.go-gear){grid-template-columns:auto 1fr auto auto}
+.go-top .go-gear{float:none;margin:0 -8px 0 0}
