@@ -10,7 +10,9 @@
 // addresses are @example.com.
 import type { Item } from "./profile";
 import { FOUNDER_ID, teamOf, type OrgPerson } from "./org";
-import type { Basis } from "./demo";
+import type { Basis as DemoBasis } from "./demo";
+// Qualia works in Discord (thehub.io job post), so its messages can come from there too.
+type Basis = Omit<DemoBasis, "source"> & { source: DemoBasis["source"] | "Discord" };
 
 const li = (h: string) => `https://www.linkedin.com/in/${h}`;
 const P = (id: string, name: string, role: string, dept: OrgPerson["dept"], manager: string | null, url: string, topics: OrgPerson["topics"], focus: string[]): OrgPerson =>
@@ -28,6 +30,7 @@ export const QUALIA_ORG: OrgPerson[] = [
   P("jonathan-g", "Jonathan Giegold", "Machine Learning Engineer", "eng", "quantao", li("jonathan-giegold"), ["ai_repo"], ["training pipelines", "dataloaders", "evaluation"]),
   P("maria", "Maria Katranzopoulou", "Research / ML Engineer", "eng", "quantao", li("maria-katranzopoulou-40a02121a"), ["ai_repo"], ["research", "post-training", "benchmarks"]),
   P("jonathan-t", "Jonathan Tybirk", "Robotics & ML Research Intern", "eng", "quantao", li("jonathantybirk"), ["ai_repo"], ["robotics research", "ML experiments"]),
+  P("johannes", "Johannes Severin Landbo Børresen", "Engineer, embodied AI", "eng", "matan", li("johannes-boerresen"), ["ai_eng", "ai_repo"], ["fullstack", "React and TypeScript", "Supabase", "PyTorch"]),
   P("thuyet", "Thuyet Nguyen", "Software Engineer", "eng", "matan", "https://uk.linkedin.com/in/thuyet-ng-03", ["ai_eng"], ["robotics platform", "backend", "APIs"]),
 ];
 export const QUALIA_PEOPLE = teamOf(QUALIA_ORG);
@@ -47,7 +50,10 @@ export const QUALIA = {
     { label: "Co-founders", value: "Oscar Cortina, Max Fällström, Ludvig Brangstrup", url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
     { label: "Funding", value: "$9M (€8.3M), led by Partech with Heartcore, Perplexity and Florent; announced 30 Nov 2026", url: "https://dealroom.co/news/177008-robotics-startup-qualia-raises-9m-to-scale-up-in-stockholm/" },
     { label: "Launch", value: "Qualia Platform launched 30 Nov 2026", url: "https://www.linkedin.com/posts/fabiankerj_today-were-launching-the-new-qualia-platform-activity-7533069884419850240-Hgkl" },
-    { label: "Team size", value: "20 employees; 11 with public profiles listing a current role at Qualia", url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
+    { label: "Team size", value: "14 on LinkedIn, about 20 in total; 12 with public profiles listing a current role at Qualia", url: "https://www.linkedin.com/company/qualia-studios" },
+    { label: "How you work", value: "Around 10 engineers, repos move fast, no PR purgatory, pilots talk to engineers from day one", url: "https://bebee.com/dk/jobs/research-engineer-robotics-foundation-models-qualia--techmap_dk_da1f9732-6346-4d8a-a25b-f40bea316f13" },
+    { label: "Tools", value: "Discord, AI for everything; Rust, Python, TypeScript, SvelteKit, GCP, Supabase, Modal", url: "https://bebee.com/dk/jobs/product-engineer-medior-to-senior-robotics-platform-qualia-copenhagen-metropolitan-area--t7xk-841343661" },
+    { label: "Robot data", value: "Reads LeRobot v2.1/v3 and ROS 2 MCAP; exports training sets in LeRobot format", url: "https://qualia.dev/" },
   ],
 };
 
@@ -57,13 +63,13 @@ const B: Record<string, Basis> = {
     quote: "Our cobot line ships under the new Machinery Regulation from 20 January 2027. Can Qualia give us per-episode evidence of what data our grasping policy was trained on? Our notified body will ask." },
   latent: { source: "Gmail", from: "Partner at a Nordic fund (investor update reply)", date: "2026-12-10", about: "how Qualia differs from LatentWorlds",
     quote: "Saw LatentWorlds raised $31M from Northzone yesterday for 'data infrastructure for physical AI'. How do you position against them when you pitch the next round?" },
-  podcast: { source: "Slack", channel: "#research", from: "Sample message", date: "2026-12-11", about: "a competitor's CTO explaining their pitch on a podcast",
+  podcast: { source: "Discord", channel: "#research", from: "Sample message", date: "2026-12-11", about: "a competitor's CTO explaining their pitch on a podcast",
     quote: "Before Thursday's call with the logistics robot team: the LatentWorlds CTO was on The Robot Report Podcast today. Worth knowing their exact pitch." },
-  rerun: { source: "Slack", channel: "#platform", from: "Sample message", date: "2026-12-09", about: "customers asking to inspect episodes next to Qualia's labels",
+  rerun: { source: "Discord", channel: "#platform", from: "Sample message", date: "2026-12-09", about: "customers asking to inspect episodes next to Qualia's labels",
     quote: "Two pilot teams asked to scrub through an episode and see our labels on the same timeline. Do we build that viewer or use something?" },
   lerobot: { source: "Gmail", from: "ML lead at a humanoid startup (pilot customer)", date: "2026-12-10", about: "using Qualia's episode scores inside LeRobot training",
     quote: "We train with LeRobot. If your per-episode quality scores came in a format LeRobot reads, we'd weight our training with them tomorrow." },
-  mm: { source: "Slack", channel: "#research", from: "Sample message", date: "2026-12-08", about: "how much robot data actually gets used in training",
+  mm: { source: "Discord", channel: "#research", from: "Sample message", date: "2026-12-08", about: "how much robot data actually gets used in training",
     quote: "Customer asked what share of their 4,000 teleop hours is worth training on. We need a crisp answer with outside evidence." },
 };
 
@@ -82,7 +88,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
     use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
     why: [
-      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads.",
+      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads. Qualia already exports training sets in LeRobot format.",
       "Impact: the humanoid pilot's ask becomes a file export, and Qualia sits inside their training loop, the step before a paid contract (assumption: €60k/year).",
       "Bonus: the same file shows which episodes were down-weighted, the training-data evidence cobot makers need under the Machinery Regulation from 20 Jan 2027.",
     ], score: 10,

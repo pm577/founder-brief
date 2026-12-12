@@ -9,6 +9,6 @@ export function basisWho(b: B): string {
 }
 
 export function basisLine(b: B): string {
-  const kind = b.source === "Gmail" ? "an email" : "a Slack message";
+  const kind = b.source === "Gmail" ? "an email" : b.source === "Discord" ? "a Discord message" : "a Slack message";
   return [kind, basisWho(b), `on ${b.date} about ${b.about}`].filter(Boolean).join(" ");
 }
