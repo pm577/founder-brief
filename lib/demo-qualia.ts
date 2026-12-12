@@ -73,7 +73,8 @@ export const QUALIA = {
     { label: "Launch", value: "Qualia Platform launched 30 Nov 2026", url: "https://www.linkedin.com/posts/fabiankerj_today-were-launching-the-new-qualia-platform-activity-7533069884419850240-Hgkl" },
     { label: "Team size", value: "14 on LinkedIn, about 20 in total; 12 with public profiles listing a current role at Qualia", url: "https://www.linkedin.com/company/qualia-studios" },
     { label: "How you work", value: "Around 10 engineers, repos move fast, no PR purgatory, pilots talk to engineers from day one", url: "https://bebee.com/dk/jobs/research-engineer-robotics-foundation-models-qualia--techmap_dk_da1f9732-6346-4d8a-a25b-f40bea316f13" },
-    { label: "Tools", value: "Discord, AI for everything; Rust, Python, TypeScript, SvelteKit, GCP, Supabase, Modal", url: "https://bebee.com/dk/jobs/product-engineer-medior-to-senior-robotics-platform-qualia-copenhagen-metropolitan-area--t7xk-841343661" },
+    { label: "Tools", value: "\"We work in Discord, we use AI for everything, we ship fast\" (Fabian's Founder's Associate job post)", url: "https://thehub.io/jobs/6995e6fdb90e21c9677f068c" },
+    { label: "Stack", value: "Rust, Python, TypeScript, SvelteKit, GCP, Supabase, Verda and Modal (Product Engineer job post, Nov 2026)", url: "https://bebee.com/dk/jobs/product-engineer-medior-to-senior-robotics-platform-qualia-copenhagen-metropolitan-area--t7xk-841343661" },
     { label: "Robot data", value: "Reads LeRobot v2.1/v3 and ROS 2 MCAP; exports training sets in LeRobot format", url: "https://qualia.dev/" },
   ],
 };
