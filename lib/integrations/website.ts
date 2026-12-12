@@ -1,4 +1,4 @@
-import Exa from "exa-js";
+import { exa } from "../exa";
 import { domainOf, type Founder, type ProfileEvent } from "../profile";
 import { DEFAULTS, keywordRule } from "./rules";
 import type { Proposal, Source } from "./types";
@@ -13,8 +13,6 @@ import type { Proposal, Source } from "./types";
 // app call internal addresses.
 
 const MAX_READS = 8;
-let client: Exa | null = null;
-const exa = () => (client ??= new Exa(process.env.EXA_API_KEY, process.env.EXA_BASE_URL || undefined));
 
 function addReads(f: Founder, reads: string[]): ProfileEvent[] {
   const p = f.profile, out: ProfileEvent[] = [];
