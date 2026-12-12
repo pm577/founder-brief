@@ -235,6 +235,13 @@ try {
     expect((await tool("answer_card", { card_id: cs[0].id, answer: "no" })).structuredContent.already, "a card is answered once");
     expect((await tool("answer_card", { card_id: "9-9", answer: "no" })).isError, "unknown card is an error");
     expect((await rpc("tools/call", { name: "nope", arguments: {} })).j?.error?.code === -32602, "unknown tool is a JSON-RPC error");
+    const dt = async (name, args = {}) => (await rpc("tools/call", { name, arguments: args })).j?.result;
+    const t3 = await dt("get_top3");
+    expect(!t3.isError && t3.structuredContent.cards.length === 3 && t3.structuredContent.cards[0].suggested_owner.name === "Quantao Yang" && !/\bexa\b/i.test(JSON.stringify(t3)), "MCP demo get_top3: Fabian's top 3, first goes to Quantao, no search provider named");
+    expect((await dt("list_team")).structuredContent.team.length === 12, "MCP demo list_team: 12 Qualia people");
+    const dd = await dt("delegate", { card_id: "q1", to: "Quantao, Matan" });
+    expect(!dd.isError && dd.structuredContent.sent_to.length === 2, "MCP demo delegate to two people by first name");
+    expect((await dt("delegate", { card_id: "q1", to: "Nobody" })).isError, "MCP demo delegate to an unknown person is an error");
     const sp = await call("POST", "/api/slack/post", { founder_id: cid });
     const blocks = sp.j?.preview?.blocks ?? [];
     expect(sp.status === 200 && sp.j.mode === "dry-run" && blocks.some((b) => b.type === "actions") && blocks.some((b) => JSON.stringify(b).includes("Sent to")), "Slack bot dry run: open cards have Yes/No, answered ones say where they went");
