@@ -10,7 +10,8 @@ Priorities come from the jury first (Alexander Thorup, Alexey Taktarov / molefro
 | 1 | #63 | 7 | 7 | 8 | honest connector count, copy matches cards, engineer-weeks, stage Q&A |
 | 2 | #64, #65 | 7 | 7 | 8 | fictional quotes say "Sample message"; "Who are we missing?" on team step |
 | 3 | #68 | 8 | 7 | 8 | done screen names the 30-day "still using it?" check per teammate |
-| 4 | #70, #71, #73 + this PR | 8 | 8 | 8 | Discord view and delivery choice (#73) answer Fabian; Relay Wrapped share card on the done screen |
+| 4 | #70, #71, #73, #75 | 8 | 8 | 8 | Discord view and delivery choice (#73) answer Fabian; Relay Wrapped share card on the done screen |
+| 5 | #69, #74, #76 + this PR | 8 | 8 | 8 | delegation paragraph in PITCH.md and doc; pricing line reconciled (free brief, paid hand-offs) |
 
 ## Open objections (ranked)
 1. **Thorup:** "What has anyone adopted?" Round 3 makes the 30-day check visible in the product; the pitch answer is the pilot metric. Next: none safe in code.
