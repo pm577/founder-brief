@@ -2,7 +2,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Header } from "./Header";
-import { Wordmark } from "./Logo";
 import { Hero } from "./Hero";
 import { QUALIA, QUALIA_ORG } from "@/lib/demo-qualia";
 
@@ -22,7 +21,6 @@ export default function Home() {
     <Header step={-1} />
     <main><div className="w" style={{ maxWidth: 760 }}>
       <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
-        <Wordmark height={40} className="hero-logo" />
         <Hero />
         <h2 style={{ fontSize: 24 }}>What your team needs to know this month</h2>
         <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>You are Fabian, CEO of Qualia. This month's robotics news, competitor moves and tools, each tied to a message from your team and three reasons it matters. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
