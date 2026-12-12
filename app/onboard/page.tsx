@@ -151,9 +151,9 @@ export default function Onboard() {
       <div className="go-top">
         <Link className="go-back" href="/">Back</Link>
         <strong>{company || "Relay"}</strong>
-        <span className="mute">Step {step} of 4</span>
+        <span className="mute">Step {step} of 3</span>
       </div>
-      <div className="ob-steps" aria-hidden="true">{[1, 2, 3, 4].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
+      <div className="ob-steps" aria-hidden="true">{[1, 2, 3].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
 
       {(phase === "who" || phase === "company") && (
         <form key={phase} className="go-card ob-ask" onSubmit={who}>
