@@ -50,9 +50,10 @@ export default function Onboard() {
   const [people, setPeople] = useState<OrgPerson[]>([]);
   const [mode, setMode] = useMode();
   const [miss, setMiss] = useState({ name: "", role: "" });
+  const [placing, setPlacing] = useState("");
   async function addMissing(e: React.FormEvent) {
-    e.preventDefault(); const name = tidyName(miss.name), role = tidyRole(miss.role) || "Team member"; if (!name) return;
-    setMiss({ name: "", role: "" });
+    e.preventDefault(); const name = tidyName(miss.name), role = tidyRole(miss.role) || "Team member"; if (!name || placing) return;
+    setPlacing(name.split(" ")[0]);
     // Find the team whose people do the closest work: Claude if it answers fast, else keyword rules.
     const teams = teamsOf(people);
     let head = placeByKeywords(role, teams);
@@ -60,6 +61,7 @@ export default function Onboard() {
       const r = await fetch("/api/org/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ role, teams }), signal: AbortSignal.timeout(3000) });
       if (r.ok) { const j = await r.json() as { head: string | null }; if (j.head === null || teams.some((t) => t.head === j.head)) head = j.head; }
     } catch { /* offline: keep the keyword answer */ }
+    setPlacing(""); setMiss({ name: "", role: "" });
     const lead = head ? people.find((x) => x.id === head) : undefined;
     const dept = lead ? (lead.dept === "ceo" ? deptOf(role) : lead.dept) : deptOf(role);
     let id = sid(name); while (people.some((x) => x.id === id)) id += "-2";
@@ -93,6 +95,8 @@ export default function Onboard() {
     // while the search plays, so the cards on /go show them instantly on stage.
     for (const [u, t] of [[QUALIA.site, "Qualia · The understanding engine for robot data"], ...QUALIA_ITEMS.map((a) => [a.url, a.title])]) new Image().src = `/api/preview?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
     setCompany("Qualia");
+    // Stage demo: a ready-to-add teammate, so pressing Add shows the team placement.
+    setMiss({ name: "Sally Jensen", role: "Intern ML engineer" });
     const team = QUALIA_ORG.filter((x) => x.id !== FOUNDER_ID);
     play([
       { text: `Searching public profiles for “${QUALIA.name}”` },
@@ -239,11 +243,11 @@ export default function Onboard() {
         {phase !== "build" && <div className="ob-finish">
           <div className="ob-extra">
             <form className="ob-missing" onSubmit={addMissing}>
-              <span>Who are we missing?</span>
+              <span aria-live="polite">{placing ? `Finding the right team for ${placing}…` : "Who are we missing?"}</span>
               <div>
-                <input type="text" placeholder="Name" value={miss.name} onChange={(e) => setMiss((m) => ({ ...m, name: e.target.value }))} aria-label="Missing person's name" />
-                <input type="text" placeholder="Role (optional)" value={miss.role} onChange={(e) => setMiss((m) => ({ ...m, role: e.target.value }))} aria-label="Missing person's role" />
-                <button type="submit" className="go-no" disabled={!miss.name.trim()}>Add</button>
+                <input type="text" placeholder="Name" value={miss.name} onChange={(e) => setMiss((m) => ({ ...m, name: e.target.value }))} aria-label="Missing person's name" disabled={!!placing} />
+                <input type="text" placeholder="Role (optional)" value={miss.role} onChange={(e) => setMiss((m) => ({ ...m, role: e.target.value }))} aria-label="Missing person's role" disabled={!!placing} />
+                <button type="submit" className="go-no" disabled={!miss.name.trim() || !!placing} aria-busy={!!placing}>{placing ? "Placing…" : "Add"}</button>
               </div>
             </form>
             <AboutBox />
