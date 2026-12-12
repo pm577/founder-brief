@@ -22,12 +22,12 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
-  const [fly, setFly] = useState<{ to: string; title: string } | null>(null);
+  const [fly, setFly] = useState<{ to: string; title: string; item?: Item } | null>(null);
   // Every send (a Yes tap or an autopilot send, anything that appends a sent answer) plays the org-chart flight.
   const sentCount = ans.filter((a) => a.sent).length;
   useEffect(() => {
     const a = ans.at(-1);
-    if (a?.sent) setFly({ to: a.sent.id, title: f?.issues.at(-1)?.items[a.idx]?.title ?? "" });
+    if (a?.sent) { const it = f?.issues.at(-1)?.items[a.idx]; setFly({ to: a.sent.id, title: it?.title ?? "", item: it }); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sentCount]);
   const [auto, setAuto] = useState(false);
@@ -156,7 +156,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} onClose={() => setFly(null)} />}
+      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} info={fly.item} onClose={() => setFly(null)} />}
 
       <nav className="go-more">
         

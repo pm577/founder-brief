@@ -7,7 +7,9 @@ import Link from "next/link";
 import OrgTree from "@/app/OrgTree";
 import { Avatar } from "@/app/Visuals";
 import { byId, FOUNDER_ID, ORG, orgPath } from "@/lib/org";
+import { audience, LAYERS, type Layer } from "@/lib/layers";
 import type { Route } from "@/lib/team";
+import type { Founder } from "@/lib/profile";
 import "../go/go.css";
 
 const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -15,16 +17,29 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-GB", { day: "nume
 export default function OrgPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [routes, setRoutes] = useState<Route[]>([]);
+  const [issues, setIssues] = useState<Founder["issues"]>([]);
   const [picked, setPicked] = useState("");
+  const [layer, setLayer] = useState<Layer | "">("");
   const [fly, setFly] = useState<{ to: string; title: string; run: number } | null>(null);
   const load = useCallback(() => fetch(`/api/founders/${id}/team`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { routes: [] }).then((t) => setRoutes(t.routes ?? [])), [id]);
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { fetch(`/api/founders/${id}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((f) => f && setIssues(f.issues)); }, [id, routes.length]);
 
   const inOrg = useMemo(() => routes.filter((r) => byId.has(r.to)).sort((a, b) => b.at.localeCompare(a.at)), [routes]);
-  const counts = useMemo(() => inOrg.reduce<Record<string, number>>((m, r) => ((m[r.to] = (m[r.to] ?? 0) + 1), m), {}), [inOrg]);
+  // Every hand-off with its layer and who else sees it (escalation to the lead, € threshold to you).
+  // The full card (value, three reasons) when it came from an issue, else the route's own text.
+  const rows = useMemo(() => inOrg.map((r) => {
+    const it = issues.find((x) => x.no === r.issue)?.items[r.idx];
+    return { r, a: audience(it && it.title === r.title ? it : { topic: r.topic, title: r.title, take: r.take }, r.to) };
+  }), [inOrg, issues]);
+  const counts = useMemo(() => rows.reduce<Record<string, number>>((m, { r, a }) => {
+    for (const k of [r.to, ...a.cc.map((c) => c.id)]) m[k] = (m[k] ?? 0) + 1;
+    return m;
+  }, {}), [rows]);
   const go = (to: string, title: string) => setFly((f) => ({ to, title, run: (f?.run ?? 0) + 1 }));
   const person = picked ? byId.get(picked) : null;
-  const list = person ? inOrg.filter((r) => r.to === picked) : inOrg;
+  const list = rows.filter(({ r, a }) => (!person || r.to === picked || a.cc.some((c) => c.id === picked)) && (!layer || a.layer === layer));
+  const label = (l: Layer) => LAYERS.find((x) => x.id === l)!.label;
   const via = (to: string) => orgPath(to).slice(1, -1).map((k) => byId.get(k)!.name.split(" ")[0]);
   const people = Object.keys(counts).length;
 
@@ -36,9 +51,18 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
         <span className="mute">{ORG.length - 1} people + you</span>
       </div>
       <p className="go-how">{inOrg.length ? `${inOrg.length} item${inOrg.length > 1 ? "s" : ""} sent to ${people} ${people > 1 ? "people" : "person"}.` : "Nothing sent yet."} Click anyone to see what they've received.</p>
+      <div className="org-layers" role="group" aria-label="Which layer gets what">
+        {LAYERS.map((l) => (
+          <button key={l.id} type="button" className="org-layer" aria-pressed={layer === l.id} onClick={() => setLayer((x) => (x === l.id ? "" : l.id))}>
+            <b>{l.label}<span>{rows.filter((x) => x.a.layer === l.id).length} sent</span></b>
+            <small>{l.who}</small>
+            <em>{l.gets}</em>
+          </button>
+        ))}
+      </div>
       <div className="org-grid">
         <div className="go-card org-scroll">
-          <OrgTree to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} onPick={(k) => setPicked((p) => (p === k || k === FOUNDER_ID ? "" : k))} />
+          <OrgTree to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} layer={layer} onPick={(k) => setPicked((p) => (p === k || k === FOUNDER_ID ? "" : k))} />
         </div>
         <aside className="go-card org-inbox" aria-live="polite">
           {person ? <>
@@ -49,12 +73,15 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
             <h2>Everything you've sent</h2>
             <div className="mute">Newest first. Tap one to watch where it went.</div>
           </>}
-          {list.length ? <ul>{list.map((r) => {
+          {list.length ? <ul>{list.map(({ r, a }) => {
             const m = byId.get(r.to)!;
+            const copy = person && r.to !== person.id ? a.cc.find((c) => c.id === person.id) : null;
             return (
               <li key={r.id}>
+                <div><span className="org-pill">{label(a.layer)} · {a.why}</span>{copy && <span className="org-pill cc">Copy: {copy.why}</span>}</div>
                 <a href={r.url} target="_blank" rel="noreferrer">{r.title}</a>
-                <div className="mute">{person ? "" : `To ${m.name} · `}{when(r.at)} · {r.topicLabel}{r.answer ? ` · ${r.answer === "yes" ? "they said it's theirs" : "they said not theirs"}` : ""}</div>
+                <div className="mute">{!person || copy ? `To ${m.name} · ` : ""}{when(r.at)} · {r.topicLabel}{r.answer ? ` · ${r.answer === "yes" ? "they said it's theirs" : "they said not theirs"}` : ""}</div>
+                {a.cc.length > 0 && !copy && <div className="mute">Also shown to {a.cc.map((c) => `${byId.get(c.id)!.name.split(" ")[0]} (${c.why})`).join(", ")}</div>}
                 {r.task && <div className="mute">For your task: {r.task}</div>}
                 <div className="mute">Why them: {r.why}</div>
                 <button type="button" className="org-act" onClick={() => go(r.to, r.title)}>Replay hand-off</button>
