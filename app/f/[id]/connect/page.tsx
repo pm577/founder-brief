@@ -8,6 +8,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { LOGOS } from "@/lib/workspace/logos";
 import type { Provider, WsTask } from "@/lib/workspace";
+import "./connect.css";
 
 type Row = Provider & { connected: boolean; at: string | null; mode: string; preview: WsTask[] };
 
@@ -42,11 +43,12 @@ export default function Connect() {
   }
 
   const n = rows.filter((r) => r.connected).length;
-  return (<main><div className="w" style={{ maxWidth: 860 }}>
-    <section className="card">
+  return (<main><div className="w cx">
+    <Link className="cx-back" href={`/f/${id}`}><span aria-hidden="true">←</span> Back to your brief</Link>
+    <section className="card cx-head">
       <div className="row"><h2>Plug in your tools</h2><span className="tag">{n} of {rows.length} connected</span></div>
-      <p className="mute">Connect the tools your team works in. The brief reads only what turns into this week's tasks, never message bodies beyond the ask. This demo signs in to a fictional workspace for {"TheAgentCompany"}: no accounts, no keys, nothing leaves the app.</p>
-      <div className="row">
+      <p className="mute">Your brief turns what these hold into this week's tasks. Demo workspace: no accounts, nothing leaves the app.</p>
+      <div className="cx-actions">
         <button className="ghost" type="button" disabled={!!busy || n === rows.length} onClick={() => set("all", true)}>Connect all</button>
         <button className="go" type="button" disabled={!!busy || !n} onClick={pull}>{busy === "pull" ? "Pulling your tasks and finding resources…" : "Pull my tasks"}</button>
       </div>
@@ -62,12 +64,16 @@ export default function Connect() {
       <div className="row"><button className="ghost" type="button" onClick={() => setAsk(null)}>Cancel</button><button className="go" type="button" disabled={!!busy} onClick={() => set(ask.id, true)}>Allow</button></div>
     </section>}
 
-    <div className="grid">{rows.map((p) => <section key={p.id} className="card">
-      <div className="row"><Logo id={p.id} /><div><h3 style={{ margin: 0 }}>{p.label}</h3><span className="mute">{p.connected ? p.account : p.reads}</span></div>
-        {p.connected ? <button className="ghost" type="button" disabled={busy === p.id} onClick={() => set(p.id, false)}>Disconnect</button>
-          : <button className="go" type="button" disabled={!!busy} onClick={() => setAsk(p)}>Connect</button>}</div>
-      {p.connected && <div className="log">{p.preview.length ? p.preview.map((t) => <p key={t.id}>{t.title}<br /><span className="mute">{t.why}{t.due ? ` · due ${t.due.slice(0, 10)}` : ""}</span></p>) : <p className="mute">Nothing for you this week.</p>}</div>}
-    </section>)}</div>
-    <p className="mute"><Link href={`/f/${id}`}>Back to your brief</Link></p>
+    <section className="cx-list" aria-label="Tools">{rows.map((p) => <div key={p.id} className={`cx-card${p.connected ? " on" : ""}`}>
+      <div className="cx-logo"><Logo id={p.id} size={32} /></div>
+      <div className="cx-text"><h3>{p.label}{p.connected && <span className="cx-dot" aria-label="connected" />}</h3><p className="mute">{p.connected ? `${p.account} · ${p.preview.length} ${p.preview.length === 1 ? "task" : "tasks"} for you` : p.reads}</p></div>
+      <div className="cx-btn">{p.connected ? <button className="ghost" type="button" disabled={busy === p.id} onClick={() => set(p.id, false)}>Disconnect</button>
+        : <button className="go" type="button" disabled={!!busy} onClick={() => setAsk(p)}>Connect</button>}</div>
+    </div>)}</section>
+
+    {rows.some((p) => p.connected && p.preview.length) && <section className="card cx-found">
+      <h2>What your tools found</h2>
+      <ul>{rows.filter((p) => p.connected).flatMap((p) => p.preview.map((t) => <li key={p.id + t.id}><div className="cx-logo sm"><Logo id={p.id} size={16} /></div><div><b>{t.title}</b><span className="mute">{t.why}{t.due ? ` · due ${t.due.slice(0, 10)}` : ""}</span></div></li>))}</ul>
+    </section>}
   </div></main>);
 }
