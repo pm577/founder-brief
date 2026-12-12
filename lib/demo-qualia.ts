@@ -61,7 +61,6 @@ export const QUALIA = {
   name: "Fabian Kerj",
   site: "https://qualia.dev",
   // Shown as-is from qualia.dev's own homepage example (12 Dec 2026).
-  sample: { label: "What Qualia returns for one robot episode (from qualia.dev)", verdict: "FAIL", confidence: 0.98, summary: "The box placed by the right arm on the lower tier tips onto its side during release and remains that way at the end, although the container is empty and both arms retract." },
   founderRole: "Co-Founder & CEO",
   about: "Turns robot training and deployment data into understanding: what the robot did, how it grasped, where it hesitated, what went right and wrong. Platform or API, any robot, any model.",
   facts: [
@@ -110,7 +109,7 @@ const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[];
 // Obvious news (funding rounds, launches Fabian would already have read) is left out.
 export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
   item({
-    title: "LeRobot now trains on per-episode scores: Qualia's verdicts can decide what a customer's robot learns from",
+    title: "LeRobot now reads a score file at training time. Qualia's verdicts can be that file in every LeRobot team's training run",
     url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
     topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
     target: { hours: 120, text: "~3 engineer-weeks of integration skipped, and a pilot one step from a paid contract (assumed ~€60k/year)" },
@@ -118,9 +117,9 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
     use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
     why: [
-      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads. Qualia already exports training sets in LeRobot format.",
-      "Impact: the humanoid pilot's ask becomes a file export, and Qualia sits inside their training loop, the step before a paid contract (assumption: €60k/year).",
-      "Bonus: the same file shows which episodes were down-weighted, the training-data evidence cobot makers need under the Machinery Regulation from 20 Jan 2027.",
+      "What your engineers already know: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score file that training reads.",
+      "What it means for Qualia: that file is a channel, not a feature. 88,808 public datasets from 8,907 accounts are already in LeRobot format (Robotics Center Index, 5 Dec), and each is now one export from being weighted by Qualia's verdicts.",
+      "A second buyer: the file records which episodes were down-weighted and why. Cobot makers selling under the Machinery Regulation from 20 Jan 2027 can put that in their technical file, so the same export is a compliance record, sold to safety teams, not only ML teams.",
     ], score: 10,
   }),
   item({
@@ -133,12 +132,12 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Matan writes one pilot episode with Qualia's labels and a saved layout into Rerun DB Local, and sends the pilot team the link.",
     why: [
       "What changed: Rerun 0.46 (11 Dec) writes recordings and layouts into a Rerun catalog from Python, and LeRobot already installs Rerun.",
-      "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, without Qualia building a viewer.",
-      "Qualia shows up inside a tool the customer opens every day.",
+      "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, and the same release lets the Rerun MCP server read a view's values, so the customer's agents can query Qualia's labels too.",
+      "Your call, not Matan's: a custom episode viewer is ~6 weeks of frontend. This release lets you cut it from the roadmap before it starts.",
     ], score: 9,
   }),
   item({
-    title: "Podcast: 1,000 curated robot hours beat a million. Qualia can tell the customer which of their 4,000 hours count",
+    title: "Innodata is moving into robot data: a motion-capture lab, quality checks before training, independent evaluation. Qualia's pitch, from a new entrant",
     url: "https://machineminds.buzzsprout.com/2212148/episodes/20206731-why-1-000-hours-of-data-beats-a-million-with-frank-tanner", domain: "machineminds.buzzsprout.com", date: "2026-12-02",
     topic: "ainews", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.mm,
     target: { hours: 16, text: "~2 days saved on the customer's data-quality answer, plus a repeatable audit offer" },
@@ -146,9 +145,9 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     value: "A third party now states Qualia's claim in public. Paired with Qualia's own count of usable episodes, the customer gets an outside benchmark and their own number in the same report.",
     use: "Adrian runs Qualia over a sample of the customer's teleop hours, reports the share that passes, and quotes the episode in the cover note.",
     why: [
-      "What changed: Innodata's VP of Robotics said on record (2 Dec) that curated data beats volume, so the claim no longer rests on Qualia alone.",
-      "Impact: the customer gets their own usable-hours number next to an outside benchmark, and every new pilot can be offered the same data audit.",
-      "A day of Adrian's evaluation work plus one listen.",
+      "What was said (2 Dec): Innodata's VP of Robotics says most robot training data goes unused, argues for quality checks before data reaches training, and for independent robot evaluation.",
+      "The surprise: that is Qualia's pitch, from a data-engineering company with a new Vicon motion-capture lab for humanoid training. Expect Innodata in the next bake-off.",
+      "Use it twice: quote him in the 4,000-hour answer (outside proof beats a vendor claim), and get Qualia's usable-hours number in front of the customer before Innodata's lab does.",
     ], score: 8,
   }),
   // "Show more": precomputed, opened from the done screen. Same shape: message → release → impact → person.
@@ -163,35 +162,35 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 3 Dec a public test put a number on bad robot data: 36.5 points of success lost, and the training run never complained.",
       "Impact: the 'just train on everything' objection becomes a slide, not a debate.",
-      "Jonathan sits between the robot-ML team and product, so he can turn the rerun into a demo.",
+      "The non-obvious part: some planted errors were gripper flips you can't see in the video, and six of ten tasks dropped significantly while four didn't, with the same share of bad data. You can't guess which episodes hurt; you have to check each one.",
     ], score: 7,
   }),
   item({
-    title: "vla.cpp 1.0 runs pi0.5 in INT8 on a Jetson, 23 to 40% faster: the pilot may not need a bigger box",
+    title: "vla.cpp 1.0 cuts pi0.5 latency 23 to 40% on the Jetson the pilot already owns, with bit-identical actions: no new box, no re-validation",
     url: "https://github.com/VinRobotics/vla.cpp/releases/tag/v1.0.0", domain: "github.com", date: "2026-12-09",
     topic: "ai_repo", topicLabel: "Open source · edge inference", to: "adrian", basis: B.vlacpp,
     target: { hours: 40, text: "a hardware upgrade the pilot may not need, and a week of porting saved" },
     take: "vla.cpp 1.0.0 serves 15 VLA architectures plus LeRobot ACT on CUDA, ROCm, OpenVINO and Hexagon, with INT8/INT4 checkpoints for GR00T and pi0.5, real-time chunking and async serving with the LeRobot client.",
-    value: "The pilot's control-rate problem may be a quantisation step, not a purchase.",
-    use: "Adrian runs the pilot's pi0.5 through vla.cpp INT8 on an Orin and compares actions and latency.",
+    value: "The pilot's control-rate problem may be a software update, not a purchase, and identical actions mean their test results still hold.",
+    use: "Adrian runs the pilot's pi0.5 with vla.cpp's fused CUDA kernels on their Orin, confirms the actions match, and measures latency.",
     why: [
-      "What changed: on 9 Dec vla.cpp shipped INT8 pi0.5 and fused CUDA kernels that cut Jetson AGX Orin latency 23 to 40% with identical actions.",
-      "Impact: the pilot keeps its hardware, and Qualia looks like the team that fixed it.",
-      "Adrian already deploys policies to edge devices, so this is his call to make.",
+      "What changed: on 9 Dec vla.cpp's fused CUDA kernels cut Jetson AGX Orin latency 23 to 40% with bit-identical actions; INT8 and INT4 pi0.5 checkpoints come on top.",
+      "The part nobody will mention: bit-identical actions mean the pilot's safety and success results still hold. It is a software update, not a new validation round.",
+      "Impact: the pilot keeps the Orin it owns, and the hardware budget stays free for Qualia.",
     ], score: 6,
   }),
   item({
-    title: "LoongForge 0.2.3 runs pi0.5 RoboTwin evaluations up to 23x faster: one recipe a day becomes several",
+    title: "Baidu's LoongForge now turns egocentric human video into robot demos for nine dexterous hands. Human video is becoming training data, and someone has to check it",
     url: "https://github.com/baidu-baige/LoongForge/releases/tag/v0.2.3", domain: "github.com", date: "2026-12-11",
-    topic: "ai_repo", topicLabel: "Open source · VLA evaluation", to: "artur", basis: B.loong,
+    topic: "ai_repo", topicLabel: "Open source · human video to robot data", to: "artur", basis: B.loong,
     target: { hours: 30, text: "overnight evaluation sweeps cut to about an hour" },
-    take: "Baidu's LoongForge adds multi-GPU parallel evaluation for LIBERO and RoboTwin with batched inference and action-chunk execution: 23.2x end-to-end on RoboTwin with pi0.5, 4.9x on LIBERO.",
-    value: "The policy team's loop goes from one recipe a day to several.",
+    take: "LoongForge 0.2.3 adds Ego2Dex, which converts egocentric bimanual human video into demonstrations for nine dexterous hands, reads LeRobot v3 data, and adds parallel evaluation up to 23.2x faster end to end on RoboTwin.",
+    value: "Converted human video will reach robot training with no one checking it. Qualia's per-episode checks can be that gate, and the same release speeds up the team's own evaluation.",
     use: "Artur runs tonight's RoboTwin sweep with LoongForge's published pi0.5 recipe and compares the numbers.",
     why: [
-      "What changed: on 11 Dec LoongForge published parallel evaluation recipes for pi0.5 on RoboTwin, 23.2x faster end to end.",
-      "Impact: more recipes tested per week means customer tasks reach 99% sooner.",
-      "It also reads LeRobot v3 data, which Qualia already exports.",
+      "What changed: on 11 Dec LoongForge added Ego2Dex: egocentric bimanual human video in, robot demonstrations for nine dexterous hands out, in LeRobot v3 data.",
+      "Why it is news for Qualia: a bad human clip now becomes a bad robot demo automatically. The checks Qualia runs on teleop episodes become the gate for converted human demos, a second data source to sell into.",
+      "Same release, for Artur's overnight sweeps: parallel RoboTwin evaluation, up to 23.2x faster end to end."
     ], score: 5,
   }),
   item({
@@ -205,7 +204,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 1 Dec a 50,000-hour public release showed curation lifting success on new scenes by 9 points.",
       "Impact: Qualia can sell its checks for human video, not just robot recordings.",
-      "Maria's research is on VLA grounding, so she can judge what to keep.",
+      "The catch nobody headlines: about 81% of the hours are internet video whose wrist poses and captions are estimated by models. The labels decide the result (13.0% → 34.8% with hand labels), so checking those estimates is Qualia's job.",
     ], score: 4,
   }),
   item({
