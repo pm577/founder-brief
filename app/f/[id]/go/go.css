@@ -1,28 +1,47 @@
-.go-main{max-width:640px;margin:0 auto;padding:24px 16px 64px}
-.go-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
-.go-top strong{font-size:18px}
-.go-how{list-style:none;padding:0;margin:0 0 20px;display:flex;gap:8px;flex-wrap:wrap}
-.go-how li{flex:1 1 160px;background:var(--alt);border-radius:var(--r);padding:8px 10px;font-size:13px;color:var(--ink2)}
-.go-how b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--prifg);font-size:12px;margin-right:6px}
-.go-progress{display:flex;gap:4px;margin-bottom:10px}
-.go-progress span{flex:1;height:4px;border-radius:2px;background:var(--line)}
-.go-progress span.d{background:var(--ink2)}.go-progress span.on{background:var(--acc)}
-.go-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:24px;box-shadow:var(--shadow)}
-.go-card h1{font-size:22px;line-height:1.3;margin:6px 0}
-.go-card h1 a{color:var(--ink);text-decoration:none}.go-card h1 a:hover{text-decoration:underline}
-.go-tag{display:inline-block;font-size:12px;font-weight:600;color:var(--acc);background:var(--acc2);border-radius:999px;padding:2px 10px}
-.go-take{font-size:16px;color:var(--ink2);margin:14px 0 0}
-.go-hint{font-size:13px;color:var(--mute);margin:14px 0 0}
-.go-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.go-btns button,.go-wide{font:inherit;font-size:20px;font-weight:600;padding:18px;border-radius:var(--rb);cursor:pointer;border:1px solid var(--line2)}
-.go-no{background:var(--panel);color:var(--ink)}.go-no:hover{background:var(--badbg);border-color:var(--bad)}
-.go-yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}.go-yes:hover{opacity:.9}
-.go-wide{width:100%;margin-top:16px}.go-wide:disabled{opacity:.6;cursor:wait}
-.go-toast{margin:14px 0 0;font-size:14px;background:var(--okbg);border-radius:var(--r);padding:10px 12px}
-.go-link{background:none;border:0;color:var(--acc);cursor:pointer;font:inherit;padding:0 0 0 6px}
-.go-changed{background:var(--acc2);border-radius:var(--rb);padding:16px 18px;margin-bottom:16px}
-.go-changed h2{font-size:16px;margin-bottom:8px}.go-changed ul{margin:0;padding-left:18px}.go-changed li{margin:6px 0;font-size:14px}
-.go-done ul{padding-left:18px}
-.go-more{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
-.go-value{font-size:16px;color:var(--ink);margin:14px 0 0}
-.go-why{margin:12px 0 0;padding-left:20px;font-size:15px}.go-why li{margin:6px 0}
+/* /go: one card, one decision. 8px grid, neutral chrome, the item is the only thing with weight.
+   Motion follows Emil Kowalski: no animation on the per-item Yes/No (done dozens of times),
+   press feedback only; the confirmation toast enters Sonner-style (400ms ease, from 8px, never from 0). */
+.go-main{max-width:600px;margin:0 auto;padding:32px 16px 64px}
+.go-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:24px}
+.go-top strong{font-size:20px;font-weight:600;letter-spacing:-.01em}
+.go-top .mute{font-size:13px}
+.go-how{list-style:none;padding:0;margin:0 0 24px;display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.go-how li{display:flex;align-items:center;gap:8px}
+.go-how b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--line2);color:var(--ink2);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.go-progress{display:flex;gap:4px;margin-bottom:16px}
+.go-progress span{flex:1;height:2px;border-radius:1px;background:var(--line);transition:background-color 200ms ease}
+.go-progress span.d{background:var(--mute)}.go-progress span.on{background:var(--pri)}
+.go-card{min-height:500px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:32px;box-shadow:var(--shadow)}
+.go-card h1{font-size:24px;line-height:1.25;font-weight:600;letter-spacing:-.015em;margin:8px 0 8px;text-wrap:balance}
+.go-card h1 a{color:var(--ink);text-decoration:none}
+@media(hover:hover) and (pointer:fine){.go-card h1 a:hover{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
+.go-card>.mute{font-size:13px}
+.go-tag{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.go-take{font-size:16px;line-height:1.6;color:var(--ink2);margin:16px 0 0;text-wrap:pretty}
+.go-value{font-size:16px;line-height:1.6;color:var(--ink);margin:16px 0 0;text-wrap:pretty}
+.go-why{margin:16px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink2)}
+.go-why li{position:relative;padding-left:16px;margin:8px 0}
+.go-why li::before{content:"";position:absolute;left:2px;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--mute)}
+.go-hint{font-size:13px;color:var(--mute);margin:16px 0 0}
+.go-btns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+.go-btns button,.go-wide{font:inherit;font-size:16px;font-weight:500;height:52px;padding:0 16px;border-radius:var(--rb);cursor:pointer;border:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-no{background:var(--panel);color:var(--ink)}
+.go-yes{background:var(--pri);color:var(--prifg);border-color:var(--pri)}
+@media(hover:hover) and (pointer:fine){.go-no:hover{background:var(--alt)}.go-yes:hover{opacity:.9}}
+.go-wide{width:100%;margin-top:24px}.go-wide:disabled{opacity:.5;cursor:wait}
+.go-toast{display:block;line-height:28px;margin:16px 0 0;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:var(--rb);padding:12px 16px;box-shadow:0 4px 12px rgb(0 0 0/.06);transition:opacity 400ms ease,transform 400ms ease}
+@starting-style{.go-toast{opacity:0;transform:translateY(8px)}}
+.go-link{float:right;margin:-4px -8px -4px 12px;line-height:28px;background:none;border:0;color:var(--ink);font:inherit;font-weight:500;cursor:pointer;padding:4px 8px;border-radius:var(--r);flex:none}
+@media(hover:hover) and (pointer:fine){.go-link:hover{background:var(--alt)}}
+.go-changed{border:1px solid var(--line);border-radius:var(--rb);padding:16px 24px;margin-bottom:24px}
+.go-changed h2{font-size:14px;font-weight:600;margin:0 0 8px}
+.go-changed ul{margin:0;padding:0;list-style:none}
+.go-changed li{margin:0;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}
+.go-changed li:first-child{border-top:0}
+.go-changed li .mute{font-size:13px}
+.go-done ul{padding-left:20px}
+.go-more{display:flex;flex-wrap:wrap;gap:16px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:13px}
+.go-more a{color:var(--ink2);text-decoration:none}
+@media(hover:hover) and (pointer:fine){.go-more a:hover{color:var(--ink)}}
+@media(max-width:520px){.go-card{padding:24px 20px}.go-btns{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.go-card{min-height:0}}
