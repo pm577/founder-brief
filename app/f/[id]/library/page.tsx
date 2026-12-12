@@ -68,7 +68,7 @@ export default function LibraryPage({ params }: { params: Promise<{ id: string }
           <div className="row"><h2>The librarian</h2><a className="mute" href={`/f/${id}`}>← back to your brief</a></div>
           <p className="mute">We don&apos;t build it for you. For each task on your week we find who already built something like it, how Anthropic and OpenAI approach the problem, and one suggestion. Every suggestion is a pull request against the task: you merge it, close it, or rewind your answer.</p>
           <div className="chips" style={{ marginTop: 12 }}>
-            <button className="go" style={{ marginTop: 0 }} disabled={!!busy} onClick={() => act({ action: "build", sample: false }, "build")}>{busy === "build" ? "Searching GitHub, Anthropic and OpenAI with Exa…" : v.items.length ? "Find for this week again" : "Find for this week's tasks"}</button>
+            <button className="go" style={{ marginTop: 0 }} disabled={!!busy} onClick={() => act({ action: "build", sample: false }, "build")}>{busy === "build" ? "Searching GitHub, Anthropic and OpenAI…" : v.items.length ? "Find for this week again" : "Find for this week's tasks"}</button>
             {!v.team.length && <button className="ghost" disabled={!!busy} onClick={demoTeam}>Load demo team (CFO, GTM, CTO)</button>}
           </div>
           {note && <p className="mute">{note}</p>}

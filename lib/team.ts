@@ -40,9 +40,9 @@ const words = (s: string) => new Set(s.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?
 // Fictional team for the demo: the founder is the CEO (and the evaluator in
 // the pitch); CFO, go-to-market lead and CTO. example.com never receives mail.
 export const SAMPLE_TEAM: Teammate[] = [
-  { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising"], focus: ["runway", "board reporting", "investor updates", "metrics", "burn"], footprint: [], sample: true },
-  { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
-  { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
+  { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising", "ai_fin"], focus: ["runway", "board reporting", "investor updates", "metrics", "burn"], footprint: [], sample: true },
+  { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing", "ai_gtm"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
+  { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf", "ai_eng", "ainews"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
 ];
 
 export const topicsIn = (text: string) => (Object.keys(KEYWORDS) as TopicKey[]).filter((k) => KEYWORDS[k].test(text) || text.toLowerCase().includes(TOPICS[k][0].toLowerCase()));
@@ -89,11 +89,12 @@ export function suggest(f: TeamFounder, a: Item): Suggestion {
   const scored = team.map((m) => {
     const past = routes.filter((r) => r.to === m.id && r.topic === a.topic);
     const hist = past.reduce((s, r) => s + (r.answer === "no" ? -1 : 1), 0);
-    const cover = m.topics.includes(a.topic as TopicKey) || topicsIn(`${task} ${a.title} ${a.take}`).some((k) => m.topics.includes(k));
+    const own = m.topics.includes(a.topic as TopicKey);
+    const cover = own || topicsIn(`${task} ${a.title} ${a.take}`).some((k) => m.topics.includes(k));
     const hits = m.focus.filter((k) => [...words(k)].some((w) => text.has(w)));
-    const score = hist * 2 + (cover ? 1.5 : 0) + hits.length * 0.5;
+    const score = hist * 2 + (own ? 2.5 : cover ? 1.5 : 0) + hits.length * 0.5;
     const why = hist > 0 ? `you've sent ${hist} ${a.topicLabel.toLowerCase()} item${hist > 1 ? "s" : ""} to ${m.name.split(" ")[0]}`
-      : cover ? `${m.name.split(" ")[0]} covers ${a.topicLabel.toLowerCase()} (${m.footprint.length ? "public footprint via Exa" : "role"})`
+      : cover ? `${m.name.split(" ")[0]} covers ${a.topicLabel} (${m.footprint.length ? "public footprint" : "role"})`
       : hits.length ? `matches ${m.name.split(" ")[0]}'s focus: ${hits.slice(0, 2).join(", ")}` : "";
     return { to: m.id, name: m.name, score, why };
   }).sort((x, y) => y.score - x.score);

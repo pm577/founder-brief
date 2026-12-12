@@ -3,7 +3,10 @@
 // which is what the "what changed and why" view renders.
 
 export const TOPICS = {
-  ainews: ["New in AI", "new AI models, tools, APIs and product launches"],
+  ainews: ["AI launches", "new AI models, tools, APIs and product launches"],
+  ai_eng: ["AI launches · engineering", "AI model, coding agent or developer tool"],
+  ai_gtm: ["AI launches · sales & marketing", "AI tool or feature for sales, marketing or customer success teams"],
+  ai_fin: ["AI launches · finance", "AI tool or feature for finance teams: forecasting, FP&A, accounting or spend"],
   fundraising: ["Fundraising", "raising a round and managing investors"],
   hiring: ["Hiring", "hiring the first key employees"],
   pricing: ["Pricing", "pricing and packaging"],
@@ -60,7 +63,7 @@ export const domainOf = (u: string) => { try { return new URL(u).hostname.replac
 export type Survey = { stage: string; sector: string; topics: TopicKey[]; style: StyleKey; focus: string };
 
 export function newProfile(s: Survey): Profile {
-  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: k === AI_NEWS ? 0.9 : 0.7, mods: [], anchor: null, ...(k === AI_NEWS ? { days: AI_NEWS_DAYS } : {}) }));
+  const topics: Topic[] = s.topics.slice(0, 3).map((k) => ({ id: k, label: TOPICS[k][0], phrase: TOPICS[k][1], weight: isAiNews(k) ? 0.9 : 0.7, mods: [], anchor: null, ...(isAiNews(k) ? { days: AI_NEWS_DAYS } : {}) }));
   const f = s.focus.trim();
   if (f) topics.unshift({ id: "focus", label: "This month: " + f.slice(0, 40), phrase: f, weight: 0.8, mods: [], anchor: null });
   return { stage: s.stage, sector: s.sector.trim() || "startup", style: s.style, recency: 60, prefer: [], avoid: [], topics };
@@ -70,6 +73,9 @@ export function newProfile(s: Survey): Profile {
 // so it stays news even while the profile-wide window is longer.
 export const AI_NEWS = "ainews";
 export const AI_NEWS_DAYS = 14;
+// Role-specific AI news topics: each maps to a teammate role, so every item can be forwarded.
+export const AI_ROLE_TOPICS = ["ai_eng", "ai_gtm", "ai_fin"] as const;
+export const isAiNews = (id: string) => id === AI_NEWS || (AI_ROLE_TOPICS as readonly string[]).includes(id);
 export const AI_NEWS_FLOOR = 3;
 export const AI_NEWS_FLOOR_WEIGHT = 0.6;
 
@@ -99,13 +105,15 @@ export function plan(p: Profile, now = new Date()): PlanEntry[] {
   }
   const sinceFor = (t: Topic) => new Date(now.getTime() - Math.min(p.recency, t.days ?? p.recency) * 864e5).toISOString().slice(0, 10);
   return act.map((t, i) => {
-    if (t.id === AI_NEWS) {
-      let query = `news of a newly released AI model, AI developer tool, agent framework or API from an AI lab or major platform`;
+    if (isAiNews(t.id)) {
+      let query = t.id === AI_NEWS
+        ? `launch announcement of a newly released AI model, product, developer tool, agent framework, API or feature`
+        : `launch announcement of a newly released ${t.phrase}`;
       if (t.mods.length) query += `, ${t.mods.join(", ")}`;
       if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
-      let objective = `Find the most important new AI models, tools, APIs and launches of the last two weeks, from the lab or outlet that announced or reported them. Prefer general AI news over launches inside one vertical; a ${p.stage} founder building ${p.sector} reads it to know what just became possible.`;
+      let objective = `Only launches: a page announcing or reporting that a specific AI model, product, tool, API or feature was released in the last two weeks, ideally from the company that shipped it. A ${p.stage} founder building ${p.sector} forwards it to the teammate who can use it.`;
       if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
-      objective += " Exclude evergreen explainers, listicles and vendor landing pages.";
+      objective += " Exclude commentary, analysis, opinion, predictions, funding news, explainers, listicles and vendor landing pages.";
       return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid] };
     }
     let query = `${STYLES[p.style][1]} for ${p.stage} ${p.sector} founders about ${t.phrase}`;
@@ -124,9 +132,9 @@ export const RULES: [string, string][] = [
   ["Too generic", "adds 'specific numbers and named companies' to that topic's query"],
   ["Wrong stage", "pins the founder's stage into that topic's query"],
   ["Already knew it", "recency window halves (min 7 days), adds 'non-obvious' to the query"],
-  ["Don't trust the source", "domain goes to Exa's excludeDomains"],
+  ["Don't trust the source", "domain goes to the excluded sources list"],
   ["Not interested", `topic weight -0.35; under ${MIN_WEIGHT} it gets no slots`],
-  ["Every issue", `top ${MAX_TOPICS} topics by weight share ${ISSUE_SIZE} slots; New in AI gets ${AI_NEWS_FLOOR} while its weight is ${AI_NEWS_FLOOR_WEIGHT}+; sent URLs never repeat`],
+  ["Every issue", `top ${MAX_TOPICS} topics by weight share ${ISSUE_SIZE} slots; AI launches get ${AI_NEWS_FLOOR} while its weight is ${AI_NEWS_FLOOR_WEIGHT}+; sent URLs never repeat`],
   ["Free text", "Claude maps it to boost / add / drop, clamped to ±0.4, quoted as the reason"],
 ];
 
