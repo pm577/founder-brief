@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const text = Inter({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--text" });
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600"], variable: "--mono" });
+const text = Geist({ subsets: ["latin"], variable: "--text" });
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--mono" });
 
 export const metadata: Metadata = { title: "Founder brief", description: "A founder newsletter that learns from every pulse check." };
 
