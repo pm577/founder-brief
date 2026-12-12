@@ -15,12 +15,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
 import AboutBox from "./AboutBox";
 import { DEPT_START, deptOf, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
+import { placeByKeywords, teamsOf, tidyName, tidyRole } from "@/lib/place";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
 import "./onboard.css";
 import { ConnectStep } from "@/app/Apps";
+import { ModePicker, useMode } from "@/app/RelayMode";
 
 const TOOLS_FOR: Record<Dept | "ceo", string[]> = {
   ceo: ["Slack", "Gmail", "Calendar", "Notion"], founders: ["Slack", "Gmail", "Calendar", "Notion"], eng: ["Slack", "GitHub", "Linear"],
@@ -46,13 +48,24 @@ export default function Onboard() {
   const [facts, setFacts] = useState<Fact[]>([]);
   const [res, setRes] = useState<(Pick<OrgResearch, "source" | "notes" | "about"> & { script?: "qualia" }) | null>(null);
   const [people, setPeople] = useState<OrgPerson[]>([]);
+  const [mode, setMode] = useMode();
   const [miss, setMiss] = useState({ name: "", role: "" });
-  function addMissing(e: React.FormEvent) {
-    e.preventDefault(); const name = miss.name.trim(), role = miss.role.trim(); if (!name) return;
-    let id = sid(name); while (people.some((x) => x.id === id)) id += "-2";
-    const dept = deptOf(role || "Team member");
-    setPeople((ps) => [...ps, { id, name, role: role || "Team member", dept, manager: FOUNDER_ID, ...DEPT_START[dept], tools: TOOLS_FOR[dept], works: "Added by you" }]);
+  async function addMissing(e: React.FormEvent) {
+    e.preventDefault(); const name = tidyName(miss.name), role = tidyRole(miss.role) || "Team member"; if (!name) return;
     setMiss({ name: "", role: "" });
+    // Find the team whose people do the closest work: Claude if it answers fast, else keyword rules.
+    const teams = teamsOf(people);
+    let head = placeByKeywords(role, teams);
+    try {
+      const r = await fetch("/api/org/place", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ role, teams }), signal: AbortSignal.timeout(3000) });
+      if (r.ok) { const j = await r.json() as { head: string | null }; if (j.head === null || teams.some((t) => t.head === j.head)) head = j.head; }
+    } catch { /* offline: keep the keyword answer */ }
+    const lead = head ? people.find((x) => x.id === head) : undefined;
+    const dept = lead ? (lead.dept === "ceo" ? deptOf(role) : lead.dept) : deptOf(role);
+    let id = sid(name); while (people.some((x) => x.id === id)) id += "-2";
+    setPeople((ps) => [...ps, { id, name, role, dept, manager: lead?.id ?? FOUNDER_ID, ...DEPT_START[dept], tools: TOOLS_FOR[dept], works: lead ? `Added by you, placed with ${lead.name.split(" ")[0]}` : "Added by you" }]);
+    // Fly the new card into view.
+    setTimeout(() => { const el = document.querySelector<HTMLElement>(`[data-org="${id}"]`); if (!el) return; el.classList.add("ob-arrive"); el.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
   }
   const [shown, setShown] = useState(0);
   const [err, setErr] = useState("");
@@ -192,7 +205,7 @@ export default function Onboard() {
         </section>
       )}
 
-      {phase === "tools" && <ConnectStep onDone={() => { setShown(1); setPhase("build"); }} />}
+      {phase === "tools" && <><ModePicker mode={mode} set={setMode} /><ConnectStep onDone={() => { setShown(1); setPhase("build"); }} /></>}
       {phase === "profile" && (
         <section className="go-card ob-profile">
           <h1><span>Is this you?</span></h1>
