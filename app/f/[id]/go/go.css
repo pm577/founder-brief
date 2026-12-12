@@ -1,3 +1,4 @@
+/* hallmark · floor: no eyebrows, no dot-joined meta, no glued arrows, one action per screen, ~80 words. motion: Emil Kowalski. */
 /* /go: one card, one decision. 8px grid, neutral chrome; the item carries the weight.
    Yes/No stay sticky at the bottom so they are on screen at ~800px tall.
    Motion follows Emil Kowalski: Yes/No get press feedback only (they are used dozens of times);
@@ -6,7 +7,7 @@
 .go-top{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:8px}
 .go-top strong{font-size:16px;font-weight:600;letter-spacing:-.01em}
 .go-top .mute{font-size:13px}
-.go-back{display:inline-flex;align-items:center;height:32px;font:inherit;font-size:13px;font-weight:500;background:none;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;color:var(--ink2);text-decoration:none;cursor:pointer}
+.go-back{display:inline-flex;align-items:center;gap:4px;height:32px;font:inherit;font-size:13px;font-weight:500;background:none;border:1px solid var(--line);border-radius:var(--r);padding:0 10px;color:var(--ink2);text-decoration:none;cursor:pointer}
 @media(hover:hover) and (pointer:fine){.go-back:hover{background:var(--alt);color:var(--ink)}}
 .go-how{margin:0 0 16px;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .go-how b{color:var(--ink);font-weight:500}
@@ -19,9 +20,9 @@
 @media(hover:hover) and (pointer:fine){.go-card h1 a:hover{text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}}
 .go-card>.mute{font-size:13px}
 .go-tag{font-size:12px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
-.go-basis{margin:16px 0 0;font-size:14px;color:var(--ink2)}
-.go-basis p{margin:0}
-.go-basis blockquote{margin:8px 0 0;padding:8px 12px;border-left:2px solid var(--line2);color:var(--ink2);font-size:13px;line-height:1.5}
+.go-basis{margin:24px 0 0;padding:0 0 0 16px;border-left:2px solid var(--line2)}
+.go-basis blockquote{margin:0;color:var(--ink);font-size:15px;line-height:1.55;text-wrap:pretty}
+.go-basis figcaption{margin-top:8px;font-size:13px;color:var(--mute)}
 .go-take{font-size:15px;line-height:1.6;color:var(--ink2);margin:16px 0 0;text-wrap:pretty}
 .go-value{font-size:15px;line-height:1.6;color:var(--ink);margin:16px 0 0}
 .go-why{margin:12px 0 0;padding:0;list-style:none;font-size:15px;color:var(--ink)}
