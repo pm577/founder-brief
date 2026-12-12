@@ -13,14 +13,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
-import { DEPTS, deptOf, DEPT_START, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
+import { deptOf, DEPT_START, FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
 import "./onboard.css";
 
-const TOOLS = ["Slack", "Gmail", "Notion", "GitHub", "Calendar", "Linear", "Drive"];
 const TOOLS_FOR: Record<Dept | "ceo", string[]> = {
   ceo: ["Slack", "Gmail", "Calendar", "Notion"], founders: ["Slack", "Gmail", "Calendar", "Notion"], eng: ["Slack", "GitHub", "Linear"],
   product: ["Slack", "Notion", "Linear"], science: ["Slack", "Notion", "Drive"], gtm: ["Slack", "Gmail", "Notion"], ops: ["Slack", "Gmail", "Drive"],
@@ -48,6 +47,7 @@ export default function Onboard() {
   const [shown, setShown] = useState(0);
   const [err, setErr] = useState("");
   const [add, setAdd] = useState({ name: "", role: "" });
+  const [editing, setEditing] = useState(false);
   const timers = useRef<number[]>([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
@@ -76,9 +76,10 @@ export default function Onboard() {
     play([
       { text: `Searching public profiles for “${QUALIA.name}”` },
       { text: `${QUALIA.name}, Co-Founder & CEO at Qualia, Copenhagen`, url: QUALIA.facts[0].url },
-      { text: "Reading qualia.dev: “the understanding engine for robot data”", url: QUALIA.facts[1].url },
-      { text: "$9M raised, led by Partech (30 Nov 2026)", url: QUALIA.facts[3].url },
-      { text: `Finding people with a current role at Qualia: ${team.length} found`, url: QUALIA.facts[5].url },
+      { text: "Danish business register: Qualia ApS, CVR 45685985, CEO and chairman Fabian Kerj", url: "https://profiler.dk/45685985" },
+      { text: "Reading qualia.dev: “the understanding engine for robot data”", url: QUALIA.site },
+      { text: "$9M raised, led by Partech (30 Nov 2026)", url: "https://dealroom.co/news/177008-robotics-startup-qualia-raises-9m-to-scale-up-in-stockholm/" },
+      { text: `Finding people with a current role at Qualia ApS: ${team.length} found`, url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
       ...team.slice(0, 4).map((x) => ({ text: `${x.name}, ${x.role}`, url: x.url })),
       { text: `…and ${team.length - 4} more` },
     ], () => {
@@ -132,7 +133,6 @@ export default function Onboard() {
   const set = (id: string, patch: Partial<OrgPerson>) => setPeople((ps) => ps.map((x) => (x.id === id ? { ...x, ...patch } : x)));
   const setRole = (id: string, role: string) => { if (id === FOUNDER_ID) return set(id, { role }); const dept = deptOf(role); set(id, { role, dept, ...DEPT_START[dept] }); };
   const remove = (id: string) => setPeople((ps) => ps.filter((x) => x.id !== id).map((x) => (x.manager === id ? { ...x, manager: ps.find((p) => p.id === id)?.manager ?? FOUNDER_ID } : x)));
-  const toggleTool = (id: string, t: string) => setPeople((ps) => ps.map((x) => (x.id === id ? { ...x, tools: x.tools?.includes(t) ? x.tools.filter((y) => y !== t) : [...(x.tools ?? []), t] } : x)));
   function addPerson(e: React.FormEvent) {
     e.preventDefault(); if (!add.name.trim() || !add.role.trim()) return;
     let id = sid(add.name); while (people.some((x) => x.id === id)) id += "-2";
@@ -212,17 +212,22 @@ export default function Onboard() {
       )}
 
       {wide && (<>
-        <p className="go-how" aria-live="polite">
-          {phase === "build" ? `Drawing your team: ${Math.max(0, Math.min(shown, order.length) - 1)} of ${n}…`
-            : res?.source === "demo" ? res.notes.at(-1)
-            : `${n} people at ${company}. Who reports to whom isn't public, so we guessed from titles: fix anything that's off.`}
-        </p>
-        <div className="ob-grid">
+        <div className="ob-teambar">
+          <p className="go-how" aria-live="polite">
+            {phase === "build" ? `Drawing your team: ${Math.max(0, Math.min(shown, order.length) - 1)} of ${n}…`
+              : res?.source === "demo" ? res.notes.at(-1) : `Your team at ${company}: ${n} people.`}
+          </p>
+          {phase !== "build" && <>
+            <button type="button" className="go-link" onClick={() => setEditing((e) => !e)}>{editing ? "Done editing" : "Edit"}</button>
+            <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
+          </>}
+        </div>
+        {err && <p className="err">{err}</p>}
+        <div className={editing ? "ob-grid" : ""}>
           <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
-          {(phase === "edit" || phase === "save") && (
+          {editing && phase !== "build" && (
             <aside className="go-card ob-edit">
-              <h2>Your team</h2>
-              <p className="mute">Each person gets their own feed from the tools you tick. Nothing is connected or sent yet.</p>
+              <p className="mute">Reporting lines aren't public, so they're guessed from titles.</p>
               <ul className="ob-list">
                 {people.map((x) => (
                   <li key={x.id}>
@@ -237,7 +242,6 @@ export default function Onboard() {
                         {people.filter((m) => !below(x.id).has(m.id)).map((m) => <option key={m.id} value={m.id}>reports to {m.id === FOUNDER_ID ? "you" : m.name.split(" ")[0]}</option>)}
                       </select>}
                     </div>
-                    <div className="ob-tools">{TOOLS.map((t) => <button key={t} type="button" className="chip" aria-pressed={!!x.tools?.includes(t)} onClick={() => toggleTool(x.id, t)}>{t}</button>)}</div>
                   </li>
                 ))}
               </ul>
@@ -246,9 +250,6 @@ export default function Onboard() {
                 <input type="text" placeholder="Title" value={add.role} onChange={(e) => setAdd((a) => ({ ...a, role: e.target.value }))} aria-label="New person's title" />
                 <button type="submit" className="go-no">Add</button>
               </form>
-              <button type="button" className="go-yes go-wide" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news for you…" : "Looks right: show my top 3"}</button>
-              {err && <p className="err">{err}</p>}
-              <p className="mute ob-depts">{DEPTS.filter((d) => people.some((x) => x.dept === d.id)).map((d) => `${d.label} ${people.filter((x) => x.dept === d.id).length}`).join(", ")}</p>
             </aside>
           )}
         </div>
