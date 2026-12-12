@@ -70,6 +70,10 @@ Adding an integration is one file that implements `Channel` or `Source` from `li
 
 Tested on TheAgentCompany, a fictional company with the fictional CTO "Sarah Johnson". The people search returned real people called Sarah Johnson and the co-founders of a real Austin startup called "The Agent Company". The collision rules dropped all of them. Role came from the benchmark paper's employee roster, GitHub from the verified TheAgentCompany org, and the Austin company was flagged rather than used.
 
+## The librarian
+
+`/f/[id]/library` (lib/librarian.ts, `/api/founders/[id]/library`): per task this week, a GitHub repo of someone who already built it, Anthropic and OpenAI material on the same problem, and a Claude-written "how it's relevant + suggestion". Each suggestion works like a pull request: "I'll use it" merges, "Won't use" closes, both move the topic weight by 0.05 and land in the next issue's change list; Rewind restores the exact weight. Estimates ("likely you use it", "likely the teammate says yes") are Beta(1,1) posteriors over the founder's own answers. "Send to" goes through the delegation layer. With no tasks synced it uses a sample week for the demo team (CEO evaluator, CFO, go-to-market lead, CTO). Pitch and roadmap: PITCH.md.
+
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
 - Email link scanners can pre-fetch one-click GET links and record votes nobody cast. Before real users, change `/api/f` to show a confirm button that POSTs.

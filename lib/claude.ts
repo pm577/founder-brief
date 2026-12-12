@@ -9,7 +9,7 @@ const anthropic = () => (client ??= new Anthropic());
 
 // Server-side fallbacks: on a policy decline the API reruns on a fallback model
 // inside the same call. Effort low: these are short, well-specified jobs.
-async function ask<T extends z.ZodType>(schema: T, prompt: string): Promise<z.infer<T> | null> {
+export async function ask<T extends z.ZodType>(schema: T, prompt: string): Promise<z.infer<T> | null> {
   const res = await anthropic().beta.messages.parse({
     model: MODEL,
     max_tokens: 4000,
