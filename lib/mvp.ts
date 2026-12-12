@@ -40,7 +40,7 @@ function prompt(f: TeamFounder, m: Teammate, r: Route, source: string) {
   return `A ${p.stage} founder building ${p.sector} read the piece below and sent it to ${m.name}, their ${m.role} (focus: ${m.focus.join(", ") || m.role}).
 Turn it into the smallest thing ${m.name.split(" ")[0]} could try with this team next week: an MVP, not a strategy.
 
-Piece: ${r.title}
+${r.task ? `The founder handed over this task: ${r.task}\nThe MVP should move that task forward.\n` : ""}Piece: ${r.title}
 URL: ${r.url}
 Founder's takeaway: ${r.take}
 Excerpt:
