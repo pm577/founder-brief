@@ -53,6 +53,7 @@ export type Item = {
   vote?: Vote | null; reason?: Reason | null;
   use?: string; value?: string; // AI launches: how the owner uses it this month, and why it adds value to the company
   why?: string[];               // scripted demo cards: three reasons it adds value
+  target?: { hours: number; text: string }; // Relay's estimate of what the card provides (hours saved + outcome)
   to?: string;                  // scripted demo cards: teammate id it goes to
   basis?: { source: string; from: string; date: string; about: string; quote: string; channel?: string }; // the workspace message it answers
   score?: number;                // AI launches: 1-10 relevance to the company right now; the manager sees the top 3
