@@ -21,6 +21,13 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
   const [fly, setFly] = useState<{ to: string; title: string } | null>(null);
+  // Every send (a Yes tap or an autopilot send, anything that appends a sent answer) plays the org-chart flight.
+  const sentCount = ans.filter((a) => a.sent).length;
+  useEffect(() => {
+    const a = ans.at(-1);
+    if (a?.sent) setFly({ to: a.sent.id, title: f?.issues.at(-1)?.items[a.idx]?.title ?? "" });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentCount]);
 
   const load = useCallback(async () => {
     const a = await fetch(`/api/founders/${id}`, { cache: "no-store" });
@@ -49,7 +56,6 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     if (item === undefined || busy) return;
     const w = yes ? who(idx) : null;
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
-    if (w) setFly({ to: w.id, title: item.title });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, busy, tv, idx]);
 
@@ -133,7 +139,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      {fly && <DelegateSheet to={fly.to} title={fly.title} onClose={() => setFly(null)} />}
+      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} onClose={() => setFly(null)} />}
 
       <nav className="go-more">
         <span className="mute">More:</span>

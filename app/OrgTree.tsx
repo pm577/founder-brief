@@ -5,7 +5,7 @@
 // Motion: ease-in-out for movement already on screen, ease-out for the arrival
 // (Emil Kowalski's rules), ~300 ms per hop, transform/opacity only. With
 // prefers-reduced-motion the path and the person light up with no travel.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { byId, DEPTS, FOUNDER_ID, ORG, orgPath, reportsOf, type OrgPerson } from "@/lib/org";
 import "./org.css";
 
@@ -16,13 +16,22 @@ const HOP = 320;
 const initials = (n: string) => n === "You" ? "You" : n.split(" ").map((w) => w[0]).join("").slice(0, 2);
 type Edge = { from: string; to: string; d: string };
 
+// Optional: how many items each person has received, and a click handler to open their inbox.
+type Extra = { counts?: Record<string, number>; picked?: string; onPick?: (id: string) => void };
+const Ctx = createContext<Extra>({});
+
 function Node({ x, lit, hit }: { x: OrgPerson; lit: boolean; hit: boolean }) {
-  return (
-    <div className={`org-node${lit ? " lit" : ""}${hit ? " hit" : ""}`} data-org={x.id}>
-      <span className="org-av">{initials(x.name)}</span>
-      <span className="org-txt"><b>{x.name}</b><small>{x.role}</small></span>
-    </div>
-  );
+  const { counts, picked, onPick } = useContext(Ctx);
+  const n = counts?.[x.id] ?? 0;
+  const cls = `org-node${lit ? " lit" : ""}${hit ? " hit" : ""}${picked === x.id ? " picked" : ""}${onPick ? " pick" : ""}`;
+  const body = <>
+    <span className="org-av">{initials(x.name)}</span>
+    <span className="org-txt"><b>{x.name}</b><small>{x.role}</small></span>
+    {n > 0 && <span className="org-n" aria-label={`${n} received`}>{n}</span>}
+  </>;
+  return onPick
+    ? <button type="button" className={cls} data-org={x.id} onClick={() => onPick(x.id)}>{body}</button>
+    : <div className={cls} data-org={x.id}>{body}</div>;
 }
 
 function Reports({ of, lit, hit }: { of: string; lit: Set<string>; hit: string }) {
@@ -35,7 +44,7 @@ function Reports({ of, lit, hit }: { of: string; lit: Set<string>; hit: string }
   );
 }
 
-export default function OrgTree({ to, title, run = 0, onDone }: { to?: string; title?: string; run?: number; onDone?: () => void }) {
+export default function OrgTree({ to, title, run = 0, onDone, ...extra }: { to?: string; title?: string; run?: number; onDone?: () => void } & Extra) {
   const box = useRef<HTMLDivElement>(null);
   const fly = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState<Edge[]>([]);
@@ -52,7 +61,7 @@ export default function OrgTree({ to, title, run = 0, onDone }: { to?: string; t
       if (!x.manager) continue;
       const m = r(x.manager), c = r(x.id); if (!m || !c) continue;
       if (x.manager === FOUNDER_ID) {
-        const y = (m.t + m.h + c.t) / 2;
+        const y = m.t + m.h + 12;
         out.push({ from: x.manager, to: x.id, d: `M${m.l + m.w / 2},${m.t + m.h} V${y} H${c.l + c.w / 2} V${c.t}` });
       } else {
         const sx = m.l + 15;
@@ -103,6 +112,7 @@ export default function OrgTree({ to, title, run = 0, onDone }: { to?: string; t
 
   const founder = byId.get(FOUNDER_ID)!;
   return (
+    <Ctx.Provider value={extra}>
     <div className="org" ref={box}>
       <svg className="org-lines" aria-hidden="true">
         {edges.map((e) => <path key={e.to} d={e.d} />)}
@@ -123,6 +133,7 @@ export default function OrgTree({ to, title, run = 0, onDone }: { to?: string; t
       </div>
       <div className="org-fly" ref={fly} aria-hidden="true">{title ?? "New"}</div>
     </div>
+    </Ctx.Provider>
   );
 }
 
