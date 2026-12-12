@@ -14,7 +14,7 @@ Locally, state is kept in `data/db.json`. To deploy, run `supabase.sql` in a Sup
 
 ## Checks
 
-`npm run check` runs the typecheck, a production build and `scripts/smoke.mjs`. The smoke test stubs Exa and Claude and walks the whole flow: survey, issue 1, email vote, team, delegation, integrations dry run, pulse check, and the issue 2 change list. CI runs the same on every PR, and a PR merges only when it passes.
+`npm run check` first runs `scripts/secret-scan.mjs`, which fails if any tracked file holds something that looks like a real key or a `.env` file other than `.env.example` is tracked. Keys live only in `.env.local`, which git ignores. It then runs the typecheck, a production build and `scripts/smoke.mjs`. The smoke test stubs Exa and Claude and walks the whole flow: survey, issue 1, email vote, team, delegation, integrations dry run, pulse check, and the issue 2 change list. CI runs the same on every PR, and a PR merges only when it passes.
 
 ## How the loop works
 
