@@ -23,6 +23,9 @@ const AUTO_MS = 1400;
 // "2026-12-10" → "10 Dec", the way the card bullets already write dates.
 const day = (d: string) => { const t = new Date(d + "T12:00:00Z"); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
 
+// "Founding Engineer & Frontend Lead" -> "Engineer": the first title, without seniority words.
+const shortRole = (r: string) => r.split(/[,&]/)[0].replace(/\b(Founding|Senior|Lead|Principal|Staff)\s+/g, "").trim() || r;
+
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [f, setF] = useState<Founder | null>(null);
@@ -185,7 +188,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </div>}
         {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>Not interesting</button>
-          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]}` : "Yes, keep it"}</span></button>
+          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]} (${shortRole(w.role)})` : "Yes, keep it"}</span></button>
           <button type="button" className="go-pick" onClick={() => setPicking(true)}>Add other people</button>
         </div>}
         <p className="go-note">Please note: more is in development, including switching-cost estimates for each tool, MCP servers and GitHub repo recommendations.</p>
