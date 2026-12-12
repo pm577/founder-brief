@@ -1,3 +1,4 @@
+import { basisLine } from "./basis";
 // Delegation: the founder swipes an item down, the app picks the teammate it
 // belongs to, emails it to them with related podcast episodes, and learns who
 // owns which topic. Routing is deterministic so every pick has a stated reason.
@@ -88,7 +89,7 @@ export function suggest(f: TeamFounder, a: Item): Suggestion {
   const fixed = a.to ? team.find((m) => m.id === a.to) : null;
   if (fixed) {
     const b = a.basis;
-    const why = b ? `${b.source === "Gmail" ? "email" : "Slack message"} from ${b.from.split(",")[0]} on ${b.date} about ${b.about}` : `${fixed.name.split(" ")[0]} owns ${fixed.focus[0]}`;
+    const why = b ? basisLine(b) : `${fixed.name.split(" ")[0]} owns ${fixed.focus[0]}`;
     return { to: fixed.id, name: fixed.name, score: 9, why };
   }
   if (!team.length) return null;
