@@ -13,6 +13,7 @@ export const KEYWORDS: Record<TopicKey, RegExp> = {
   pmf: /\b(user interviews?|customer interviews?|user test\w*|feedback session|churn|retention|analytics|activation)\b/i,
   ai: /\b(AI|LLM|agents?|copilot|automation|gpt|claude|rag|embeddings?|mcp)\b/i,
   ops: /\b(budget|runway|burn|board|accounting|finance|bookkeeping|audit|invoic\w*)\b/i,
+  ainews: /\b(launch(?:ed|es)?|release[sd]?|new model|model release|api access|beta access|changelog|keynote|dev ?day)\b/i,
   leadership: /\b(1:1|one-on-one|offsite|all[- ]hands|retro|team lead|performance review)\b/i,
 };
 // "AI" as a word is too common lowercase ("said" is safe thanks to \b, but "ai" in slugs is noisy); require upper case for the bare token.

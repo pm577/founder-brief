@@ -10,13 +10,13 @@ export default function Survey() {
   const [sector, setSector] = useState("");
   const [focus, setFocus] = useState("");
   const [email, setEmail] = useState("");
-  const [topics, setTopics] = useState<TopicKey[]>([]);
+  const [topics, setTopics] = useState<TopicKey[]>(["ainews"]);
   const [style, setStyle] = useState<StyleKey>("tactical");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
   const toggle = (k: TopicKey) => setTopics((t) => (t.includes(k) ? t.filter((x) => x !== k) : t.length < 3 ? [...t, k] : t));
-  const demo = () => { setStage("seed"); setSector("B2B SaaS for HR and people analytics"); setFocus("whether to move from founder-led sales to a first sales hire"); setTopics(["pricing", "gtm", "fundraising"]); setStyle("tactical"); };
+  const demo = () => { setStage("seed"); setSector("B2B SaaS for HR and people analytics"); setFocus("whether to move from founder-led sales to a first sales hire"); setTopics(["ainews", "gtm", "pricing"]); setStyle("tactical"); };
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
