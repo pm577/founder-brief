@@ -95,6 +95,8 @@ export default function Onboard() {
     // while the search plays, so the cards on /go show them instantly on stage.
     for (const [u, t] of [[QUALIA.site, "Qualia · The understanding engine for robot data"], ...QUALIA_ITEMS.map((a) => [a.url, a.title])]) new Image().src = `/api/preview?u=${encodeURIComponent(u)}&t=${encodeURIComponent(t)}`;
     setCompany("Qualia");
+    // Stage demo: a ready-to-add teammate, so pressing Add shows the team placement.
+    setMiss({ name: "Sally Jensen", role: "Intern ML engineer" });
     const team = QUALIA_ORG.filter((x) => x.id !== FOUNDER_ID);
     play([
       { text: `Searching public profiles for “${QUALIA.name}”` },
