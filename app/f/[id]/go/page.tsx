@@ -3,6 +3,7 @@
 // each with why it adds value to the company. Yes sends it to the teammate who
 // will use it; No teaches the feed. Then the next month's issue, with what changed.
 import { use, useCallback, useEffect, useMemo, useState } from "react";
+import { ModePicker, useMode } from "@/app/RelayMode";
 import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
@@ -34,6 +35,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sentCount]);
   const [auto, setAuto] = useState(false);
+  const [mode, setMode] = useMode(), [gear, setGear] = useState(false);
+  useEffect(() => { setAuto(mode.auto); }, [mode.auto]); // onboarding's "Fully automate" turns Autopilot on
 
   const load = useCallback(async () => {
     const a = await fetch(`/api/founders/${id}`, { cache: "no-store" });
@@ -127,10 +130,12 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         {i > 0 && !done ? <button type="button" className="go-back" onClick={() => setAns((a) => a.slice(0, -1))}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>Back</button>
           : <Link className="go-back" href="/"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>Back</Link>}
         <strong>{company}</strong>
-        <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
+        <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => { setAuto(e.target.checked); setMode({ auto: e.target.checked }); }} /> Autopilot</label>
+        <button type="button" className="go-link go-gear" aria-expanded={gear} onClick={() => setGear((g) => !g)}>Settings</button>
       </div>
       <ReadingFrom href={`/f/${id}/connect`} />
       {!done && potential > 0 && <p className="go-how">{order.length} cards this month. If your team acts on all {order.length}, Relay estimates <b>~{span(potential)}</b> saved.</p>}
+      {gear && <div className="go-card go-settings"><ModePicker mode={mode} set={setMode} /></div>}
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
