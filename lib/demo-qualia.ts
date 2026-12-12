@@ -110,7 +110,7 @@ const item = (x: Omit<Item, "text" | "preferred"> & { to: string; why: string[];
 // Obvious news (funding rounds, launches Fabian would already have read) is left out.
 export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[] = [
   item({
-    title: "LeRobot now trains on per-episode scores: Qualia's verdicts can decide what a customer's robot learns from",
+    title: "LeRobot now reads a score file at training time. Qualia's verdicts can be that file in every LeRobot team's training run",
     url: "https://github.com/huggingface/lerobot/releases/tag/v0.7.1", domain: "github.com", date: "2026-12-10",
     topic: "ai_repo", topicLabel: "Open source · robot learning", to: "quantao", basis: B.lerobot,
     target: { hours: 120, text: "~3 engineer-weeks of integration skipped, and a pilot one step from a paid contract (assumed ~€60k/year)" },
@@ -118,9 +118,9 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     value: "The humanoid pilot's ask ('scores in a format LeRobot reads') is now a file format, not an integration project. Qualia's PASS/FAIL confidence becomes the weight that decides what their robot learns from.",
     use: "Quantao writes Qualia's episode scores as a lerobot-score file for the pilot's dataset and runs one weighted training job against their unweighted baseline.",
     why: [
-      "What changed: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score that training reads. Qualia already exports training sets in LeRobot format.",
-      "Impact: the humanoid pilot's ask becomes a file export, and Qualia sits inside their training loop, the step before a paid contract (assumption: €60k/year).",
-      "Bonus: the same file shows which episodes were down-weighted, the training-data evidence cobot makers need under the Machinery Regulation from 20 Jan 2027.",
+      "What your engineers already know: LeRobot v0.7.1 (10 Dec) replaced its one-off weighting script with lerobot-score, a per-episode score file that training reads.",
+      "What it means for Qualia: that file is a channel, not a feature. Qualia already exports LeRobot format, so the humanoid pilot's ask is one export, and every team training on LeRobot is one export from running Qualia inside training.",
+      "A second buyer: the file records which episodes were down-weighted and why. Cobot makers selling under the Machinery Regulation from 20 Jan 2027 can put that in their technical file, so the same export is a compliance record, sold to safety teams, not only ML teams.",
     ], score: 10,
   }),
   item({
@@ -134,11 +134,11 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: Rerun 0.46 (11 Dec) writes recordings and layouts into a Rerun catalog from Python, and LeRobot already installs Rerun.",
       "Impact: both pilot teams see Qualia's labels on their own episode timeline this month, without Qualia building a viewer.",
-      "Qualia shows up inside a tool the customer opens every day.",
+      "Your call, not Matan's: a custom episode viewer is ~6 weeks of frontend. This release lets you cut it from the roadmap before it starts.",
     ], score: 9,
   }),
   item({
-    title: "Podcast: 1,000 curated robot hours beat a million. Qualia can tell the customer which of their 4,000 hours count",
+    title: "An Innodata VP said on record that 1,000 curated robot hours beat a million. Quote him, not yourself, in the 4,000-hour answer",
     url: "https://machineminds.buzzsprout.com/2212148/episodes/20206731-why-1-000-hours-of-data-beats-a-million-with-frank-tanner", domain: "machineminds.buzzsprout.com", date: "2026-12-02",
     topic: "ainews", topicLabel: "Podcast · robot data quality", to: "adrian", basis: B.mm,
     target: { hours: 16, text: "~2 days saved on the customer's data-quality answer, plus a repeatable audit offer" },
@@ -148,7 +148,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: Innodata's VP of Robotics said on record (2 Dec) that curated data beats volume, so the claim no longer rests on Qualia alone.",
       "Impact: the customer gets their own usable-hours number next to an outside benchmark, and every new pilot can be offered the same data audit.",
-      "A day of Adrian's evaluation work plus one listen.",
+      "Why it lands: a buyer discounts the vendor saying 'quality beats volume'. The same line from a data-labelling company's VP of Robotics is evidence.",
     ], score: 8,
   }),
   // "Show more": precomputed, opened from the done screen. Same shape: message → release → impact → person.
@@ -163,7 +163,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     why: [
       "What changed: on 3 Dec a public test put a number on bad robot data: 36.5 points of success lost, and the training run never complained.",
       "Impact: the 'just train on everything' objection becomes a slide, not a debate.",
-      "Jonathan sits between the robot-ML team and product, so he can turn the rerun into a demo.",
+      "The non-obvious part: the bad run looked healthy. Loss curves gave no warning, which is the case for checking data before training, not after.",
     ], score: 7,
   }),
   item({
@@ -176,7 +176,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Adrian runs the pilot's pi0.5 through vla.cpp INT8 on an Orin and compares actions and latency.",
     why: [
       "What changed: on 9 Dec vla.cpp shipped INT8 pi0.5 and fused CUDA kernels that cut Jetson AGX Orin latency 23 to 40% with identical actions.",
-      "Impact: the pilot keeps its hardware, and Qualia looks like the team that fixed it.",
+      "Impact: the pilot keeps the Jetson it already owns instead of budgeting a bigger box, and that budget can go to Qualia instead.",
       "Adrian already deploys policies to edge devices, so this is his call to make.",
     ], score: 6,
   }),
@@ -190,7 +190,7 @@ export const QUALIA_ITEMS: (Item & { to: string; why: string[]; basis: Basis })[
     use: "Artur runs tonight's RoboTwin sweep with LoongForge's published pi0.5 recipe and compares the numbers.",
     why: [
       "What changed: on 11 Dec LoongForge published parallel evaluation recipes for pi0.5 on RoboTwin, 23.2x faster end to end.",
-      "Impact: more recipes tested per week means customer tasks reach 99% sooner.",
+      "Impact: evaluation stops being the bottleneck. Several recipes a day instead of one means Qualia's data checks get tested against more policies per pilot week.",
       "It also reads LeRobot v3 data, which Qualia already exports.",
     ], score: 5,
   }),
