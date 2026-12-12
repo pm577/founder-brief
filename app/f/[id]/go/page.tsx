@@ -86,7 +86,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     <main className="go-main">
       <div className="go-top">
         <strong>{company}</strong>
-        <span className="mute">Month {is.no} · for the team manager</span>
+        <span className="mute">Month {is.no} · for the founder</span>
       </div>
       <ol className="go-how">
         <li><b>1</b> The 3 AI tools your team needs to know right now</li>
