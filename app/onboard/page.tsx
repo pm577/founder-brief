@@ -39,6 +39,8 @@ export default function Onboard() {
   const router = useRouter();
   const [name, setName] = useState(""), [company, setCompany] = useState("");
   const [phase, setPhase] = useState<Phase>("who");
+  // Demo: home links here as Fabian at Qualia, so the jury starts as him.
+  useEffect(() => { const q = new URLSearchParams(location.search); if (q.get("name")) setName(q.get("name")!); if (q.get("company")) setCompany(q.get("company")!); }, []);
   const [lines, setLines] = useState<Line[]>([]);
   const [facts, setFacts] = useState<Fact[]>([]);
   const [res, setRes] = useState<(Pick<OrgResearch, "source" | "notes" | "about"> & { script?: "qualia" }) | null>(null);
