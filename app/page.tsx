@@ -23,7 +23,7 @@ export default function Home() {
       <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
         <Hero />
         <h2 style={{ fontSize: 24 }}>What your team needs to know this month</h2>
-        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>You are Fabian, CEO of Qualia. This month's robotics news, competitor moves and tools, each tied to a message from your team and three reasons it matters. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
+        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>You are Fabian, CEO of Qualia. Three things that shipped this month, each matched to something a customer or your team already asked for. Send one and it lands with the teammate who will use it. Say no and next month gets sharper.</p>
         <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={() => router.push("/onboard?name=Fabian%20Kerj&company=Qualia")}>Start as Fabian at Qualia</button>
         <p style={{ marginTop: 12 }}><button className="ghost" type="button" disabled={busy} onClick={quick}>{busy ? "Opening Fabian's month…" : "Skip to Fabian's month"}</button></p>
         {err && <div className="status err">{err}</div>}

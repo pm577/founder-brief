@@ -20,13 +20,13 @@ function AppLogo({ id, size = 20 }: { id: string; size?: number }) {
 
 export function ReadingFrom({ href }: { href: string }) {
   const [on] = useConnected();
-  const shown = on.slice(0, 8), more = CONNECTORS.length - shown.length;
+  const shown = on.slice(0, 8), more = on.length - shown.length; // only what is connected; never imply the whole catalogue is read
   const name = (id: string) => CONNECTORS.find((c) => c.id === id)?.name ?? id;
   return (
     <Link className="ap-strip" href={href} aria-label={`Reading from ${on.length} connected tools. Connect more`}>
-      <span className="mute">Reading from</span>
+      <span className="mute">{on.length ? "Reading from" : "Connect your tools"}</span>
       <span className="ap-logos">{shown.map((id) => <span key={id} className="ap-chip" title={name(id)}><AppLogo id={id} size={14} /></span>)}</span>
-      <span className="ap-more">+{more} more</span>
+      {more > 0 && <span className="ap-more">+{more} more</span>}
     </Link>
   );
 }

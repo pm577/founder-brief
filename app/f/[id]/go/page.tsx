@@ -114,6 +114,8 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const last = ans.at(-1);
   const w = idx === undefined ? null : who(idx);
   const company = f.profile.sector.split(",")[0];
+  // Founders plan in engineer-weeks; an hour total like ~376 reads as false precision.
+  const span = (h: number) => (h >= 40 ? `${Math.round(h / 40)} engineer-weeks` : `${h} hours`);
   const potential = order.reduce((h, k) => h + (items[k]?.target?.hours ?? 0), 0);
   const hours = ans.filter((a) => a.yes).reduce((h, a) => h + (items[a.idx]?.target?.hours ?? 0), 0);
 
@@ -126,7 +128,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
       <ReadingFrom href={`/f/${id}/connect`} />
-      {!done && potential > 0 && <p className="go-how">{order.length} cards this month. Relay estimates <b>~{potential} hours</b> saved if your team acts on them.</p>}
+      {!done && potential > 0 && <p className="go-how">{order.length} cards this month. If your team acts on all {order.length}, Relay estimates <b>~{span(potential)}</b> saved.</p>}
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
@@ -168,7 +170,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <section className="go-card go-done">
           <h1>{auto ? "Autopilot sent this month" : "Done for this month"}</h1>
           <p>{ans.filter((a) => a.yes).length} yes, {ans.filter((a) => !a.yes).length} no{sentList.length ? `, ${sentList.length} sent to your team` : ""}.</p>
-          {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{hours} hours</b>.</p>}
+          {hours > 0 && <p className="go-total">Relay estimates this month saves your team <b>~{span(hours)}</b>.</p>}
           {sentList.length > 0 && <ul>{sentList.map((a, k) => <li key={k}><b>{a.sent!.name}</b> ({a.sent!.role}): {items[a.idx].title}</li>)}</ul>}
           <button type="button" className="go-yes go-wide" disabled={!!busy} onClick={next}>{busy || "Show next month"}</button>
           {err && <p className="err">{err}</p>}
