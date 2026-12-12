@@ -22,6 +22,22 @@ Why this beats "the engineers already follow LeRobot": the engineer sees the rel
 
 ROI line for stage (one card, not the survey average): the LeRobot card turns a ~3 engineer-week integration into a file export and moves a pilot one step from a paid contract. Relay costs €300 a month; one card like that a quarter covers a year. The generic version (three people, two hours a week, €51.7/h) stays as backup.
 
+### Jury questions (12 Dec 2026), with answers
+**Alexander Thorup** (CEO Altid Hjem, agent-first operator, ex-EY, fractional CFO)
+1. *"376 hours is your own estimate. What has anyone actually adopted?"* Nothing yet, and we say so. Each card carries its own estimate and its assumption; the metric we will report is tools still in use 30 days after the yes, from a 10-founder pilot starting next week.
+2. *"Why €300 flat and not per outcome?"* Flat is what a founder can approve without a meeting. Once we can measure 30-day adoption, we move to a lower base plus a fee per adopted tool; we can't price on outcomes before we can measure them.
+3. *"My coding agents already pick up issues. Why not just tell Claude to watch releases?"* An agent watches what you point it at. Relay chooses what to point at: it joins a dated customer ask to a dated release and names the owner. That join, and the record of which ones got used, is the product. Relay also runs as an MCP server, so your agents can call it.
+
+**Alexey Taktarov / molefrog** (founder moi.computer, Fira YC W25, resume.io; open source and hackathon builder)
+1. *"Is any of this live, or a replay?"* Fabian's path replays research verified this morning so the stage is deterministic. Type any other name and the same flow runs live: public profiles, company register, team. The connectors are front end only today; the Slack bot and MCP server are real and pass our smoke tests.
+2. *"What breaks first at 100 companies?"* Matching quality, not infrastructure. A wrong card costs trust fast, so every card shows its evidence and a No with a reason changes next month's picks.
+3. *"Why a web app and not inside Slack or Discord?"* It is both: the same card renders in Slack, on the web and over MCP. The web view is for the demo.
+
+**Fabian Kerj** (Co-founder and CEO of Qualia, robot-data platform; ex-Antler)
+1. *"Ludvig's team already follows LeRobot. What do I learn?"* Not the release. You learn that the release answers the humanoid pilot's 10 Dec email, and that Quantao should do the export today. The engineer sees releases, you see customer emails; Relay holds both.
+2. *"You'd read our Gmail and Discord. Why would I allow that?"* Read-only, and we keep the extracted problem and its date, not the archive. Start with one channel; every card links back to the message it came from.
+3. *"Where did my team chart come from?"* Public profiles and posts only: 12 people with a current Qualia role, placed under the co-founder their own posts and the Partech profile name. You confirm before anything is saved; nothing is sent to anyone.
+
 ### What we make (plain version, the "could you rebuild it from this" test)
 A Slack bot and web app for the founder of a 10 to 100 person company. It connects to the team's tools, extracts dated problems ("8 Dec, #sales: Mette says CRM notes take an hour after every call"), and matches them against the week's AI launches, open-source repos and MCP servers. The founder gets three cards, each with the evidence, the launch link and a worth-switching score against the tool the team already uses (time to switch, ease for staff, whether context comes along, whether it is clearly better, whether it will stay better). Yes routes the card to the teammate who owns the problem; No is recorded with its reason. Works in Slack, on the web, or from Claude and other assistants over MCP.
 

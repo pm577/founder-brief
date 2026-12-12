@@ -12,8 +12,8 @@ export function Hero() {
     <div className="hero" aria-hidden="true">
       <div className="hero-card">
         <span className="hero-tag">Open source, robot learning</span>
-        <b>LeRobot v0.7.1: episode scoring is now one command</b>
-        <small>Replaces the reward-weighting scripts your team maintains by hand.</small>
+        <b>LeRobot v0.7.1 now trains on per-episode scores</b>
+        <small>A pilot customer asked for scores LeRobot can read. Since 10 Dec, it reads them.</small>
         <span className="hero-yes"><Avatar id="quantao" dept="eng" size={18} />Send to Quantao</span>
       </div>
       <div className="hero-tree">
