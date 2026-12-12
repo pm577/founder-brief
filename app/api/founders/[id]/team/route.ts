@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getFounder, saveFounder } from "@/lib/store";
+import { orgTeam } from "@/lib/org";
 import { enrich, newTeammate, owners, SAMPLE_TEAM, suggest, type TeamFounder } from "@/lib/team";
 
 export const maxDuration = 60;
@@ -24,6 +25,7 @@ export async function GET(_: Request, { params }: Ctx) {
 
 const Body = z.discriminatedUnion("action", [
   z.object({ action: z.literal("sample") }),
+  z.object({ action: z.literal("org") }), // the whole fictional org chart (lib/org.ts) as routable teammates
   z.object({ action: z.literal("add"), name: z.string().min(1).max(80), role: z.string().min(1).max(80), email: z.string().email().optional().or(z.literal("")), url: z.string().max(300).optional() }),
   z.object({ action: z.literal("remove"), id: z.string() }),
   z.object({ action: z.literal("enrich"), id: z.string() }),
@@ -40,6 +42,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const x = b.data;
   try {
     if (x.action === "sample") f.team = [...f.team.filter((m) => !m.sample), ...SAMPLE_TEAM.filter((s) => !f.team!.some((m) => m.id === s.id))];
+    if (x.action === "org") f.team = [...f.team.filter((m) => !m.sample), ...orgTeam().filter((s) => !f.team!.some((m) => m.id === s.id))];
     if (x.action === "add") f.team.push(newTeammate(x, f.team.map((m) => m.id)));
     if (x.action === "remove") f.team = f.team.filter((m) => m.id !== x.id);
     if (x.action === "enrich") {

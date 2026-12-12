@@ -6,10 +6,11 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
+import { DelegateSheet } from "@/app/OrgTree";
 import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
-type Ans = { idx: number; yes: boolean; sent?: { name: string; role: string } };
+type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
 const TOP = 4; // three AI tools, then one industry item
 const AUTO_MS = 1400;
 
@@ -20,6 +21,14 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [fly, setFly] = useState<{ to: string; title: string } | null>(null);
+  // Every send (a Yes tap or an autopilot send, anything that appends a sent answer) plays the org-chart flight.
+  const sentCount = ans.filter((a) => a.sent).length;
+  useEffect(() => {
+    const a = ans.at(-1);
+    if (a?.sent) setFly({ to: a.sent.id, title: f?.issues.at(-1)?.items[a.idx]?.title ?? "" });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentCount]);
   const [auto, setAuto] = useState(false);
 
   const load = useCallback(async () => {
@@ -43,7 +52,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const idx = order[i];
   const item = idx === undefined ? undefined : items[idx];
   const done = order.length > 0 && i >= order.length;
-  const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { name: s.name.split(" ")[0], role: m.role } : null; };
+  const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { id: m.id, name: s.name.split(" ")[0], role: m.role } : null; };
 
   const answer = useCallback((yes: boolean) => {
     if (item === undefined || busy) return;
@@ -146,9 +155,12 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
+      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} onClose={() => setFly(null)} />}
+
       <nav className="go-more">
         <span className="mute">More:</span>
         <Link href={`/f/${id}`}>All {items.length} items and the profile</Link>
+        <Link href={`/f/${id}/org`}>Your org chart</Link>
         <Link href={`/f/${id}/swipe`}>Tasks</Link>
         <Link href={`/f/${id}/library`}>Library</Link>
         <Link href={`/f/${id}/mvp`}>MVPs</Link>
