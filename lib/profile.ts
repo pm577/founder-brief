@@ -70,6 +70,8 @@ export function newProfile(s: Survey): Profile {
 // so it stays news even while the profile-wide window is longer.
 export const AI_NEWS = "ainews";
 export const AI_NEWS_DAYS = 14;
+export const AI_NEWS_FLOOR = 3;
+export const AI_NEWS_FLOOR_WEIGHT = 0.6;
 
 // Largest-remainder allocation of ISSUE_SIZE slots across the top topics.
 export function plan(p: Profile, now = new Date()): PlanEntry[] {
@@ -84,13 +86,24 @@ export function plan(p: Profile, now = new Date()): PlanEntry[] {
     slots[i]++;
   }
   while (total() > ISSUE_SIZE) slots[slots.indexOf(Math.max(...slots))]--;
+  // AI news leads: while its weight is at least AI_NEWS_FLOOR_WEIGHT it gets half the issue,
+  // taken one slot at a time from the largest other topic (never below 1).
+  const ai = act.findIndex((t) => t.id === AI_NEWS);
+  if (ai >= 0 && act[ai].weight >= AI_NEWS_FLOOR_WEIGHT) {
+    while (slots[ai] < AI_NEWS_FLOOR) {
+      let j = -1;
+      slots.forEach((n, k) => { if (k !== ai && n > 1 && (j < 0 || n > slots[j])) j = k; });
+      if (j < 0) break;
+      slots[j]--; slots[ai]++;
+    }
+  }
   const sinceFor = (t: Topic) => new Date(now.getTime() - Math.min(p.recency, t.days ?? p.recency) * 864e5).toISOString().slice(0, 10);
   return act.map((t, i) => {
     if (t.id === AI_NEWS) {
-      let query = `announcement or launch of a new AI model, tool or API that a ${p.stage} ${p.sector} founder should know about`;
+      let query = `news of a newly released AI model, AI developer tool, agent framework or API from an AI lab or major platform`;
       if (t.mods.length) query += `, ${t.mods.join(", ")}`;
       if (t.anchor) query += `, similar in angle to "${t.anchor}"`;
-      let objective = `Find recent news of new AI models, tools, APIs and launches, from the source that announced or reported it, that changes what a ${p.stage} founder building ${p.sector} can do this week.`;
+      let objective = `Find the most important new AI models, tools, APIs and launches of the last two weeks, from the lab or outlet that announced or reported them. Prefer general AI news over launches inside one vertical; a ${p.stage} founder building ${p.sector} reads it to know what just became possible.`;
       if (p.prefer.length) objective += ` Rank pages from ${p.prefer.join(", ")} higher.`;
       objective += " Exclude evergreen explainers, listicles and vendor landing pages.";
       return { id: t.id, label: t.label, n: slots[i], query, objective, startPublishedDate: sinceFor(t), excludeDomains: [...p.avoid] };
@@ -113,7 +126,7 @@ export const RULES: [string, string][] = [
   ["Already knew it", "recency window halves (min 7 days), adds 'non-obvious' to the query"],
   ["Don't trust the source", "domain goes to Exa's excludeDomains"],
   ["Not interested", `topic weight -0.35; under ${MIN_WEIGHT} it gets no slots`],
-  ["Every issue", `top ${MAX_TOPICS} topics by weight share ${ISSUE_SIZE} slots; sent URLs never repeat`],
+  ["Every issue", `top ${MAX_TOPICS} topics by weight share ${ISSUE_SIZE} slots; New in AI gets ${AI_NEWS_FLOOR} while its weight is ${AI_NEWS_FLOOR_WEIGHT}+; sent URLs never repeat`],
   ["Free text", "Claude maps it to boost / add / drop, clamped to ±0.4, quoted as the reason"],
 ];
 
