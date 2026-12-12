@@ -86,7 +86,11 @@ export function suggest(f: TeamFounder, a: Item): Suggestion {
   const team = f.team ?? [], routes = f.routes ?? [];
   if (a.to === "founder") return null; // founder-first cards stay with the founder
   const fixed = a.to ? team.find((m) => m.id === a.to) : null;
-  if (fixed) return { to: fixed.id, name: fixed.name, score: 9, why: `${fixed.name.split(" ")[0]} owns ${fixed.focus[0]}` };
+  if (fixed) {
+    const b = a.basis;
+    const why = b ? `${b.source === "Gmail" ? "email" : "Slack message"} from ${b.from.split(",")[0]} on ${b.date} about ${b.about}` : `${fixed.name.split(" ")[0]} owns ${fixed.focus[0]}`;
+    return { to: fixed.id, name: fixed.name, score: 9, why };
+  }
   if (!team.length) return null;
   const task = (a as Routable).task ?? "";
   const text = words(`${task} ${a.title} ${a.take} ${a.topicLabel}`);
@@ -159,7 +163,8 @@ export async function route(f: TeamFounder, picks: { id: string; issue: number; 
   for (const p of picks) {
     const a = p.item;
     if (f.routes.some((r) => r.id === p.id)) continue;
-    const s = p.to ? { to: p.to, why: "you picked them" } : suggest(f, a);
+    const sg = suggest(f, a);
+    const s = p.to ? { to: p.to, why: sg?.to === p.to ? sg.why : "you picked them" } : sg;
     const m = s && f.team?.find((x) => x.id === s.to);
     if (!s || !m) { skipped.push(a.title); continue; }
     const r: Route = { id: p.id, issue: p.issue, idx: p.idx, title: a.title, url: a.url, take: a.take, topic: a.topic, topicLabel: a.topicLabel, to: m.id, why: s.why, at: new Date().toISOString(), podcasts: [], delivery: "", task: a.task };
