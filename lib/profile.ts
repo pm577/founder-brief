@@ -45,7 +45,9 @@ export type Item = {
 };
 export type ProfileEvent = { field: string; before: string; after: string; why: string; topic?: string; source: "rule" | "free_text" };
 export type Issue = { no: number; at: string; plan: PlanEntry[]; items: Item[]; notes: string[]; events: ProfileEvent[]; free?: string };
-export type Founder = { id: string; name: string; email: string | null; profile: Profile; issues: Issue[]; seen: string[]; snapshots: Profile[] };
+export type Founder = { id: string; name: string; email: string | null; profile: Profile; issues: Issue[]; seen: string[]; snapshots: Profile[];
+  // Events written by integrations (e.g. calendar context) between issues; shown in the next issue's change list.
+  pendingContext?: ProfileEvent[] };
 
 export const ISSUE_SIZE = 6;
 export const MAX_TOPICS = 4;

@@ -43,7 +43,8 @@ export async function submitPulse(id: string, issueNo: number, ratings: Ratings,
     const r = ratings[i];
     if (r) { a.vote = r.vote; a.reason = r.vote === "down" ? r.reason ?? null : null; }
   });
-  const events = applyVotes(f.profile, is.items);
+  const events = [...(f.pendingContext ?? []), ...applyVotes(f.profile, is.items)];
+  f.pendingContext = [];
   const text = free.trim().slice(0, 500);
   if (text) {
     const d = await interpretFree(text, f.profile);
