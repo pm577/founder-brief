@@ -67,7 +67,7 @@ export default function Connect() {
 
     <section className="cx-list" aria-label="Tools">{rows.map((p) => <div key={p.id} className={`cx-card${p.connected ? " on" : ""}`}>
       <div className="cx-logo"><Logo id={p.id} size={32} /></div>
-      <div className="cx-text"><h3>{p.label}{p.connected && <span className="cx-dot" aria-label="connected" />}</h3><p className="mute">{p.connected ? `${p.account} · ${p.preview.length} ${p.preview.length === 1 ? "task" : "tasks"} for you` : p.reads}</p></div>
+      <div className="cx-text"><h3>{p.label}</h3><p className="mute">{p.connected ? `Connected to ${p.account}, ${p.preview.length} ${p.preview.length === 1 ? "task" : "tasks"} for you` : p.reads}</p></div>
       <div className="cx-btn">{p.connected ? <button className="ghost" type="button" disabled={busy === p.id} onClick={() => set(p.id, false)}>Disconnect</button>
         : <button className="go" type="button" disabled={!!busy} onClick={() => setAsk(p)}>Connect</button>}</div>
     </div>)}</section>
