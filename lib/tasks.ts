@@ -5,8 +5,8 @@
 //
 // Unlike calendar context (which never stores titles), tasks keep their title:
 // the card has to say which task it is for. Only the next 7 days are read.
-import Exa from "exa-js";
 import { writeTakeaways } from "./claude";
+import { exa } from "./exa";
 import { parseIcs, sampleEvents, type CalEvent } from "./integrations/calendar";
 import { applyVotes, domainOf, REASONS, type Item, type Reason, type Vote } from "./profile";
 import { route, suggest, topicsIn, type Routable, type Suggestion, type TeamFounder } from "./team";
@@ -18,8 +18,6 @@ export type TaskCard = Routable & { key: string; taskId: string; task: string; d
 export type TaskFounder = TeamFounder & { tasks?: Task[]; taskCards?: TaskCard[]; taskRound?: number };
 
 const PER_TASK = 2, MAX_TASKS = 5, HORIZON = 7;
-let client: Exa | null = null;
-const exa = () => (client ??= new Exa(process.env.EXA_API_KEY));
 const tid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
 
 // Calendar events that look like work to prepare for (not 1:1s or lunch).
@@ -141,7 +139,7 @@ export async function submitDeck(f: TaskFounder, round: number, acts: TaskAct[])
     return a.kind === "delegate" && x ? [{ id: `task-${round}-${x.i}`, issue: 0, idx: x.i, item: x.c, to: a.to }] : [];
   }));
   f.seen.push(...cards.map((c) => c.url));
-  f.taskCards = [];
+  f.taskCards = []; f.taskRound = round + 1; // a resubmit of this deck is now stale
   const done = new Set(del.routes.map((r) => r.task));
   f.tasks = (f.tasks ?? []).filter((t) => !done.has(t.title)); // delegated tasks leave the founder's deck
   return { events: [...voteEvents, ...del.events], routes: del.routes, skipped: del.skipped };
