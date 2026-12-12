@@ -20,6 +20,7 @@ import { Preview } from "@/app/Visuals";
 import type { OrgResearch } from "@/lib/orgResearch";
 import "../f/[id]/go/go.css";
 import "./onboard.css";
+import { ConnectStep } from "@/app/Apps";
 
 const TOOLS_FOR: Record<Dept | "ceo", string[]> = {
   ceo: ["Slack", "Gmail", "Calendar", "Notion"], founders: ["Slack", "Gmail", "Calendar", "Notion"], eng: ["Slack", "GitHub", "Linear"],
@@ -32,7 +33,7 @@ const isQualia = (name: string, company: string) => /^\s*fabian\s+kerj\s*$/i.tes
 
 type Fact = { label: string; value: string; url: string };
 type Line = { text: string; url?: string };
-type Phase = "who" | "company" | "search" | "profile" | "build" | "edit" | "save";
+type Phase = "who" | "company" | "search" | "profile" | "tools" | "build" | "edit" | "save";
 const reduced = () => typeof window !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function Onboard() {
@@ -149,16 +150,16 @@ export default function Onboard() {
   }
 
   const n = people.length - 1;
-  const step = phase === "who" || phase === "company" ? 1 : phase === "search" || phase === "profile" ? 2 : 3;
+  const step = phase === "who" || phase === "company" ? 1 : phase === "search" || phase === "profile" ? 2 : phase === "tools" ? 3 : 4;
   const wide = phase === "build" || phase === "edit" || phase === "save";
   return (
     <main className="go-main ob" style={{ maxWidth: wide ? 1240 : 640 }}>
       <div className="go-top">
         <Link className="go-back" href="/">Back</Link>
         <strong>{company || "Relay"}</strong>
-        <span className="mute">Step {step} of 3</span>
+        <span className="mute">Step {step} of 4</span>
       </div>
-      <div className="ob-steps" aria-hidden="true">{[1, 2, 3].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
+      <div className="ob-steps" aria-hidden="true">{[1, 2, 3, 4].map((k) => <span key={k} className={k < step ? "d" : k === step ? "on" : ""} />)}</div>
 
       {(phase === "who" || phase === "company") && (
         <form key={phase} className="go-card ob-ask" onSubmit={who}>
@@ -183,6 +184,7 @@ export default function Onboard() {
         </section>
       )}
 
+      {phase === "tools" && <ConnectStep onDone={() => { setShown(1); setPhase("build"); }} />}
       {phase === "profile" && (
         <section className="go-card ob-profile">
           <h1><span>Is this you?</span></h1>
@@ -199,7 +201,7 @@ export default function Onboard() {
           <ul className="ob-facts">{facts.map((f, k) => <li key={f.label} style={{ "--i": k } as React.CSSProperties}><b>{f.label}</b><span>{f.url ? <a href={f.url} target="_blank" rel="noreferrer">{f.value}</a> : f.value}</span></li>)}</ul>
           <div className="go-btns">
             <button type="button" className="go-no" onClick={() => { setPhase("company"); setLines([]); }}>Not me</button>
-            <button type="button" className="go-yes" onClick={() => { setShown(1); setPhase("build"); }}>That's me: build my team</button>
+            <button type="button" className="go-yes" onClick={() => setPhase("tools")}>That's me</button>
           </div>
         </section>
       )}
