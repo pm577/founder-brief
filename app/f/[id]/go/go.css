@@ -86,8 +86,13 @@
 .go-top:has(.go-gear){grid-template-columns:auto 1fr auto auto}
 .go-top .go-gear{float:none;margin:0 -8px 0 0}
 
-/* Urgent lane: strategic cards can alert the founder in Slack now */
+/* Live Slack alert, then two rows: Interesting / Not interesting, then Send to {owner} / other people */
 .go-urgent{display:flex;align-items:center;gap:8px;margin-top:8px}
 .go-upill{flex:none;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:#b42318;color:#fff}
 .go-ubtn{flex:1;min-height:44px;padding:0 14px;border-radius:var(--rb);border:1px solid #b42318;background:transparent;color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
 .go-ubtn:disabled{cursor:default;opacity:.85}
+@media(hover:hover) and (pointer:fine){.go-ubtn:not(:disabled):hover{background:color-mix(in srgb,#b42318 12%,transparent)}}
+.go-ucap{margin:4px 0 0;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go-btns.go-btns2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.go-btns.go-btns2 .go-yes{grid-column:auto;grid-row:auto}
+.go-btns.go-btns2 .go-span{grid-column:1/-1}
