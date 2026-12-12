@@ -26,3 +26,7 @@
 .go-more{display:flex;flex-wrap:wrap;gap:14px;margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px}
 .go-value{font-size:16px;color:var(--ink);margin:14px 0 0}
 .go-why{margin:12px 0 0;padding-left:20px;font-size:15px}.go-why li{margin:6px 0}
+.go-basis{margin:14px 0 0;font-size:15px;color:var(--ink)}
+.go-basis blockquote{margin:10px 0 0;padding:8px 12px;border-left:3px solid var(--acc);background:var(--alt);border-radius:0 var(--r) var(--r) 0;color:var(--ink2);font-size:14px}
+.go-why li{font-weight:500}
+.go-linkline{margin:12px 0 0;font-size:14px}

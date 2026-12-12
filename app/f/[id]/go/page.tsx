@@ -107,7 +107,11 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <div className="go-tag">{i + 1} of {order.length} · {item.topicLabel}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
           <div className="mute">{item.domain}{item.date ? " · " + item.date.slice(0, 10) : ""}</div>
-          {item.why?.length ? <><p className="go-take">{item.take}</p><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul></>
+          {item.basis && <div className="go-basis">
+            <p>Based on a <b>{item.basis.source}</b> {item.basis.source === "Gmail" ? "email" : "message"} from {item.basis.from}{item.basis.channel ? ` in ${item.basis.channel}` : ""}, dated {item.basis.date}, about {item.basis.about}. This will solve it: {item.take}</p>
+            <blockquote>“{item.basis.quote}”</blockquote>
+          </div>}
+          {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">Open {item.domain === "github.com" ? item.url.replace("https://", "") : item.domain} →</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
           {item.use && <p className="go-take"><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</p>}
         </article>
