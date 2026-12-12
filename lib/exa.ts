@@ -25,7 +25,7 @@ export async function runPlan(p: Profile, plan: PlanEntry[], seen: string[]) {
     const x = plan[i];
     if (r.status === "rejected") { notes.push(`${x.label}: search failed (${String(r.reason?.message ?? r.reason).slice(0, 120)})`); return; }
     const all = r.value.results;
-    const fresh = all.filter((a) => a.url.startsWith("https://") && !seenSet.has(a.url));
+    const fresh = all.filter((a) => a.url.startsWith("https://") && !/^https:\/\/([a-z0-9-]+\.)*exa\.ai(\/|$)/.test(a.url) && !seenSet.has(a.url));
     if (all.length - fresh.length) notes.push(`${x.label}: ${all.length - fresh.length} already-sent link(s) skipped`);
     const ranked = fresh
       .map((a) => ({ a, pref: p.prefer.includes(domainOf(a.url)) }))
