@@ -10,6 +10,7 @@ import type { Suggestion, Teammate } from "@/lib/team";
 import { DelegateSheet } from "@/app/OrgTree";
 import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
+import { layerFor } from "@/lib/layers";
 import "./go.css";
 import { ReadingFrom } from "@/app/Apps";
 import { Wrapped } from "./Wrapped";
@@ -22,6 +23,9 @@ const AUTO_MS = 1400;
 // "2026-12-10" → "10 Dec", the way the card bullets already write dates.
 const day = (d: string) => { const t = new Date(d + "T12:00:00Z"); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
 
+// "Founding Engineer & Frontend Lead" -> "Engineer": the first title, without seniority words.
+const shortRole = (r: string) => r.split(/[,&]/)[0].replace(/\b(Founding|Senior|Lead|Principal|Staff)\s+/g, "").trim() || r;
+
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const [f, setF] = useState<Founder | null>(null);
@@ -30,6 +34,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const [ans, setAns] = useState<Ans[]>([]);
   const [busy, setBusy] = useState("");
   const [err, setErr] = useState("");
+  const [alertMsg, setAlertMsg] = useState(""); // live Slack alert: "", "Sending…", "Sent to Slack ✓" or the error
   const [fly, setFly] = useState<{ to: string; title: string; item?: Item } | null>(null);
   // Every send (a Yes tap or an autopilot send, anything that appends a sent answer) plays the org-chart flight.
   const sentCount = ans.filter((a) => a.sent).length;
@@ -69,11 +74,12 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   useEffect(() => { if (!done) return; const t = setTimeout(() => setFly(null), 2600); return () => clearTimeout(t); }, [done]);
   const who = (k: number) => { const s = tv?.suggestions[k]; const m = s ? tv?.team.find((x) => x.id === s.to) : null; return s && m ? { id: m.id, name: s.name.split(" ")[0], role: m.role } : null; };
 
-  // `picked`: people chosen in "Add other people"; the flight goes to the first one.
+  // `picked`: people chosen in "Send to other people"; the flight goes to the first one.
+  // `picked === null`: "Interesting", the founder keeps it and nobody gets it.
   const [picking, setPicking] = useState(false);
-  const answer = useCallback((yes: boolean, picked?: OrgPerson[]) => {
+  const answer = useCallback((yes: boolean, picked?: OrgPerson[] | null) => {
     if (item === undefined || busy) return;
-    const w = picked?.length ? { id: picked[0].id, name: picked[0].name.split(" ")[0], role: picked.length > 1 ? `and ${picked.length - 1} more` : picked[0].role } : yes ? who(idx) : null;
+    const w = picked?.length ? { id: picked[0].id, name: picked[0].name.split(" ")[0], role: picked.length > 1 ? `and ${picked.length - 1} more` : picked[0].role } : yes && picked !== null ? who(idx) : null;
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
     // Record the send on the server right away, so the org chart and inboxes show it.
     const tos = picked?.length ? picked.map((p) => p.id) : w ? [tv?.suggestions[idx]?.to].filter((x): x is string => !!x) : [];
@@ -124,6 +130,15 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const sentList = ans.filter((a) => a.sent);
   const last = ans.at(-1);
   const w = idx === undefined ? null : who(idx);
+  // Live demo: the Slack alert sends this card if it is urgent, otherwise the month's first urgent card.
+  const alertIdx = idx !== undefined && items[idx] && layerFor(items[idx]).layer === "founder" ? idx : items.findIndex((x) => layerFor(x).layer === "founder");
+  const sendAlert = async () => {
+    setAlertMsg("Sending…");
+    const r = await fetch(`/api/founders/${id}/alert`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, idx: alertIdx }) }).catch(() => null);
+    const j = r ? await r.json().catch(() => ({})) : {};
+    setAlertMsg(r?.ok && j.ok ? "Sent to Slack ✓" : (j.detail || j.error || "Couldn't reach Slack"));
+    setTimeout(() => setAlertMsg(""), 5000);
+  };
   const company = f.profile.sector.split(",")[0];
   // Founders plan in engineer-weeks; an hour total like ~376 reads as false precision.
   const span = (h: number) => (h >= 40 ? `${Math.round(h / 40)} engineer-weeks` : `${h} hours`);
@@ -171,10 +186,16 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
-        {!auto && <div className="go-btns">
+        {alertIdx >= 0 && <div className="go-urgent">
+          {alertIdx === idx && <span className="go-upill">Urgent</span>}
+          <button type="button" className="go-ubtn" disabled={alertMsg === "Sending…"} title={`Sends to Slack now: ${items[alertIdx].title}`} onClick={sendAlert}>{alertMsg || "🚨 Alert me in Slack now"}</button>
+        </div>}
+        {alertIdx >= 0 && alertIdx !== idx && <p className="go-ucap">Sends this month&apos;s urgent item: {items[alertIdx].title.split(":")[0]}</p>}
+        {!auto && <div className="go-btns go-btns2">
+          <button type="button" className={w ? "go-no" : "go-yes"} onClick={() => answer(true, null)}>Interesting</button>
           <button type="button" className="go-no" onClick={() => answer(false)}>Not interesting</button>
-          <button type="button" className="go-yes go-yes-av" title={w ? `${w.name}, ${w.role}` : undefined} onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}<span>{w ? `Yes, send to ${w.name.split(" ")[0]}` : "Yes, keep it"}</span></button>
-          <button type="button" className="go-pick" onClick={() => setPicking(true)}>Add other people</button>
+          {w && <button type="button" className="go-yes go-yes-av" title={`${w.name}, ${w.role}`} onClick={() => answer(true)}><Avatar id={w.id} size={24} /><span>Send to {w.name.split(" ")[0]} ({shortRole(w.role)})</span></button>}
+          <button type="button" className={`go-pick${w ? "" : " go-span"}`} onClick={() => setPicking(true)}>{w ? "Send to other people" : "Send to people"}</button>
         </div>}
         <p className="go-note">Please note: more is in development, including switching-cost estimates for each tool, MCP servers and GitHub repo recommendations.</p>
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
