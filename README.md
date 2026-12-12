@@ -80,3 +80,22 @@ Tested on TheAgentCompany, a fictional company with the fictional CTO "Sarah Joh
 - Weights move in fixed steps of 0.15 to 0.35 per click. That is deliberate for the demo, but too reactive for real use. A Beta posterior per topic, or decay, fits better once there are several issues of data.
 - No exploration slot: a topic that drops out of the top 4 is never tested again. Reserve one slot for exploration.
 - No authentication: anyone with the founder URL (a UUID) can read and rate the brief.
+
+## Launch cards in Slack and over MCP
+
+The brief lives where the team already works. `lib/cards.ts` defines one card shape that every surface renders: an AI launch from the latest issue, the teammate it would go to (same router as delegation), the CEO's Yes / No, and a **worth-switching report**. Yes sends the launch to that teammate through the delegation layer (dry run unless `DELEGATE_SEND=1`); No is recorded and shown in the next change list, and nothing is sent.
+
+Worth switching scores the five questions from the team discussion, 1 to 5 each, against the company's current tools (`f.stack`, a demo stack otherwise): time to switch, ease for employees, whether context comes along, whether the result is significantly better, and whether it will stay better. The verdict is switch (average 3.6+ and "better" 4+), pilot (2.8+) or wait. Every card gets a rules report at once, and each note names its reason (for example "launch claims only, no numbers in the coverage"). `worth_switching` or the "Why switch?" button asks Claude for a fuller one, cached per URL, with the rules as fallback.
+
+| Surface | Endpoint | Set up |
+|---|---|---|
+| Cards for any UI | `GET /api/founders/[id]/cards` | none |
+| MCP server | `POST /api/mcp` (Streamable HTTP, stateless JSON) | `MCP_TOKEN` (Bearer; required anywhere public), `MCP_FOUNDER_ID` optional default |
+| Slack bot: post the cards | `POST /api/slack/post` `{"founder_id":"…","dry":false}` | `SLACK_BOT_TOKEN`, `SLACK_CHANNEL`; dry run to `data/outbox/` otherwise |
+| Slack bot: buttons | `POST /api/slack/interact` | `SLACK_SIGNING_SECRET`; unsigned requests get 401 |
+| Slack bot: `/brief` | `POST /api/slack/command` | same; `SLACK_FOUNDER_ID` picks the default brief |
+
+MCP tools: `get_brief`, `answer_card` (yes / no, optional `to`), `delegate`, `worth_switching`, `get_team`. Connect Claude Code with
+`claude mcp add --transport http founder-brief https://YOUR-APP/api/mcp --header "Authorization: Bearer $MCP_TOKEN"`, or add the same URL as a custom connector in Claude. Then ask "what launched this week, and is any of it worth switching to?".
+
+Slack: create the app from `slack-manifest.yml` (replace `YOUR-APP`), install it, invite the bot to the channel and set the env vars. Buttons answer within Slack's 3-second limit and finish in `after()`, then replace the message through Slack's `response_url` (only `hooks.slack.com` URLs are called). Teams and Google Chat are a new renderer over the same `Card`, plus their own signature check.
