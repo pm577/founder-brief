@@ -63,6 +63,27 @@ Founders know AI could take work off their team, but finding the right tool is a
 ### Insight (what we know that others don't)
 The crowd of 2026 YC companies in AI adoption looks **inside-out**: map how work happens, then automate it (Autostep, P26; Ontora, P26, Berlin; BaseFrame, W26; Linc, S23; screenpipe, S26), or govern and measure the tools already in use (Wayne, ELI; Mica, S24, for sharing internally built skills). We look **outside-in**: the world ships a new fix every week, and the scarce thing is the match between one launch and one dated problem, plus the person who will actually use it. The match is cheap to make and expensive to make well; what makes it good is outcome data. Nobody else records "CFO at a 30-person SaaS company said yes to tool X for problem Y, and was still using it 30 days later". That data set is the moat, and it starts on day one.
 
+### The VC case (Thiel's questions)
+Framed on Peter Thiel and Blake Masters (2014), *Zero to One*, Crown Business: the secret, the monopoly built by starting small, and durability ("last mover advantage").
+
+**Contrarian line:** Founders don't have an information problem, they have a routing problem. The news about new AI tools is everywhere; what is missing is knowing who in the company should know about it and act on it.
+
+**The secret:** No one maps who in a company should know or act on what. Org charts list titles, and project tools list tasks someone already assigned. Nothing records "this kind of new thing belongs to Mette", and that knowledge lives only in the founder's head. Relay learns it from every yes, no and "not mine".
+
+**The data moat, three assets that build with use:**
+1. **Ownership graph** (per company): who owns which kind of problem, learned from yes/no routing and "not mine" corrections. It gets sharper each week and leaves with no one.
+2. **Adoption ledger** (across companies): which tools are still used 30 days later, by role, company size and problem. This is the part a competitor cannot copy without the same history.
+3. **Problem index** (across companies): the dated problems teams actually write about, anonymised and grouped. It shows which problems are common before vendors know.
+
+**Monopoly path:** Start with Danish founders of 10 to 50 person companies, a market small enough to own in a year and dense enough that founders talk to each other. Then the Nordics, then every company with more work than its founder can route. Each step reuses the ledger, so the picks get better as the market grows.
+
+**Endgame: automated delegation recommendations.** Today the founder decides who gets each card. Next, Relay recommends the owner for each new thing across the whole company (tools, tasks, requests, inbound) and the founder taps to approve. Then Autopilot: routes the team has approved often enough go straight to the owner, and the founder sees a weekly summary and can undo. Each step is earned by approval rates, not switched on by default.
+
+**Weak points an investor will push on:**
+- The ownership graph is mostly company-specific, so its network effect is weaker than it sounds; the cross-company value sits in the adoption ledger, which needs scale before it beats a good guess.
+- Autopilot asks founders to give up a control they value. The trust ladder (recommend, approve, automate per route) has to be shown with real approval rates, not promised.
+- Routing is a feature others could add: Slack, Notion and Microsoft already have the org data. The defence is speed and the outcome history, so the ledger has to start now.
+
 ### Market (bottom-up)
 - Price: €300 per company per month (≈ €3,600 a year), flat to start; per-seat for the teammates who receive cards later.
 - Beachhead: Denmark's ~2,500 VC-funded startups (Venture Insights and DI, Startup Barometer 2026, CVR data) → ~€9M ARR at full penetration. Small, but it is the EU's highest-adoption market and lets us learn fast in one language and one founder network.
