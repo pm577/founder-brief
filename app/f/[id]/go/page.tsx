@@ -10,7 +10,7 @@ import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 type Ans = { idx: number; yes: boolean; sent?: { name: string; role: string } };
-const TOP = 4; // three AI tools, then one industry item
+const TOP = 6; // news first, then tools
 const AUTO_MS = 1400;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
@@ -36,6 +36,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   // One per kind (launch, repo, MCP) first, then the rest; highest relevance first, search order breaks ties.
   const order = useMemo(() => {
     const ranked = items.map((_, k) => k).sort((x, y) => (items[y].score ?? 0) - (items[x].score ?? 0) || x - y);
+    if (items.every((x) => x.basis)) return ranked.slice(0, TOP); // scripted month: already news first
     const firsts = ranked.filter((k, n) => ranked.findIndex((j) => items[j].topic === items[k].topic) === n);
     return [...firsts, ...ranked.filter((k) => !firsts.includes(k))].slice(0, TOP);
   }, [items]);
@@ -100,7 +101,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         <strong>{company}</strong>
         <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
-      <p className="go-how">{auto ? <>Autopilot is on: each item goes straight to the person who owns it. You can undo any send.</> : <>Month {is.no} · AI tools and industry news for your team · <b>Yes</b> sends it to the person who will use it</>}</p>
+      <p className="go-how">{auto ? <>Autopilot is on: each item goes straight to the person who owns it. You can undo any send.</> : <>Month {is.no} · HR-tech news and AI tools for your team · <b>Yes</b> sends it to the person who will use it</>}</p>
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
           <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${b.date}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}

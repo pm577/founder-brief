@@ -13,7 +13,7 @@ export const slack: Channel = {
   configured: () => !!process.env.SLACK_WEBHOOK_URL,
   async deliver(f, is, { dry }) {
     const blocks: unknown[] = [
-      { type: "header", text: { type: "plain_text", text: `Founder brief #${is.no}` } },
+      { type: "header", text: { type: "plain_text", text: `Relay #${is.no}` } },
     ];
     is.items.forEach((a, i) => {
       blocks.push(
@@ -25,7 +25,7 @@ export const slack: Channel = {
       blocks.push({ type: "divider" }, { type: "section", text: { type: "mrkdwn", text: "*What changed and why*\n" + is.events.slice(0, 12).map((e) => `• ${mrk(e.field)}: ${mrk(e.before || "∅")} → ${mrk(e.after)}. _${mrk(e.why)}_`).join("\n") } });
     }
     blocks.push({ type: "section", text: { type: "mrkdwn", text: `<${issueLink(f)}|Open the issue to add reasons and build the next one>` } });
-    const payload = { text: `Founder brief #${is.no}: ${is.items.length} items`, blocks: blocks.slice(0, 50), unfurl_links: false };
+    const payload = { text: `Relay #${is.no}: ${is.items.length} items`, blocks: blocks.slice(0, 50), unfurl_links: false };
 
     if (dry || !this.configured()) {
       const file = await toOutbox("slack", f.id, payload);

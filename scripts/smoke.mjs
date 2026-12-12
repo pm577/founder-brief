@@ -84,8 +84,8 @@ try {
     const dm = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample", demo: true });
     const dt = (await call("GET", `/api/founders/${dm.j.id}/team`)).j;
     const di = (await call("GET", `/api/founders/${dm.j.id}`)).j.issues[0].items;
-    expect(di.length === 4 && di.every((a) => a.why?.length === 3 && a.basis?.date), "demo month: 3 tools + 1 industry card, each with a dated basis and 3 why bullets");
-    expect(dt.suggestions.map((x) => x?.to).join(",") === "ali,mia,noah,sara", `demo cards go to Ali, Mia, Noah, Sara (${dt.suggestions.map((x) => x?.to).join(",")})`);
+    expect(di.length === 6 && di.every((a) => a.why?.length === 3 && a.basis?.date) && di[0].topic === "industry", "demo month: news first, 6 cards, each with a dated basis and 3 why bullets");
+    expect(dt.suggestions.map((x) => x?.to).join(",") === "jonas,sara,ali,noah,ali,mia", `demo cards go to Jonas, Sara, Ali, Noah, Ali, Mia (${dt.suggestions.map((x) => x?.to).join(",")})`);
   }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);
@@ -194,7 +194,7 @@ try {
     expect(cs.every((c) => c.goesTo && !/exa/i.test(JSON.stringify(c.goesTo))), "every card names who it goes to, without naming the search provider");
     const rpc = (method, params, id = 1) => call("POST", "/api/mcp", { jsonrpc: "2.0", id, method, params });
     const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "smoke", version: "0" } });
-    expect(init.j?.result?.serverInfo?.name === "founder-brief" && init.j.result.capabilities.tools, "MCP initialize");
+    expect(init.j?.result?.serverInfo?.name === "relay" && init.j.result.capabilities.tools, "MCP initialize");
     expect((await call("POST", "/api/mcp", { jsonrpc: "2.0", method: "notifications/initialized" })).status === 202, "MCP notification gets 202");
     const tl = (await rpc("tools/list")).j?.result?.tools?.map((t) => t.name) ?? [];
     expect(["get_brief", "answer_card", "delegate", "worth_switching", "get_team"].every((n) => tl.includes(n)), `MCP lists 5 tools (${tl})`);

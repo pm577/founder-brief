@@ -7,7 +7,7 @@ export const issueLink = (f: Founder) => `${appUrl()}/f/${f.id}`;
 
 // Plain markdown of an issue: items, then what changed and why.
 export function issueMarkdown(f: Founder, is: Issue) {
-  const lines = [`Founder brief, issue ${is.no}${f.name ? ` for ${f.name}` : ""} (${is.at.slice(0, 10)})`, ""];
+  const lines = [`Relay, month ${is.no}${f.name ? ` for ${f.name}` : ""} (${is.at.slice(0, 10)})`, ""];
   is.items.forEach((a, i) => {
     lines.push(`## ${a.title}`, `${a.topicLabel} · ${a.domain}${a.date ? " · " + a.date.slice(0, 10) : ""}`, "", a.take, "", `[Read](${a.url}) · [Useful](${voteLink(f, is, i, "up")}) · [More like this](${voteLink(f, is, i, "more")}) · [Not for me](${voteLink(f, is, i, "down")})`, "");
   });
