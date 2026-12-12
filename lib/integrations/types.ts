@@ -14,12 +14,17 @@ export interface Channel {
   deliver(f: Founder, is: Issue, opts: { dry: boolean }): Promise<Delivery>;
 }
 
-export type Proposal = { source: string; mode: "live" | "sample"; events: ProfileEvent[]; notes: string[] };
+export type Candidate = { login: string; url: string; evidence: string; name: string | null; blog: string | null; verified: string | null };
+// "confirm": the source found candidates (e.g. Exa found GitHub profiles) and needs the founder to pick one.
+export type Proposal = { source: string; mode: "live" | "sample" | "confirm"; events: ProfileEvent[]; notes: string[]; candidates?: Candidate[] };
 
 export interface Source {
   id: string;
   label: string;
   configured(): boolean;
   needs: string[];
-  propose(f: Founder, opts: { sample: boolean; now?: Date }): Promise<Proposal>;
+  propose(f: Founder, opts: { sample: boolean; now?: Date; input?: Inputs }): Promise<Proposal>;
 }
+
+// Per-request, opt-in inputs. Nothing is read unless the founder supplies it here (or the env sets it).
+export type Inputs = { github?: string; site?: string; reads?: string[]; company?: string };
