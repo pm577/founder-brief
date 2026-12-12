@@ -78,6 +78,20 @@ try {
   const ctx = await call("POST", `/api/integrations/context/${id}`, { sources: ["calendar"], sample: true });
   expect(ctx.status === 200, `calendar context preview (${ctx.status})`);
 
+  // Task deck: sample week -> Exa resources per task -> rate one, delegate one.
+  const ts = await call("POST", `/api/founders/${id}/tasks`, { action: "sync", sample: true });
+  expect(ts.status === 200 && ts.j?.tasks?.length > 0 && ts.j?.cards?.length > 0, `task deck builds from sample week (${ts.status} ${ts.j?.tasks?.length} tasks, ${ts.j?.cards?.length} cards)`);
+  expect(ts.j.cards.every((c) => c.task && c.taskId), "every task card names its task");
+  const ta = await call("POST", `/api/founders/${id}/tasks`, { action: "add", title: "Prepare board meeting deck" });
+  expect(ta.status === 200 && ta.j.tasks[0].source === "manual", `manual task added (${ta.status})`);
+  const deck = ta.j, dcard = deck.cards[1];
+  const tsub = await call("POST", `/api/founders/${id}/tasks`, { action: "submit", round: deck.round, acts: [{ key: deck.cards[0].key, kind: "vote", vote: "up" }, { key: dcard.key, kind: "delegate", to: tv.team[1].id }] });
+  expect(tsub.status === 200 && tsub.j.result?.routes?.length === 1, `task deck submit delegates 1 task (${tsub.status} ${tsub.t.slice(0, 200)})`);
+  expect(!tsub.j.tasks.some((x) => x.title === dcard.task), "delegated task leaves the founder's deck");
+  expect((await call("POST", `/api/founders/${id}/tasks`, { action: "submit", round: deck.round, acts: [] })).status === 409, "stale deck is rejected");
+  const sg = (await call("GET", `/api/founders/${id}/suggestions`)).j;
+  expect(sg?.suggestions?.some((x) => x.task === dcard.task && x.to.id === tv.team[1].id), "suggestions API lists the delegated task");
+
   expect((await call("GET", `/api/founders/not-a-uuid/team`)).status === 404, "bad id is a 404, not a crash");
 
   const fb = await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: { 3: { vote: "down", reason: "source" }, 4: { vote: "down", reason: "knew" }, 5: { vote: "more" } }, free: "enterprise deal stories" });
@@ -86,6 +100,7 @@ try {
   const is2 = f.issues[1], fields = is2.events.map((e) => e.field);
   expect(is2.items.length > 0, `issue 2 has items (${is2.items.length})`);
   expect(fields.some((x) => x.startsWith("Routing:")), "change list includes delegation routing");
+  expect(is2.events.some((e) => e.why.includes("the task")), "change list includes task delegation");
   expect(fields.includes("Excluded sources") && fields.includes("Recency window"), "change list includes vote rules");
   expect(fields.includes("New topic"), "change list includes free-text topic");
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");

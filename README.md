@@ -48,6 +48,8 @@ Adding an integration is one file that implements `Channel` or `Source` from `li
 
 ## Swipe and delegation
 - `/f/[id]/swipe`: swipe right for Useful, left for Not for me, up for More like this, down to Delegate. The app picks the teammate from routing history, topic coverage and Exa footprint, then emails them the item plus 2 Exa podcast episodes. When the same person gets 2 routes on a topic, they become its owner and the founder's weight on it drops by 0.15.
+- Task deck (same page, "Your tasks this week"): tasks come from the Google Calendar iCal feed (next 7 days, skipping 1:1s and lunches), a Notion tasks database (`NOTION_TASKS_DB_ID`, open items only) or typed in; a sample week otherwise. Exa finds 2 resources per task, preferring how a named company handled the same thing. Right/up/left go through the same feedback rules as the issue; down hands the task plus resource to a teammate. Delegated tasks leave the founder's deck. Unlike calendar context, task titles are stored, because each card names its task.
+- `GET /api/founders/[id]/suggestions` lists every delegated suggestion (task, resource, teammate, reason, podcasts, delivery, the teammate's answer) in a stable shape, `DelegatedSuggestion` in `lib/team.ts`, for anything built on top of the delegation layer.
 
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
