@@ -1,0 +1,30 @@
+# Slack app for the launch cards. Create it at api.slack.com/apps -> "From a manifest",
+# replace YOUR-APP with the deployed host, install to the workspace, then set
+# SLACK_BOT_TOKEN (Bot User OAuth Token), SLACK_SIGNING_SECRET and SLACK_CHANNEL
+# (invite the bot to that channel). SLACK_FOUNDER_ID picks whose brief /brief shows.
+display_information:
+  name: Founder Brief
+  description: Your AI colleague for new AI launches. Yes sends it to the right person.
+  background_color: "#18181b"
+features:
+  bot_user:
+    display_name: Founder Brief
+    always_online: true
+  slash_commands:
+    - command: /brief
+      url: https://YOUR-APP/api/slack/command
+      description: This week's AI launches, with Yes / No
+      usage_hint: "[founder id]"
+      should_escape: false
+oauth_config:
+  scopes:
+    bot:
+      - chat:write
+      - commands
+settings:
+  interactivity:
+    is_enabled: true
+    request_url: https://YOUR-APP/api/slack/interact
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

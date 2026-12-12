@@ -8,6 +8,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { createHmac } from "node:crypto";
 
 const APP = "http://localhost:3099";
 let n = 0;
@@ -27,6 +28,7 @@ const stub = http.createServer((req, res) => {
       const out = p.includes("librarian") ? { items: [0, 1, 2, 3].map((i) => ({ i, relevance: "Stub relevance.", suggestion: "Stub suggestion.", lens: "Stub lens." })) }
         : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway.", use: "Try it on one workflow.", value: "Saves a few hours a month (estimate).", score: 8 }] }
         : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
+        : p.includes("worth switching") ? { replaces: "Claude API", dims: ["time", "ease", "context", "better", "lasting"].map((key) => ({ key, score: 4, note: "Stub note." })) }
         : p.includes("smallest thing") ? { spec: { name: "Stub onboarding pilot", problem: "p", reference: "r", steps: ["a", "b", "c"], firstWeek: "w", metric: "m", risks: ["x"] }, html: "<!doctype html><html><body><div>stub prototype</div></body></html>" }
         : {};
       return res.end(JSON.stringify({ id: "m", type: "message", role: "assistant", model: j.model, content: [{ type: "text", text: JSON.stringify(out) }], stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 } }));
@@ -38,7 +40,7 @@ const stub = http.createServer((req, res) => {
 // Run the app from a temp copy of the build so data/ is throwaway.
 const root = process.cwd(), work = mkdtempSync(path.join(tmpdir(), "fb-smoke-"));
 const env = { ...process.env, PORT: "3099", EXA_API_KEY: "x", EXA_BASE_URL: "http://localhost:4010", ANTHROPIC_API_KEY: "x", ANTHROPIC_BASE_URL: "http://localhost:4010",
-  SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", RESEND_API_KEY: "", SLACK_WEBHOOK_URL: "", NOTION_TOKEN: "", GCAL_ICS_URL: "", DELEGATE_SEND: "", VERCEL: "" };
+  SUPABASE_URL: "", SUPABASE_SERVICE_ROLE_KEY: "", RESEND_API_KEY: "", SLACK_WEBHOOK_URL: "", NOTION_TOKEN: "", GCAL_ICS_URL: "", DELEGATE_SEND: "", VERCEL: "", SLACK_BOT_TOKEN: "", SLACK_CHANNEL: "", SLACK_SIGNING_SECRET: "smoke-signing-value", SLACK_FOUNDER_ID: "", MCP_TOKEN: "", MCP_FOUNDER_ID: "" };
 const app = spawn(process.execPath, [path.join(root, "node_modules/next/dist/bin/next"), "start", root], { cwd: work, env, stdio: ["ignore", "pipe", "pipe"] });
 let log = ""; app.stdout.on("data", (d) => (log += d)); app.stderr.on("data", (d) => (log += d));
 
@@ -177,6 +179,50 @@ try {
   expect(rs.status === 200 && rs.j?.lanes?.length >= 6 && rs.j?.proposal?.topics, `research returns lanes and a proposal (${rs.status} ${rs.j?.lanes?.length})`);
   expect((await call("POST", "/api/research", { name: "Sarah Johnson" })).status === 400, "research without consent is refused");
   expect((await call("GET", "/research")).status === 200, "research page renders");
+
+  // Launch cards on every surface: cards API, MCP server, Slack bot (dry run + signed clicks).
+  {
+    const lc = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS for HR", topics: ["ainews", "gtm", "ops"], style: "news", focus: "", email: "" });
+    const cid = lc.j.id;
+    const cs = (await call("GET", `/api/founders/${cid}/cards`)).j?.cards ?? [];
+    expect(cs.length >= 3 && cs.every((c) => c.worthSwitching.dims.length === 5 && ["switch", "pilot", "wait"].includes(c.worthSwitching.verdict)), `cards carry a 5-question worth-switching report (${cs.length})`);
+    expect(cs.every((c) => c.goesTo && !/exa/i.test(JSON.stringify(c.goesTo))), "every card names who it goes to, without naming the search provider");
+    const rpc = (method, params, id = 1) => call("POST", "/api/mcp", { jsonrpc: "2.0", id, method, params });
+    const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "smoke", version: "0" } });
+    expect(init.j?.result?.serverInfo?.name === "founder-brief" && init.j.result.capabilities.tools, "MCP initialize");
+    expect((await call("POST", "/api/mcp", { jsonrpc: "2.0", method: "notifications/initialized" })).status === 202, "MCP notification gets 202");
+    const tl = (await rpc("tools/list")).j?.result?.tools?.map((t) => t.name) ?? [];
+    expect(["get_brief", "answer_card", "delegate", "worth_switching", "get_team"].every((n) => tl.includes(n)), `MCP lists 5 tools (${tl})`);
+    const tool = async (name, args) => (await rpc("tools/call", { name, arguments: { founder_id: cid, ...args } })).j?.result;
+    const gb = await tool("get_brief", {});
+    expect(!gb.isError && gb.structuredContent.cards.length === cs.length, "MCP get_brief returns the cards");
+    const ws = await tool("worth_switching", { card_id: cs[0].id });
+    expect(!ws.isError && ws.structuredContent.source === "claude" && ws.structuredContent.verdict === "switch", `MCP worth_switching uses Claude (${ws.structuredContent?.source})`);
+    expect((await call("GET", `/api/founders/${cid}/cards`)).j.cards[0].worthSwitching.source === "claude", "Claude report is cached on the card");
+    const yes = await tool("answer_card", { card_id: cs[0].id, answer: "yes" });
+    expect(!yes.isError && yes.structuredContent.decision.to && yes.structuredContent.decision.delivery.startsWith("Dry run"), `MCP Yes delegates (dry run) (${JSON.stringify(yes.structuredContent).slice(0, 200)})`);
+    expect((await tool("answer_card", { card_id: cs[0].id, answer: "no" })).structuredContent.already, "a card is answered once");
+    expect((await tool("answer_card", { card_id: "9-9", answer: "no" })).isError, "unknown card is an error");
+    expect((await rpc("tools/call", { name: "nope", arguments: {} })).j?.error?.code === -32602, "unknown tool is a JSON-RPC error");
+    const sp = await call("POST", "/api/slack/post", { founder_id: cid });
+    const blocks = sp.j?.preview?.blocks ?? [];
+    expect(sp.status === 200 && sp.j.mode === "dry-run" && blocks.some((b) => b.type === "actions") && blocks.some((b) => JSON.stringify(b).includes("Sent to")), "Slack bot dry run: open cards have Yes/No, answered ones say where they went");
+    expect(blocks.length <= 50 && !/exa/i.test(JSON.stringify(blocks)), "Slack message stays within 50 blocks and never names the search provider");
+    const signed = async (url, body, secret = "smoke-signing-value") => {
+      const ts = String(Math.floor(Date.now() / 1000));
+      const sig = "v0=" + createHmac("sha256", secret).update(`v0:${ts}:${body}`).digest("hex");
+      const r = await fetch(APP + url, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", "x-slack-request-timestamp": ts, "x-slack-signature": sig }, body });
+      return { status: r.status, t: await r.text() };
+    };
+    const click = (action) => "payload=" + encodeURIComponent(JSON.stringify({ type: "block_actions", response_url: "https://example.com/not-slack", actions: [{ action_id: action, value: JSON.stringify({ f: cid, c: cs[1].id }) }] }));
+    expect((await signed("/api/slack/interact", click("card_no"), "wrong")).status === 401, "unsigned Slack click is refused");
+    expect((await signed("/api/slack/interact", click("card_no"))).status === 200, "signed Slack No click is accepted");
+    let dec = null;
+    for (let i = 0; i < 40 && !dec; i++) { await new Promise((r) => setTimeout(r, 250)); dec = (await call("GET", `/api/founders/${cid}/cards`)).j.cards.find((c) => c.id === cs[1].id).decision; }
+    expect(dec?.answer === "no", "Slack No is recorded on the card");
+    const sc = await signed("/api/slack/command", `command=%2Fbrief&text=${cid}`);
+    expect(sc.status === 200 && JSON.parse(sc.t).response_type === "in_channel" && JSON.parse(sc.t).blocks.length > 3, "/brief slash command returns the cards");
+  }
   console.log("\nSMOKE PASS");
 } catch (e) { fail(e.stack || String(e)); }
 app.kill(); stub.close(); rmSync(work, { recursive: true, force: true });
