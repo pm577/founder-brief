@@ -5,7 +5,14 @@
 ### One-liner (YC asks for 50 characters or less)
 **Matches new AI tools to your team's real problems** (49 characters)
 
-Two-sentence version: Founder Brief reads a company's Slack, Gmail, Notion, GitHub and calendar, and each week shows the founder the three new AI tools that fix a problem the team actually wrote about, with the message and date as proof. The founder says yes or no; yes hands the tool to the right teammate, and every answer teaches us which tools get adopted by which role.
+### Two-sentence pitch (YC format)
+**Founder Brief reads a startup's Slack and email, finds the problems the team keeps complaining about, and each week shows the founder the new AI tools that fix them. When the sales lead writes on Slack that call notes take an hour, the founder gets a tool that writes them, taps yes, and the sales lead has it that day.**
+
+Built on YC's "Format 1": sentence one says what we do, sentence two gives an example (Airbnb's is the model). It starts with the company name, uses no "you" (that would make it a customer pitch), avoids jargon such as "platform" and "delegation", and creates a picture an investor can repeat back. It covers half the product on purpose; the moat and the outcome data are for the follow-up questions.
+
+Alternate (Format 2, problem then how): Founder Brief tells startup founders which new AI tools fix problems their own team has written about. We read the company's Slack and email, match each complaint to this week's launches, and send the tool to the teammate who owns the problem.
+
+Sources: Michael Seibel (2016), "How to Pitch Your Company" (YC partners rework the two-sentence pitch "every group office hours for the entire batch"; the Email Test), https://www.ycombinator.com/blog/how-to-pitch-your-company. Kevin Hale (2019), "How to Pitch Your Startup" (lead with what, not why or how), https://www.ycombinator.com/library/6q-how-to-pitch-your-startup. The two formats and the common mistakes come from "YC Pitch & Deal Structure 101", a copy of YC batch material hosted by a third party, https://3cubed.vc/documents/YC-PDS101.pdf.
 
 ### What we make (plain version, the "could you rebuild it from this" test)
 A Slack bot and web app for the founder of a 10 to 100 person company. It connects to the team's tools, extracts dated problems ("8 Dec, #sales: Mette says CRM notes take an hour after every call"), and matches them against the week's AI launches, open-source repos and MCP servers. The founder gets three cards, each with the evidence, the launch link and a worth-switching score against the tool the team already uses (time to switch, ease for staff, whether context comes along, whether it is clearly better, whether it will stay better). Yes routes the card to the teammate who owns the problem; No is recorded with its reason. Works in Slack, on the web, or from Claude and other assistants over MCP.
