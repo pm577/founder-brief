@@ -6,11 +6,11 @@
 **Matches new AI tools to your team's real problems** (49 characters)
 
 ### Two-sentence pitch (YC format)
-**Founder Brief reads a startup's Slack and email, finds the problems the team keeps complaining about, and each week shows the founder the new AI tools that fix them. When the sales lead writes on Slack that call notes take an hour, the founder gets a tool that writes them, taps yes, and the sales lead has it that day.**
+**Founder Brief reads a startup's Slack, email, Notion, GitHub and calendar, finds the problems the team keeps complaining about, and each week shows the founder the new AI tools that fix them. When the sales lead writes on Slack that call notes take an hour, the founder gets a tool that writes them, taps yes, and the sales lead has it that day.**
 
 Built on YC's "Format 1": sentence one says what we do, sentence two gives an example (Airbnb's is the model). It starts with the company name, uses no "you" (that would make it a customer pitch), avoids jargon such as "platform" and "delegation", and creates a picture an investor can repeat back. It covers half the product on purpose; the moat and the outcome data are for the follow-up questions.
 
-Alternate (Format 2, problem then how): Founder Brief tells startup founders which new AI tools fix problems their own team has written about. We read the company's Slack and email, match each complaint to this week's launches, and send the tool to the teammate who owns the problem.
+Alternate (Format 2, problem then how): Founder Brief tells startup founders which new AI tools fix problems their own team has written about. We read the company's Slack, email, Notion, GitHub and calendar, match each complaint to this week's launches, and send the tool to the teammate who owns the problem.
 
 Sources: Michael Seibel (2016), "How to Pitch Your Company" (YC partners rework the two-sentence pitch "every group office hours for the entire batch"; the Email Test), https://www.ycombinator.com/blog/how-to-pitch-your-company. Kevin Hale (2019), "How to Pitch Your Startup" (lead with what, not why or how), https://www.ycombinator.com/library/6q-how-to-pitch-your-startup. The two formats and the common mistakes come from "YC Pitch & Deal Structure 101", a copy of YC batch material hosted by a third party, https://3cubed.vc/documents/YC-PDS101.pdf.
 
