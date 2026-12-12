@@ -19,6 +19,8 @@ type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[]
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
 const TOP = 7; // the founder's own news first, then what goes to the team
 const AUTO_MS = 1400;
+// "2026-12-10" → "10 Dec", the way the card bullets already write dates.
+const day = (d: string) => { const t = new Date(d + "T12:00:00Z"); return isNaN(+t) ? d : t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }); };
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -143,7 +145,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
-          <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${b.date}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
+          <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${day(b.date)}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
             {a.sent && <button type="button" className="go-link" onClick={() => undoSend(j)}>Undo</button>}</li>); })}</ul>
       )}
 
@@ -162,7 +164,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
           <Preview url={item.url} title={item.title} />
           {item.basis && <figure className="go-basis">
             <blockquote>{item.basis.quote}</blockquote>
-            <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {item.basis.date}</figcaption>
+            <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {day(item.basis.date)}</figcaption>
           </figure>}
           {item.target && <p className="go-target"><span>We believe this will provide</span> {item.target.text}<small>Relay estimate</small></p>}
           {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">{item.domain === "github.com" ? item.url.replace("https://", "") : item.domain}</a></p></>

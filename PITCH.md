@@ -22,6 +22,11 @@ Why this beats "the engineers already follow LeRobot": the engineer sees the rel
 
 ROI line for stage (one card, not the survey average): the LeRobot card turns a ~3 engineer-week integration into a file export and moves a pilot one step from a paid contract. Relay costs €300 a month; one card like that a quarter covers a year. The generic version (three people, two hours a week, €51.7/h) stays as backup.
 
+### The delegation layer (stage paragraph, ~80 words)
+> Relay starts as a free brief for founders: three things that shipped this week, each tied to a problem your team already raised, and one tap hands it to the right person. The brief is free; teams pay when they start handing work to each other. Every Yes, No and "not mine" teaches us who owns what; every 30-day check records whether the tool stuck. That becomes the only record of which tools stick at which companies, and with whom. Today the founder approves each hand-off. Once the record is right, Relay routes them itself.
+
+Why this wording: no "wedge, ledger, moat, endgame" stack (molefrog hears a deck, not a product); "routes them itself once the record is right" instead of "delegates automatically" (Fabian won't hand over routing until it has earned it); "free brief, paid hand-offs" matches the open-core model below (Thorup would catch "free" against €300).
+
 ### Jury questions (12 Dec 2026), with answers
 **Alexander Thorup** (CEO Altid Hjem, agent-first operator, ex-EY, fractional CFO)
 1. *"376 hours is your own estimate. What has anyone actually adopted?"* Nothing yet, and we say so. Each card carries its own estimate and its assumption; the metric we will report is tools still in use 30 days after the yes, from a 10-founder pilot starting next week.
