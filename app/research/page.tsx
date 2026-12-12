@@ -1,5 +1,5 @@
 "use client";
-// Name-only onboarding: type your name, Exa researches you, you correct the
+// Name-only onboarding: type your name, We research you, you correct the
 // proposed profile, then the first issue is built from it. Uses the existing
 // classes (.card, .chip, .go, .ghost, .mute, .tag, .log) so it follows the theme.
 import { useRouter } from "next/navigation";
@@ -82,20 +82,20 @@ export default function Research() {
     <main><div className="w" style={{ maxWidth: 860 }}>
       <section className="card">
         <h2>Start from your name</h2>
-        <p className="mute">Exa researches you across the public web: who you are, your company, funding news, GitHub, talks and podcasts, and your own writing. You check every finding and correct the profile before anything is saved.</p>
+        <p className="mute">We research you across the public web: who you are, your company, funding news, GitHub, talks and podcasts, and your own writing. You check every finding and correct the profile before anything is saved.</p>
         <form onSubmit={run}>
           <label className="q" htmlFor="name">Your full name</label>
           <input id="name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ada Lovelace" required minLength={2} />
           <label className="q" htmlFor="company">Company name</label>
           <input id="company" type="text" value={company} onChange={(e) => setCompany(e.target.value)} placeholder="e.g. Analytical Engines" required />
           <label className="q"><input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} /> This is me, or I have their permission to research them</label>
-          <button className="go" type="submit" disabled={busy || !consent}>{busy && !lanes ? "Exa is researching…" : "Research me"}</button>
+          <button className="go" type="submit" disabled={busy || !consent}>{busy && !lanes ? "Researching…" : "Research me"}</button>
           {err && <div className="status err">{err}</div>}
         </form>
       </section>
 
       {lanes && <section className="card">
-        <div className="row"><h2>What Exa found</h2><span className="tag">{runId ? (deep?.status === "completed" ? "deep research done" : deep?.status === "failed" ? "deep research failed" : "deep research running…") : "quick pass"}</span></div>
+        <div className="row"><h2>What we found</h2><span className="tag">{runId ? (deep?.status === "completed" ? "deep research done" : deep?.status === "failed" ? "deep research failed" : "deep research running…") : "quick pass"}</span></div>
         {lanes.map((l) => <div key={l.id} className="log">
           <h3>{l.label} <span className="mute">({l.hits.length})</span></h3>
           {l.error && <p className="status err">{l.error}</p>}
@@ -105,7 +105,7 @@ export default function Research() {
       </section>}
 
       {p && <section className="card">
-        <h2>Your profile, as Exa sees it</h2>
+        <h2>Your profile, as the web sees it</h2>
         <p className="mute">Correct anything that's wrong. Fields you edit are never overwritten by the deep research.</p>
         <label className="q">Stage{why(p.stage)}</label>
         <select value={form.stage} onChange={(e) => set("stage", e.target.value)}>{["pre-seed", "seed", "Series A", "Series B+"].map((s) => <option key={s}>{s}</option>)}</select>

@@ -19,7 +19,7 @@ const stub = http.createServer((req, res) => {
       n++;
       const num = j.numResults ?? (j.urls?.length || j.ids?.length || 2);
       return res.end(JSON.stringify({ requestId: "r", results: Array.from({ length: num }, (_, i) => ({
-        id: `${n}-${i}`, title: `Article ${n}-${i} about sales pricing hiring`, url: j.includeDomains?.includes("github.com") ? `https://github.com/acme${n}/tool${i}` : `https://site${i % 3}.com/p${n}-${i}`,
+        id: `${n}-${i}`, title: `Article ${n}-${i} about ${["sales", "pricing", "hiring"][i % 3]}`, url: j.includeDomains?.includes("github.com") ? `https://github.com/acme${n}/tool${i}` : `https://site${i % 3}.com/p${n}-${i}`,
         publishedDate: "2026-12-01", highlights: ["First sentence. Second sentence."], text: "Bio text about sales and pricing." })) }));
     }
     if (req.url.startsWith("/v1/messages")) {
@@ -70,6 +70,15 @@ try {
     expect(lead && age(lead.startPublishedDate) <= 15 && other && age(other.startPublishedDate) > 30, "AI news keeps a 14-day window while other topics use the profile window");
   }
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
+  expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
+  {
+    const q = await call("POST", "/api/founders", { stage: "seed", sector: "B2B SaaS", topics: ["ai_eng", "ai_gtm", "ai_fin"], style: "tactical", focus: "", email: "" });
+    await call("POST", `/api/founders/${q.j.id}/team`, { action: "sample" });
+    const qt = (await call("GET", `/api/founders/${q.j.id}/team`)).j;
+    const qi = (await call("GET", `/api/founders/${q.j.id}`)).j.issues[0].items;
+    expect(qi.length === 6 && qi.every((a) => a.topic.startsWith("ai_")), `Start issue is all role AI news (${qi.map((a) => a.topic).join(",")})`);
+    expect(qt.suggestions.length === 6 && qt.suggestions.every((s, k) => s && s.to === { ai_eng: "ali", ai_gtm: "jonas", ai_fin: "sara" }[qi[k].topic]), `every Start card can be forwarded (${qt.suggestions.map((s) => s?.to).join(",")})`);
+  }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);
   expect(v.status === 307 || v.status === 302, `email vote link redirects (${v.status})`);

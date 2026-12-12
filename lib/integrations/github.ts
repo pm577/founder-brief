@@ -30,7 +30,7 @@ export function fromRepos(f: Founder, repos: Repo[], now = new Date()) {
 export function sampleRepos(now = new Date()): Repo[] {
   const d = (n: number) => new Date(now.getTime() - n * 864e5).toISOString();
   return [
-    { name: "founder-brief", description: "Personal founder newsletter on Exa with an LLM feedback loop", topics: ["ai", "newsletter"], pushed_at: d(0), fork: false, archived: false },
+    { name: "founder-brief", description: "Personal founder newsletter with an LLM feedback loop", topics: ["ai", "newsletter"], pushed_at: d(0), fork: false, archived: false },
     { name: "agent-evals", description: "Eval harness for Claude agents", topics: ["llm", "evals"], pushed_at: d(4), fork: false, archived: false },
     { name: "billing-service", description: "Stripe subscriptions and usage-based pricing", topics: [], pushed_at: d(9), fork: false, archived: false },
     { name: "old-site", description: "Landing page", topics: [], pushed_at: d(200), fork: false, archived: false },
@@ -83,7 +83,7 @@ async function resolveLogin(f: Founder, input?: Inputs): Promise<{ login: string
   if (!process.env.EXA_API_KEY) return { login: null };
   const c = await findGithub({ name: f.name || undefined, company: input?.company, site: input?.site ?? process.env.FOUNDER_SITE_URL });
   const ok = c.filter((x) => x.verified);
-  if (ok.length === 1) return { login: ok[0].login, note: `Exa found github.com/${ok[0].login}; used it because its ${ok[0].verified}`, candidates: c };
+  if (ok.length === 1) return { login: ok[0].login, note: `Found github.com/${ok[0].login}; used it because its ${ok[0].verified}`, candidates: c };
   return { login: null, candidates: c };
 }
 
@@ -98,7 +98,7 @@ export const github: Source = {
     const login = found.login;
     if (!login) {
       if (found.candidates) return { source: "github", mode: "confirm", events: [], candidates: found.candidates,
-        notes: [found.candidates.length ? `Exa found ${found.candidates.length} possible GitHub account(s). Send input.github with the right one.` : "Exa found no GitHub account. Send input.github."] };
+        notes: [found.candidates.length ? `Found ${found.candidates.length} possible GitHub account(s). Send input.github with the right one.` : "Found no GitHub account. Send input.github."] };
       return { source: "github", mode: "sample", ...fromRepos(f, sampleRepos(now), now) };
     }
     if (!/^[A-Za-z0-9-]{1,39}$/.test(login)) throw new Error("Not a GitHub username");
