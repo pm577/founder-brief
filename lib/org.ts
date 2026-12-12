@@ -12,6 +12,8 @@ export type OrgPerson = {
   id: string; name: string; role: string; dept: Dept | "ceo";
   manager: string | null; // id of their manager; null only for the founder
   topics: TopicKey[]; focus: string[];
+  url?: string;     // public profile the role was read from (onboarding research)
+  tools?: string[]; // the person's own connector set, picked at onboarding
 };
 
 export const FOUNDER_ID = "you";
@@ -85,3 +87,39 @@ export const orgTeam = (): Teammate[] => ORG.filter((x) => x.id !== FOUNDER_ID).
   id: x.id, name: x.name, role: x.role, email: `${x.id}@example.com`, url: null,
   topics: [...x.topics], focus: [...x.focus], footprint: [], sample: true,
 }));
+
+// Any org, not only the demo one: the onboarding builds one per founder from
+// research (lib/orgResearch.ts) and stores it on the founder as `org`.
+export const DEPT_LABEL: Record<Dept, string> = Object.fromEntries(DEPTS.map((d) => [d.id, d.label])) as Record<Dept, string>;
+export function orgOf(people: OrgPerson[] = ORG) {
+  const by = new Map(people.map((x) => [x.id, x]));
+  const reports = (id: string) => people.filter((x) => x.manager === id);
+  const path = (id: string) => {
+    const out: string[] = []; const seen = new Set<string>();
+    for (let x = by.get(id); x && !seen.has(x.id); x = x.manager ? by.get(x.manager) : undefined) { seen.add(x.id); out.unshift(x.id); }
+    return out[0] === FOUNDER_ID ? out : [];
+  };
+  const depts = DEPTS.map((d) => ({ ...d, heads: people.filter((x) => x.dept === d.id && x.manager === FOUNDER_ID), size: people.filter((x) => x.dept === d.id).length })).filter((d) => d.size);
+  return { people, byId: by, reportsOf: reports, orgPath: path, depts };
+}
+export const teamOf = (people: OrgPerson[]): Teammate[] => people.filter((x) => x.id !== FOUNDER_ID).map((x) => ({
+  id: x.id, name: x.name, role: x.role, email: `${x.id}@example.com`, url: null,
+  topics: [...x.topics], focus: [...x.focus], footprint: [], sample: true,
+}));
+
+// Which department a job title belongs to, and the topics/focus it starts with.
+export function deptOf(role: string): Dept {
+  const r = role.toLowerCase();
+  if (/\b(cto|engineer|developer|devops|infrastructure|ml|machine learning|data|architect|qa|security|tech)/.test(r)) return "eng";
+  if (/\b(product|design|ux|ui|research(er)?)\b/.test(r)) return "product";
+  if (/\b(psycholog|scien|psychometric|assessment|analyst|research)/.test(r)) return "science";
+  if (/\b(sales|marketing|growth|gtm|go-to-market|account|sdr|bdr|customer|success|partnership|commercial|business development|content|brand|community|website|cro|cmo)/.test(r)) return "gtm";
+  return "ops";
+}
+export const DEPT_START: Record<Dept, { topics: TopicKey[]; focus: string[] }> = {
+  eng: { topics: ["ai_eng", "ai_repo"], focus: ["AI agents", "infrastructure", "security"] },
+  product: { topics: ["pmf"], focus: ["design system", "onboarding flow", "prototypes"] },
+  science: { topics: ["pmf"], focus: ["validity", "fairness audits", "EU AI Act"] },
+  gtm: { topics: ["gtm", "ai_gtm"], focus: ["pipeline", "website", "outbound"] },
+  ops: { topics: ["ops", "ai_fin"], focus: ["runway", "hiring", "compliance"] },
+};

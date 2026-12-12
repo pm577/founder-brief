@@ -7,10 +7,11 @@ import Link from "next/link";
 import type { Founder, Item } from "@/lib/profile";
 import type { Suggestion, Teammate } from "@/lib/team";
 import { DelegateSheet } from "@/app/OrgTree";
+import type { OrgPerson } from "@/lib/org";
 import { Avatar, Preview } from "@/app/Visuals";
 import "./go.css";
 
-type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
+type TeamView = { team: Teammate[]; suggestions: Suggestion[]; org?: OrgPerson[] | null };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
 const TOP = 7; // the founder's own news first, then what goes to the team
 const AUTO_MS = 1400;
@@ -161,7 +162,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
         </section>
       )}
 
-      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} info={fly.item} onClose={() => setFly(null)} />}
+      {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} info={fly.item} people={tv?.org ?? undefined} onClose={() => setFly(null)} />}
 
       <nav className="go-more">
         <Link href={`/f/${id}/org`}>Your team</Link>

@@ -11,6 +11,7 @@ function view(f: TeamFounder) {
   const is = f.issues.at(-1);
   return {
     team: f.team ?? [], routes: f.routes ?? [], owners: owners(f.routes ?? []),
+    org: (f as TeamFounder & { org?: unknown }).org ?? null, // set when onboarding built the chart from research
     suggestions: is ? is.items.map((a) => suggest(f, a)) : [],
     sending: process.env.DELEGATE_SEND === "1" && !!process.env.RESEND_API_KEY,
   };

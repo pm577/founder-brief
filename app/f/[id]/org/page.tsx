@@ -6,7 +6,7 @@ import { use, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import OrgTree from "@/app/OrgTree";
 import { Avatar } from "@/app/Visuals";
-import { byId, FOUNDER_ID, ORG, orgPath } from "@/lib/org";
+import { FOUNDER_ID, ORG, orgOf, type OrgPerson } from "@/lib/org";
 import { audience, LAYERS, type Layer } from "@/lib/layers";
 import type { Route } from "@/lib/team";
 import type { Founder } from "@/lib/profile";
@@ -21,17 +21,20 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
   const [picked, setPicked] = useState("");
   const [layer, setLayer] = useState<Layer | "">("");
   const [fly, setFly] = useState<{ to: string; title: string; run: number } | null>(null);
-  const load = useCallback(() => fetch(`/api/founders/${id}/team`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { routes: [] }).then((t) => setRoutes(t.routes ?? [])), [id]);
+  const [org, setOrg] = useState<OrgPerson[] | null>(null); // the founder's own chart from onboarding, else the demo company
+  const load = useCallback(() => fetch(`/api/founders/${id}/team`, { cache: "no-store" }).then((r) => r.ok ? r.json() : { routes: [] }).then((t) => { setRoutes(t.routes ?? []); if (t.org) setOrg(t.org); }), [id]);
+  const O = useMemo(() => orgOf(org ?? ORG), [org]);
+  const { byId, orgPath } = O;
   useEffect(() => { load(); const t = setInterval(load, 5000); return () => clearInterval(t); }, [load]);
   useEffect(() => { fetch(`/api/founders/${id}`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((f) => f && setIssues(f.issues)); }, [id, routes.length]);
 
-  const inOrg = useMemo(() => routes.filter((r) => byId.has(r.to)).sort((a, b) => b.at.localeCompare(a.at)), [routes]);
+  const inOrg = useMemo(() => routes.filter((r) => byId.has(r.to)).sort((a, b) => b.at.localeCompare(a.at)), [routes, byId]);
   // Every hand-off with its layer and who else sees it (escalation to the lead, € threshold to you).
   // The full card (value, three reasons) when it came from an issue, else the route's own text.
   const rows = useMemo(() => inOrg.map((r) => {
     const it = issues.find((x) => x.no === r.issue)?.items[r.idx];
-    return { r, a: audience(it && it.title === r.title ? it : { topic: r.topic, title: r.title, take: r.take }, r.to) };
-  }), [inOrg, issues]);
+    return { r, a: audience(it && it.title === r.title ? it : { topic: r.topic, title: r.title, take: r.take }, r.to, orgPath) };
+  }), [inOrg, issues, orgPath]);
   const counts = useMemo(() => rows.reduce<Record<string, number>>((m, { r, a }) => {
     for (const k of [r.to, ...a.cc.map((c) => c.id)]) m[k] = (m[k] ?? 0) + 1;
     return m;
@@ -48,7 +51,7 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
       <div className="go-top">
         <Link className="go-back" href={`/f/${id}/go`}>← Back</Link>
         <strong>Your company</strong>
-        <span className="mute">{ORG.length - 1} people + you</span>
+        <span className="mute">{O.people.length - 1} people + you</span>
       </div>
       <p className="go-how">{inOrg.length ? `${inOrg.length} item${inOrg.length > 1 ? "s" : ""} sent to ${people} ${people > 1 ? "people" : "person"}.` : "Nothing sent yet."} Click anyone to see what they've received.</p>
       <div className="org-layers" role="group" aria-label="Which layer gets what">
@@ -62,7 +65,7 @@ export default function OrgPage({ params }: { params: Promise<{ id: string }> })
       </div>
       <div className="org-grid">
         <div className="go-card org-scroll">
-          <OrgTree to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} layer={layer} onPick={(k) => setPicked((p) => (p === k || k === FOUNDER_ID ? "" : k))} />
+          <OrgTree people={O.people} to={fly?.to} title={fly?.title} run={fly?.run} counts={counts} picked={picked} layer={layer} onPick={(k) => setPicked((p) => (p === k || k === FOUNDER_ID ? "" : k))} />
         </div>
         <aside className="go-card org-inbox" aria-live="polite">
           {person ? <>

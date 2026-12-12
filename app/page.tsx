@@ -35,13 +35,14 @@ export default function Survey() {
   }
 
   return (<>
-    <Header step={0} />
+    <Header step={-1} />
     <main><div className="w" style={{ maxWidth: 760 }}>
       <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
         <Hero />
         <h2 style={{ fontSize: 24 }}>What your team needs to know this month</h2>
         <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>For the founder of TheAgentCompany: this month's HR-tech news and AI tools, each tied to a message from your team and three reasons it matters. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
-        <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={quick}>{busy ? "Searching the web for this week's AI news…" : "Start"}</button>
+        <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={() => router.push("/onboard")}>Start with your company</button>
+        <p style={{ marginTop: 12 }}><button className="ghost" type="button" disabled={busy} onClick={quick}>{busy ? "Loading the demo company…" : "Or open the demo company"}</button></p>
         {err && <div className="status err">{err}</div>}
       </section>
       <details className="card"><summary className="mute" style={{ cursor: "pointer" }}>Or set up your own profile (5 questions)</summary>

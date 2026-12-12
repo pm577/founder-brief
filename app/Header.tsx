@@ -6,7 +6,7 @@ export function Header({ step }: { step: number }) {
     <header><div className="w nav">
       <div className="av" aria-hidden="true">R</div>
       <div><h1>Relay</h1><div className="sub">Searches the web · learns from every rating</div></div>
-      <nav className="steps" aria-label="Progress">{steps.map((s, i) => <span key={s} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}>{s}</span>)}</nav>
+      {step >= 0 && <nav className="steps" aria-label="Progress">{steps.map((s, i) => <span key={s} className={i < step ? "done" : i === step ? "on" : ""} aria-current={i === step ? "step" : undefined}>{s}</span>)}</nav>}
     </div></header>
   );
 }
