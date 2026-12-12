@@ -152,6 +152,16 @@ try {
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");
   expect(!is2.items.some((a) => f.issues[0].items.some((b) => b.url === a.url)), "no repeated links");
   expect((await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: {}, free: "" })).status === 409, "stale pulse is rejected");
+  // Fake workspace: one-click connect, fake API in real response shapes, tasks from every tool.
+  expect((await call("GET", "/api/fake/slack")).j?.ok === true, "fake Slack API answers");
+  const ics = await fetch(`${APP}/api/fake/calendar`);
+  expect(ics.headers.get("content-type")?.startsWith("text/calendar") && (await ics.text()).includes("BEGIN:VEVENT"), "fake Calendar serves iCal");
+  const ws = await call("POST", `/api/workspace/${id}`, { provider: "all", on: true });
+  expect(ws.status === 200 && ws.j.providers.every((p) => p.connected && p.preview.length), `connect all: every tool has tasks (${ws.j?.providers?.map((p) => p.preview.length).join(",")})`);
+  const sy = await call("POST", `/api/founders/${id}/tasks`, { action: "sync", sample: false });
+  const srcs = new Set((sy.j?.tasks ?? []).map((t) => t.source));
+  expect(sy.status === 200 && ["notion", "slack", "gmail", "calendar", "github", "linear", "drive"].every((x) => srcs.has(x)), `tasks pulled from all 7 tools (${[...srcs].join(",")})`);
+  expect((await call("GET", `/f/${id}/connect`)).status === 200, "connect page renders");
   // Name-only onboarding: quick Exa lanes return, nothing is stored, consent is required.
   const rs = await call("POST", "/api/research", { name: "Sarah Johnson", company: "TheAgentCompany", consent: true });
   expect(rs.status === 200 && rs.j?.lanes?.length >= 6 && rs.j?.proposal?.topics, `research returns lanes and a proposal (${rs.status} ${rs.j?.lanes?.length})`);
