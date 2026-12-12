@@ -37,12 +37,12 @@ export const PODCAST_HOSTS = ["podcasts.apple.com", "open.spotify.com", "overcas
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "mate";
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?? []);
 
-// Fictional team for the demo. example.com addresses never receive mail.
+// Fictional team for the demo: the founder is the CEO (and the evaluator in
+// the pitch); CFO, go-to-market lead and CTO. example.com never receives mail.
 export const SAMPLE_TEAM: Teammate[] = [
-  { id: "maja", name: "Maja Holm", role: "Head of People", email: "maja@example.com", url: null, topics: ["hiring", "leadership"], focus: ["hiring", "onboarding", "performance reviews", "culture"], footprint: [], sample: true },
-  { id: "jonas", name: "Jonas Berg", role: "Head of Sales", email: "jonas@example.com", url: null, topics: ["gtm", "pricing"], focus: ["outbound", "enterprise deals", "pipeline", "pricing"], footprint: [], sample: true },
-  { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising"], focus: ["runway", "board reporting", "investor updates", "burn"], footprint: [], sample: true },
-  { id: "ali", name: "Ali Rahimi", role: "Product lead", email: "ali@example.com", url: null, topics: ["pmf", "ai"], focus: ["user research", "retention", "AI agents", "roadmap"], footprint: [], sample: true },
+  { id: "sara", name: "Sara Lind", role: "CFO", email: "sara@example.com", url: null, topics: ["ops", "fundraising"], focus: ["runway", "board reporting", "investor updates", "metrics", "burn"], footprint: [], sample: true },
+  { id: "jonas", name: "Jonas Berg", role: "Go-to-market lead", email: "jonas@example.com", url: null, topics: ["gtm", "pricing"], focus: ["outbound", "pricing page", "packaging", "pipeline", "sequence"], footprint: [], sample: true },
+  { id: "ali", name: "Ali Rahimi", role: "CTO", email: "ali@example.com", url: null, topics: ["ai", "pmf"], focus: ["AI agents", "support tickets", "automation", "infrastructure", "triage"], footprint: [], sample: true },
 ];
 
 export const topicsIn = (text: string) => (Object.keys(KEYWORDS) as TopicKey[]).filter((k) => KEYWORDS[k].test(text) || text.toLowerCase().includes(TOPICS[k][0].toLowerCase()));
