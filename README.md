@@ -12,6 +12,10 @@ npm run dev                     # http://localhost:3000
 
 Locally, state is kept in `data/db.json`. To deploy, run `supabase.sql` in a Supabase project, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, then deploy to Vercel. Email is optional: set `RESEND_API_KEY`, `RESEND_FROM` and `APP_URL`.
 
+## Checks
+
+`npm run check` runs the typecheck, a production build and `scripts/smoke.mjs`. The smoke test stubs Exa and Claude and walks the whole flow: survey, issue 1, email vote, team, delegation, integrations dry run, pulse check, and the issue 2 change list. CI runs the same on every PR, and a PR merges only when it passes.
+
 ## How the loop works
 
 - `lib/profile.ts` holds everything that decides what changes. The profile holds topic weights, per-topic query modifiers, a "more like this" anchor, a recency window, and preferred and excluded domains. `plan()` turns it into one Exa query per topic. The top 4 topics share 6 slots, allocated by largest remainder. `applyVotes()` holds the fixed rules. Each rule writes a `ProfileEvent` (field, before, after, why), and those events are the "what changed and why" list.

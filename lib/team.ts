@@ -5,8 +5,8 @@
 // Team state is kept on the founder record (extra JSON fields), so neither the
 // Profile type nor the store had to change. Profile changes from routing go
 // into f.pendingContext and head the next issue's "what changed and why" list.
-import Exa from "exa-js";
 import { Resend } from "resend";
+import { exa } from "./exa";
 import { KEYWORDS } from "./integrations/calendar";
 import { toOutbox } from "./integrations/outbox";
 import { clamp, domainOf, TOPICS, type Founder, type Item, type ProfileEvent, type TopicKey } from "./profile";
@@ -32,8 +32,6 @@ export const OWNER_AFTER = 2;       // routes on one topic to one person before 
 export const OWNER_SHIFT = -0.15;   // founder's own weight on a topic once someone owns it
 export const PODCAST_HOSTS = ["podcasts.apple.com", "open.spotify.com", "overcast.fm", "pca.st", "podbean.com", "buzzsprout.com", "simplecast.com", "transistor.fm", "libsyn.com", "lennysnewsletter.com", "a16z.com", "20vc.com"];
 
-let client: Exa | null = null;
-const exa = () => (client ??= new Exa(process.env.EXA_API_KEY));
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30) || "mate";
 const words = (s: string) => new Set(s.toLowerCase().match(/[a-z][a-z-]{3,}/g) ?? []);
 

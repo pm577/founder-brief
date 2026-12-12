@@ -2,7 +2,7 @@ import Exa from "exa-js";
 import { domainOf, type Item, type PlanEntry, type Profile } from "./profile";
 
 let client: Exa | null = null;
-const exa = () => (client ??= new Exa(process.env.EXA_API_KEY));
+export const exa = () => (client ??= new Exa(process.env.EXA_API_KEY, process.env.EXA_BASE_URL || undefined));
 
 // One Exa search per plan entry, in parallel. Recency and exclusions are
 // enforced by Exa; preference and dedupe are applied here.
