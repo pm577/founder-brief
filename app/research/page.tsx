@@ -71,14 +71,14 @@ export default function Research() {
     // Plug the confirmed GitHub account and site in as context for issue 2.
     const input = { github: form.github || undefined, site: form.site || undefined, company: company || undefined };
     if (input.github || input.site) await fetch(`/api/integrations/context/${j.id}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sources: ["github", "website"].filter((s) => (s === "github" ? input.github : input.site)), input, apply: true }) }).catch(() => null);
-    router.push(`/f/${j.id}`);
+    router.push(`/f/${j.id}/connect`); // next step: plug in tools, then the top 3
   }
 
   const toggle = (k: TopicKey) => { touched.current.add("topics"); setTopics((t) => (t.includes(k) ? t.filter((x) => x !== k) : t.length < 3 ? [...t, k] : t)); };
   const why = (f?: { why: string; sources: string[] }) => f && <span className="mute"> · {f.why}{f.sources[0] && <> · <a href={f.sources[0]} target="_blank" rel="noreferrer">source</a></>}</span>;
 
   return (<>
-    <Header step={0} />
+    <Header step={p ? 1 : 0} />
     <main><div className="w" style={{ maxWidth: 860 }}>
       <section className="card">
         <h2>Start from your name</h2>
@@ -123,7 +123,7 @@ export default function Research() {
         <input type="text" value={form.site} onChange={(e) => set("site", e.target.value)} />
         <label className="q">Email (optional)</label>
         <input type="email" value={form.email} onChange={(e) => set("email", e.target.value)} placeholder="you@company.com" />
-        <button className="go" type="button" onClick={create} disabled={busy || !form.sector || (!topics.length && !form.focus)}>{busy ? "Building your first issue…" : "Looks right: build my first issue"}</button>
+        <button className="go" type="button" onClick={create} disabled={busy || !form.sector || (!topics.length && !form.focus)}>{busy ? "Building your first issue…" : "Looks right: next, plug in your tools"}</button>
       </section>}
     </div></main>
   </>);

@@ -133,7 +133,7 @@ export default function SwipePage({ params }: { params: Promise<{ id: string }> 
   const rot = drag.x / 18;
 
   return (<>
-    <Header step={2} />
+    <Header step={3} />
     <main><div className="w grid">
       <div>
         <section className="card sw">

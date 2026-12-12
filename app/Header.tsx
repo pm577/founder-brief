@@ -1,5 +1,7 @@
 export function Header({ step }: { step: number }) {
-  const steps = ["Survey", "Issue 1", "Pulse check", "What changed"];
+  // The founder onboarding, in order (docs/ONBOARDING.md): research the name, confirm the profile,
+  // plug in tools, answer the top 3, the team gets the yeses, then the next issue learns from the answers.
+  const steps = ["You", "Profile", "Tools", "Top 3", "Your team", "Next issue"];
   return (
     <header><div className="w nav">
       <div className="av" aria-hidden="true">FB</div>

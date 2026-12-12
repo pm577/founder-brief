@@ -61,7 +61,7 @@ export default function LibraryPage({ params }: { params: Promise<{ id: string }
   if (!v) return <main><div className="w"><p className={err ? "err" : "mute"}>{err || "Loading…"}</p></div></main>;
   const open = v.items.filter((x) => x.status === "open").length;
   return (<>
-    <Header step={3} />
+    <Header step={5} />
     <main><div className="w grid">
       <div>
         <section className="card">
