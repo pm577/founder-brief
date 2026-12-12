@@ -6,20 +6,23 @@ import { QUALIA_ORG } from "@/lib/demo-qualia";
 import { FOUNDER_ID } from "@/lib/org";
 
 export function Hero() {
-  // Fabian's direct reports at Qualia; the card goes to Quantao (robot learning).
-  const leads = QUALIA_ORG.filter((p) => p.manager === FOUNDER_ID);
+  // No names or titles: the founder's name is typed live on stage. Everyone else spreads across the
+  // width as avatars; the card lands on the first one (the robot-learning owner).
+  const team = QUALIA_ORG.filter((p) => p.id !== FOUNDER_ID);
+  const target = team.find((p) => p.id === "quantao") ?? team[0];
+  const people = [target, ...team.filter((p) => p !== target)].slice(0, 12);
   return (
     <div className="hero" aria-hidden="true">
       <div className="hero-card">
         <span className="hero-tag">Open source, robot learning</span>
         <b>LeRobot v0.7.1 now trains on per-episode scores</b>
         <small>A pilot customer asked for scores LeRobot can read. Since 10 Dec, it reads them.</small>
-        <span className="hero-yes"><Avatar id="quantao" dept="eng" size={18} />Send to Quantao</span>
+        <span className="hero-yes">Send to the right person</span>
       </div>
       <div className="hero-tree">
-        <div className="hero-you"><Avatar id="fabian" dept="ceo" size={34} /><small>Fabian</small></div>
+        <div className="hero-you"><Avatar id="fabian" dept="ceo" name="" size={38} /></div>
         <div className="hero-leads">
-          {leads.map((p) => <div key={p.id} className={`hero-lead${p.id === "quantao" ? " on" : ""}`}><Avatar id={p.id} dept={p.dept} name={p.name} size={34} /><small>{p.name.split(" ")[0]}</small><span>{p.role}</span></div>)}
+          {people.map((p) => <div key={p.id} className={`hero-lead${p === target ? " on" : ""}`}><Avatar id={p.id} dept={p.dept} name="" size={34} /></div>)}
         </div>
         <span className="hero-dot" />
       </div>
