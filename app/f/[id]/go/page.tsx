@@ -12,7 +12,7 @@ import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
-const TOP = 4; // three AI tools, then one industry item
+const TOP = 6; // news first, then tools
 const AUTO_MS = 1400;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
@@ -46,6 +46,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   // One per kind (launch, repo, MCP) first, then the rest; highest relevance first, search order breaks ties.
   const order = useMemo(() => {
     const ranked = items.map((_, k) => k).sort((x, y) => (items[y].score ?? 0) - (items[x].score ?? 0) || x - y);
+    if (items.every((x) => x.basis)) return ranked.slice(0, TOP); // scripted month: already news first
     const firsts = ranked.filter((k, n) => ranked.findIndex((j) => items[j].topic === items[k].topic) === n);
     return [...firsts, ...ranked.filter((k) => !firsts.includes(k))].slice(0, TOP);
   }, [items]);
@@ -105,12 +106,12 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
   return (
     <main className="go-main">
       <div className="go-top">
-        {i > 0 && !done ? <button type="button" className="go-back" onClick={() => setAns((a) => a.slice(0, -1))}>← Back</button>
-          : <Link className="go-back" href="/">← Back</Link>}
+        {i > 0 && !done ? <button type="button" className="go-back" onClick={() => setAns((a) => a.slice(0, -1))}><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>Back</button>
+          : <Link className="go-back" href="/"><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>Back</Link>}
         <strong>{company}</strong>
         <label className="go-auto"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Autopilot</label>
       </div>
-      <p className="go-how">{auto ? <>Autopilot is on: each item goes straight to the person who owns it. You can undo any send.</> : <>Month {is.no} · AI tools and industry news for your team · <b>Yes</b> sends it to the person who will use it</>}</p>
+      {auto && <p className="go-how">Autopilot sends each item to the person who owns it. Undo any send.</p>}
       {auto && ans.length > 0 && (
         <ul className="go-feed">{ans.map((a, j) => { const s = tv.suggestions[a.idx]; const b = items[a.idx].basis; return (
           <li key={j}>{a.sent ? <>Sent <b>{items[a.idx].title.split(":")[0]}</b> to <b>{a.sent.name}</b> ({a.sent.role}){b ? `: ${b.about}, ${b.source} ${b.date}` : s?.why ? `: ${s.why}` : ""}.</> : <>Kept <b>{items[a.idx].title.split(":")[0]}</b> for you.</>}
@@ -127,22 +128,20 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       {!done && item && (<>
         <div className="go-progress" aria-label={`${i + 1} of ${order.length}`}>{order.map((_, k) => <span key={k} className={k < i ? "d" : k === i ? "on" : ""} />)}</div>
         <article className="go-card">
-          <div className="go-tag">{i + 1} of {order.length} · {item.topicLabel}</div>
+          <div className="go-tag">{item.topicLabel.split(" · ")[0]}</div>
           <h1><a href={item.url} target="_blank" rel="noreferrer">{item.title}</a></h1>
-          <div className="mute">{item.domain}{item.date ? " · " + item.date.slice(0, 10) : ""}</div>
           <Preview url={item.url} title={item.title} />
-          {item.basis && <div className="go-basis">
-            <p>Based on a <b>{item.basis.source}</b> {item.basis.source === "Gmail" ? "email" : "message"} from {item.basis.from}{item.basis.channel ? ` in ${item.basis.channel}` : ""}, dated {item.basis.date}, about {item.basis.about}. This will solve it: {item.take}</p>
-            <blockquote>“{item.basis.quote}”</blockquote>
-          </div>}
-          {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">Open {item.domain === "github.com" ? item.url.replace("https://", "") : item.domain} →</a></p></>
+          {item.basis && <figure className="go-basis">
+            <blockquote>{item.basis.quote}</blockquote>
+            <figcaption>{item.basis.from}, {item.basis.source}{item.basis.channel ? ` ${item.basis.channel}` : ""}, {item.basis.date}</figcaption>
+          </figure>}
+          {item.why?.length ? <><ul className="go-why">{item.why.map((x, k) => <li key={k}>{x}</li>)}</ul><p className="go-linkline"><a href={item.url} target="_blank" rel="noreferrer">{item.domain === "github.com" ? item.url.replace("https://", "") : item.domain}</a></p></>
             : item.value ? <p className="go-value"><b>Why it adds value:</b> {item.value}</p> : item.take && <p className="go-take">{item.take}</p>}
-          {item.use && <p className="go-take go-use">{w && <Avatar id={w.id} size={28} />}<span><b>{w ? `${w.name} (${w.role})` : "You"}:</b> {item.use}</span></p>}
           {auto && <p className="go-autonote">Sending to {w ? w.name : "you"}…</p>}
         </article>
         {!auto && <div className="go-btns">
           <button type="button" className="go-no" onClick={() => answer(false)}>No</button>
-          <button type="button" className="go-yes go-yes-av" onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}{w ? `Yes, send to ${w.name}` : "Yes, keep it"}</button>
+          <button type="button" className="go-yes go-yes-av" onClick={() => answer(true)}>{w && <Avatar id={w.id} size={24} />}{w ? `Send to ${w.name}, ${w.role}` : "Keep it"}</button>
         </div>}
         {last && !auto && <p className="go-toast">{last.sent ? <>Sent to <b>{last.sent.name}</b> ({last.sent.role}).</> : last.yes ? "Kept for you. You'll see more like that." : "Got it. Fewer like that next month."} <button type="button" className="go-link" onClick={() => setAns((a) => a.slice(0, -1))}>Undo</button></p>}
       </>)}
@@ -160,7 +159,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} onClose={() => setFly(null)} />}
 
       <nav className="go-more">
-        <span className="mute">More:</span>
+        
         <Link href={`/f/${id}`}>All {items.length} items and the profile</Link>
         <Link href={`/f/${id}/org`}>Your org chart</Link>
         <Link href={`/f/${id}/swipe`}>Tasks</Link>

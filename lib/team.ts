@@ -126,7 +126,7 @@ async function deliver(f: TeamFounder, m: Teammate, r: Route) {
   const ans = (v: string) => `${base}/api/d?founder=${f.id}&route=${r.id}&v=${v}`;
   const subject = r.task ? `${from} delegated: ${r.task.slice(0, 80)}` : `${from} thinks this one is for you: ${r.title.slice(0, 80)}`;
   const html = `<div style="font-family:system-ui,sans-serif;max-width:600px">
-${r.task ? `<p style="font-size:13px;color:#666">Task</p><h2 style="font-size:20px;margin-top:0">${esc(r.task)}</h2><p>${esc(from)} is handing this task to you (${esc(r.why)}). Start here:</p>` : `<p>${esc(from)} read this in their founder brief and sent it to you (${esc(r.why)}).</p>`}
+${r.task ? `<p style="font-size:13px;color:#666">Task</p><h2 style="font-size:20px;margin-top:0">${esc(r.task)}</h2><p>${esc(from)} is handing this task to you (${esc(r.why)}). Start here:</p>` : `<p>${esc(from)} read this in their Relay feed and sent it to you (${esc(r.why)}).</p>`}
 <h2 style="font-size:18px"><a href="${esc(r.url)}">${esc(r.title)}</a></h2><p>${esc(r.take)}</p>
 ${r.podcasts.length ? `<p><b>To listen to</b></p><ul>${r.podcasts.map((p) => `<li><a href="${esc(p.url)}">${esc(p.title)}</a> · ${esc(p.domain)}</li>`).join("")}</ul>` : ""}
 <p><b>What do you think?</b> Reply to this email, or:</p>

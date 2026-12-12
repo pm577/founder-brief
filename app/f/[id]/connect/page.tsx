@@ -57,7 +57,7 @@ export default function Connect() {
     </section>
 
     {ask && <section className="card" role="dialog" aria-label={`Sign in to ${ask.label}`}>
-      <div className="row"><Logo id={ask.id} size={40} /><h2>Founder Brief wants to access {ask.label}</h2></div>
+      <div className="row"><Logo id={ask.id} size={40} /><h2>Relay wants to access {ask.label}</h2></div>
       <p>Account: <b>{ask.account}</b></p>
       <p className="mute">It will be able to:</p>
       <ul>{ask.scopes.map((s) => <li key={s}><code>{s}</code></li>)}</ul>
@@ -67,7 +67,7 @@ export default function Connect() {
 
     <section className="cx-list" aria-label="Tools">{rows.map((p) => <div key={p.id} className={`cx-card${p.connected ? " on" : ""}`}>
       <div className="cx-logo"><Logo id={p.id} size={32} /></div>
-      <div className="cx-text"><h3>{p.label}{p.connected && <span className="cx-dot" aria-label="connected" />}</h3><p className="mute">{p.connected ? `${p.account} · ${p.preview.length} ${p.preview.length === 1 ? "task" : "tasks"} for you` : p.reads}</p></div>
+      <div className="cx-text"><h3>{p.label}</h3><p className="mute">{p.connected ? `Connected to ${p.account}, ${p.preview.length} ${p.preview.length === 1 ? "task" : "tasks"} for you` : p.reads}</p></div>
       <div className="cx-btn">{p.connected ? <button className="ghost" type="button" disabled={busy === p.id} onClick={() => set(p.id, false)}>Disconnect</button>
         : <button className="go" type="button" disabled={!!busy} onClick={() => setAsk(p)}>Connect</button>}</div>
     </div>)}</section>

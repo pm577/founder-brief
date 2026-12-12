@@ -102,7 +102,7 @@ textarea{min-height:70px;resize:vertical}
 
 /* QuickReply chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:14px;line-height:1.43;padding:6px 12px;min-height:34px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;transition:all .15s ease-in-out}
+.chip{font:inherit;font-size:14px;line-height:1.43;padding:6px 12px;min-height:34px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;transition:background-color 150ms ease,border-color 150ms ease,color 150ms ease}
 @media(hover:hover) and (pointer:fine){.chip:hover{background:var(--alt);color:var(--ink)}}
 .chip[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--prifg);font-weight:500}
 .chip.s{font-size:13px;padding:4px 10px;min-height:32px}

@@ -14,7 +14,7 @@ export const notion: Channel = {
   async deliver(f, is, { dry }) {
     const payload = {
       parent: { page_id: process.env.NOTION_PARENT_PAGE_ID ?? "<NOTION_PARENT_PAGE_ID>" },
-      properties: { title: { title: [{ text: { content: `Founder brief #${is.no}${f.name ? ` · ${f.name}` : ""} · ${is.at.slice(0, 10)}` } }] } },
+      properties: { title: { title: [{ text: { content: `Relay #${is.no}${f.name ? ` · ${f.name}` : ""} · ${is.at.slice(0, 10)}` } }] } },
       markdown: issueMarkdown(f, is),
     };
     if (dry || !this.configured()) {
