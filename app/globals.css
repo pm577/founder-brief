@@ -99,8 +99,8 @@ textarea{min-height:70px;resize:vertical}
 .chip.s{font-size:13px;padding:4px 12px;min-height:30px;border-radius:99px}
 .pulse{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .reasons{margin-top:8px}
-button.go{font:600 15px var(--text),sans-serif;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 22px;min-height:44px;cursor:pointer;margin-top:16px;transition:filter .15s,transform .15s}
-button.go:hover{filter:brightness(1.06)}
+button.go,a.go{font:600 15px var(--text),sans-serif;background:var(--acc);color:#fff;border:0;border-radius:99px;padding:10px 22px;min-height:44px;cursor:pointer;margin-top:16px;transition:filter .15s,transform .15s}
+button.go:hover,a.go:hover{filter:brightness(1.06)}
 button.go:active{transform:scale(.98)}
 button.go:disabled{opacity:.55;cursor:wait}
 button.ghost{font:500 13px var(--text),sans-serif;background:var(--panel);border:1px solid var(--line2);color:var(--ink2);border-radius:var(--r);padding:6px 12px;cursor:pointer}
@@ -136,7 +136,9 @@ aside .log li{box-shadow:none;background:var(--alt);border-left:0;border-radius:
 .hide{display:none}
 pre{white-space:pre-wrap;font:12px var(--mono),monospace;background:var(--alt);border:1px solid var(--line);border-radius:var(--r);padding:10px;max-height:300px;overflow:auto}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-a.btn{display:inline-block;text-decoration:none}
+a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+a.go:hover{color:#fff}
+section.card[id^=iss]>a.swipe-cta{margin:14px 0 6px 48px;box-shadow:0 4px 14px rgba(255,98,0,.28)}
 
 @media(prefers-reduced-motion:no-preference){
   .item,.log li,.qb{animation:pop .35s ease-out both}

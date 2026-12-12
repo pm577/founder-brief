@@ -45,6 +45,7 @@ function IssueCard({ f, k, live, ratings, setRating, free, setFree, onSubmit, bu
       </details>
     )}
     {is.notes.length > 0 && <p className="mute">{is.notes.join(" · ")}</p>}
+    {live && <a className="btn go swipe-cta" href={`/f/${f.id}/swipe`}>Swipe this issue <span aria-hidden="true">→</span></a>}
     <h3>{prev ? "The issue" : "Your issue"}</h3>
     {is.items.map((a, i) => {
       const r = live ? ratings[i] ?? { vote: a.vote ?? null, reason: a.reason ?? null } : { vote: a.vote ?? null, reason: a.reason ?? null };
