@@ -103,7 +103,7 @@ export function propose(name: string, company: string | undefined, lanes: Lane[]
     const h = all.find((x) => re.test(`${x.title} ${x.snippet}`));
     if (h) { stage = { value: v, why: `“${clean(`${h.title}`, 80)}” mentions ${v}`, sources: [h.url] }; break; }
   }
-  if (deep?.stage) stage = { value: normStage(deep.stage), why: "Exa deep research", sources: [] };
+  if (deep?.stage) stage = { value: normStage(deep.stage), why: "deep research", sources: [] };
 
   const counts = new Map<TopicKey, { n: number; urls: string[] }>();
   for (const h of all) for (const k of Object.keys(TOPICS) as TopicKey[]) {
@@ -116,21 +116,21 @@ export function propose(name: string, company: string | undefined, lanes: Lane[]
 
   return {
     name,
-    company: deep?.company ? { value: deep.company, why: "Exa deep research", sources: [] }
+    company: deep?.company ? { value: deep.company, why: "deep research", sources: [] }
       : company ? { value: company, why: "You typed it", sources: [] }
       : { value: comp?.title ?? "", why: compWhy, sources: comp ? [comp.url] : [] },
-    role: deep?.role ? { value: deep.role, why: "Exa deep research", sources: [] }
+    role: deep?.role ? { value: deep.role, why: "deep research", sources: [] }
       : { value: person ? around(person.snippet, name) || clean(person.title, 100) : "", why: personWhy, sources: person ? [person.url] : people.slice(0, 3).map((h) => h.url) },
-    site: deep?.companyUrl ? { value: deep.companyUrl, why: "Exa deep research", sources: [] }
+    site: deep?.companyUrl ? { value: deep.companyUrl, why: "deep research", sources: [] }
       : { value: comp?.url ?? "", why: compWhy, sources: comps.slice(0, 3).map((h) => h.url) },
-    github: deep?.github ? { value: deep.github, why: "Exa deep research", sources: [] }
+    github: deep?.github ? { value: deep.github, why: "deep research", sources: [] }
       : ghHit ? { value: ghHit.url.replace("https://github.com/", ""), why: ghHit.title, sources: [ghHit.url] }
       : { value: "", why: "No GitHub account could be confirmed", sources: [] },
     stage,
-    sector: deep?.sector ? { value: clean(deep.sector, 120), why: "Exa deep research", sources: [] }
+    sector: deep?.sector ? { value: clean(deep.sector, 120), why: "deep research", sources: [] }
       : { value: comp ? clean(comp.snippet.split(/(?<=[.!?])\s/)[0] ?? "", 120) : "", why: comp ? `First sentence of: ${compWhy}` : compWhy, sources: comp ? [comp.url] : [] },
     topics: { value: top.map(([k]) => k), why: top.length ? top.map(([k, c]) => `${TOPICS[k][0]}: ${c.n} finding${c.n > 1 ? "s" : ""}`).join("; ") : "No topic signals found", sources: [...new Set(top.flatMap(([, c]) => c.urls))].slice(0, 6) },
-    focus: deep?.currentFocus ? { value: clean(deep.currentFocus, 200), why: "Exa deep research", sources: [] } : { value: "", why: "Filled by deep research when it finishes", sources: [] },
+    focus: deep?.currentFocus ? { value: clean(deep.currentFocus, 200), why: "deep research", sources: [] } : { value: "", why: "Filled by deep research when it finishes", sources: [] },
     style: "tactical",
   };
 }

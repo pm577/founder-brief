@@ -74,6 +74,15 @@ Tested on TheAgentCompany, a fictional company with the fictional CTO "Sarah Joh
 
 `/f/[id]/library` (lib/librarian.ts, `/api/founders/[id]/library`): per task this week, a GitHub repo of someone who already built it, Anthropic and OpenAI material on the same problem, and a Claude-written "how it's relevant + suggestion". Each suggestion works like a pull request: "I'll use it" merges, "Won't use" closes, both move the topic weight by 0.05 and land in the next issue's change list; Rewind restores the exact weight. Estimates ("likely you use it", "likely the teammate says yes") are Beta(1,1) posteriors over the founder's own answers. "Send to" goes through the delegation layer. With no tasks synced it uses a sample week for the demo team (CEO evaluator, CFO, go-to-market lead, CTO). Pitch and roadmap: PITCH.md.
 
+## Plug in your tools (fake workspace)
+
+`/f/[id]/connect` shows Notion, Slack, Gmail, Google Calendar, GitHub, Linear and Google Drive, each with its real logo (CC0 Iconify "logos" set, in `lib/workspace/logos.ts`). Connect opens a simulated OAuth consent card listing scopes; Allow connects at once. "Pull my tasks" turns everything connected into this week's tasks.
+
+- `lib/workspace/fixtures.ts`: TheAgentCompany's week: Notion tasks, Slack asks from Sara, Jonas and Ali (the sample team, so tasks can be delegated to them), unread Gmail threads from an investor, a candidate and a customer, calendar meetings, GitHub and Linear issues, Drive review requests. Dates are relative to today.
+- `GET /api/fake/[provider]`: the fake API. Each response uses that product's real response shape (Notion data source query, Slack `conversations.history`, Gmail threads, iCal, GitHub issues, Linear GraphQL, Drive files).
+- `lib/workspace/index.ts`: one parser per provider from that shape to tasks, with a reason per task ("Asked you in #sales-marketing", "Unread, needs a reply"). A live adapter only has to fetch the real response; the parser stays.
+- `GET/POST /api/workspace/[id]` with `{provider: "slack" | "all", on}`: connection state, kept on the founder record. Tasks from connected tools go first in `syncTasks`, interleaved so a short deck covers every tool.
+
 ## Known limits
 - Exa's `findSimilar` is deprecated in exa-js 2.30, so "More like this" anchors the topic query on the liked title. Expect overlap with earlier results. `numResults` is set to 2n+4 so that dedupe still leaves enough new links.
 - Email link scanners can pre-fetch one-click GET links and record votes nobody cast. Before real users, change `/api/f` to show a confirm button that POSTs.

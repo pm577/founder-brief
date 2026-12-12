@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import { interpretFree, writeTakeaways } from "./claude";
 import { runPlan } from "./exa";
+import { SAMPLE_TEAM, type TeamFounder } from "./team";
 import { getFounder, saveFounder } from "./store";
 import { applyFree, applyVotes, newProfile, plan, type Founder, type Item, type ProfileEvent, type Reason, type Survey, type Vote } from "./profile";
 
@@ -9,14 +10,16 @@ const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 async function buildIssue(f: Founder, events: ProfileEvent[], free?: string) {
   const pl = plan(f.profile);
   const { items, notes } = await runPlan(f.profile, pl, f.seen);
-  await writeTakeaways(items, f.profile);
+  const team = ((f as TeamFounder).team ?? []).map((m) => `- ${m.name.split(" ")[0]}, ${m.role}: ${m.focus.join(", ")}`).join("\n");
+  await writeTakeaways(items, f.profile, team);
   f.issues.push({ no: f.issues.length + 1, at: new Date().toISOString(), plan: pl, items, notes, events, free });
   f.snapshots.push(clone(f.profile));
   f.seen.push(...items.map((a) => a.url));
 }
 
-export async function createFounder(s: Survey & { name?: string; email?: string }) {
+export async function createFounder(s: Survey & { name?: string; email?: string; team?: "sample" }) {
   const f: Founder = { id: randomUUID(), name: (s.name ?? "").slice(0, 80), email: s.email?.trim() || null, profile: newProfile(s), issues: [], seen: [], snapshots: [] };
+  if (s.team === "sample") (f as TeamFounder).team = JSON.parse(JSON.stringify(SAMPLE_TEAM));
   await buildIssue(f, []);
   await saveFounder(f);
   return f;

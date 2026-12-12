@@ -118,7 +118,7 @@ export default function SwipePage({ params }: { params: Promise<{ id: string }> 
       const r = await fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks }) });
       if (!r.ok) { setErr((await r.json().catch(() => ({}))).error ?? "Delegation failed"); setBusy(""); return; }
     }
-    setBusy("Updating your profile and searching Exa for the next issue…");
+    setBusy("Updating your profile and searching the web for the next issue…");
     const ratings = Object.fromEntries(is.items.map((_, idx) => {
       const a = acts[idx];
       return [idx, a?.kind === "vote" ? { vote: a.vote, reason: a.reason ?? null } : { vote: null, reason: null }];
@@ -143,13 +143,13 @@ export default function SwipePage({ params }: { params: Promise<{ id: string }> 
           </div>
           <div className="row"><h2>{mode === "tasks" ? "Help for your tasks" : `Issue ${is.no}`}</h2><span className="mute">{cards.length ? `${Math.min(i + 1, cards.length)} / ${cards.length} · ` : ""}<a href={`/f/${id}`}>list view</a></span></div>
           {mode === "tasks" && !cards.length && dv && (<div className="sw-empty">
-            <p className="mute">Plug in your systems and the deck fills with Exa resources for what you're actually doing this week: how other companies handled it, playbooks, podcasts. Swipe down on one and it goes to the teammate who should own that task.</p>
+            <p className="mute">Plug in your systems and the deck fills with resources for what you're actually doing this week: how other companies handled it, playbooks, podcasts. Swipe down on one and it goes to the teammate who should own that task.</p>
             <p className="mute">Connected: Calendar {dv.sources.calendar ? "on" : "off (GCAL_ICS_URL)"} · Notion tasks {dv.sources.notion ? "on" : "off (NOTION_TASKS_DB_ID)"}</p>
             <div className="sw-row">
-              <button type="button" className="go" disabled={!!busy} onClick={() => tasks({ action: "sync", sample: !dv.sources.calendar && !dv.sources.notion }, "Reading your systems and searching Exa per task…")}>{busy || (dv.sources.calendar || dv.sources.notion ? "Pull my tasks" : "Use a sample week")}</button>
+              <button type="button" className="go" disabled={!!busy} onClick={() => tasks({ action: "sync", sample: !dv.sources.calendar && !dv.sources.notion }, "Reading your systems and searching the web per task…")}>{busy || (dv.sources.calendar || dv.sources.notion ? "Pull my tasks" : "Use a sample week")}</button>
             </div>
             <div className="sw-row"><input type="text" placeholder="Or type a task, e.g. Prepare board meeting deck" value={taskIn} onChange={(e) => setTaskIn(e.target.value)} maxLength={120} />
-              <button type="button" className="ghost" disabled={!!busy || taskIn.trim().length < 2} onClick={async () => { if (await tasks({ action: "add", title: taskIn.trim() }, "Searching Exa for this task…")) setTaskIn(""); }}>Add</button></div>
+              <button type="button" className="ghost" disabled={!!busy || taskIn.trim().length < 2} onClick={async () => { if (await tasks({ action: "add", title: taskIn.trim() }, "Searching the web for this task…")) setTaskIn(""); }}>Add</button></div>
             {dv.tasks.length > 0 && <p className="mute">Tasks: {dv.tasks.map((t) => t.title).join(" · ")}</p>}
           </div>)}
           {!done && item && (<>
@@ -209,9 +209,9 @@ export default function SwipePage({ params }: { params: Promise<{ id: string }> 
             return (<div className="sw-mate" key={m.id}>
               <div><b>{m.name}</b> <span className="mute">· {m.role}{m.sample ? " · sample" : ""}</span></div>
               <div className="mute">{m.focus.slice(0, 5).join(", ")}{owns.length ? ` · owns ${owns.join(", ")}` : ""}</div>
-              {m.footprint.length > 0 && <div className="mute">Exa: {m.footprint.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer">{x.title.slice(0, 40)}</a>)}</div>}
+              {m.footprint.length > 0 && <div className="mute">Found: {m.footprint.map((x) => <a key={x.url} href={x.url} target="_blank" rel="noopener noreferrer">{x.title.slice(0, 40)}</a>)}</div>}
               <div className="sw-row">
-                {!m.sample && <button type="button" className="linkish" disabled={!!busy} onClick={() => team({ action: "enrich", id: m.id })}>Look up with Exa</button>}
+                {!m.sample && <button type="button" className="linkish" disabled={!!busy} onClick={() => team({ action: "enrich", id: m.id })}>Look up</button>}
                 <button type="button" className="linkish" disabled={!!busy} onClick={() => team({ action: "remove", id: m.id })}>Remove</button>
               </div>
             </div>);

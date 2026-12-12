@@ -1,5 +1,5 @@
 // Task deck: the founder's current tasks, pulled from the systems they use,
-// each with Exa resources chosen for that task. The founder swipes the deck:
+// each with resources chosen for that task. The founder swipes the deck:
 // right/up/left rate the resource (same rules as the issue), down hands the
 // task plus the resource to a teammate through the delegation layer.
 //
@@ -11,11 +11,12 @@ import { parseIcs, sampleEvents, type CalEvent } from "./integrations/calendar";
 import { applyVotes, domainOf, REASONS, type Item, type Reason, type Vote } from "./profile";
 import { route, suggest, topicsIn, type Routable, type Suggestion, type TeamFounder } from "./team";
 import { TOPICS } from "./profile";
+import { connected, workspaceTasks, type ProviderId, type WsFounder } from "./workspace";
 
-export type TaskSource = "calendar" | "notion" | "manual" | "sample";
+export type TaskSource = "calendar" | "notion" | "manual" | "sample" | ProviderId;
 export type Task = { id: string; title: string; due: string | null; source: TaskSource };
 export type TaskCard = Routable & { key: string; taskId: string; task: string; due: string | null; source: TaskSource };
-export type TaskFounder = TeamFounder & { tasks?: Task[]; taskCards?: TaskCard[]; taskRound?: number };
+export type TaskFounder = TeamFounder & WsFounder & { tasks?: Task[]; taskCards?: TaskCard[]; taskRound?: number };
 
 const PER_TASK = 2, MAX_TASKS = 5, HORIZON = 7;
 const tid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40);
@@ -57,7 +58,10 @@ export async function syncTasks(f: TaskFounder, opts: { sample: boolean; now?: D
   const now = opts.now ?? new Date();
   const got: Task[] = [], notes: string[] = [];
   const on = taskSources();
-  if (opts.sample || (!on.calendar && !on.notion)) got.push(...fromCalendar(sampleEvents(now), now, "sample"));
+  // Systems plugged in on the Connect screen (fake workspace) come first.
+  const ws = connected(f).length ? workspaceTasks(f, now) : null;
+  if (ws) { got.push(...ws.tasks.map(({ id, title, due, source }) => ({ id, title, due, source }))); notes.push(...ws.notes); }
+  if (!ws && (opts.sample || (!on.calendar && !on.notion))) got.push(...fromCalendar(sampleEvents(now), now, "sample"));
   else {
     if (on.calendar) {
       try { const r = await fetch(process.env.GCAL_ICS_URL!); got.push(...fromCalendar(parseIcs(await r.text()), now, "calendar")); }

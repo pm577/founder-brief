@@ -7,8 +7,9 @@ export const maxDuration = 60;
 const Body = z.object({
   name: z.string().max(80).optional(), email: z.string().email().optional().or(z.literal("")),
   stage: z.string().min(1).max(40), sector: z.string().max(120),
-  topics: z.array(z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS])).max(3),
+  topics: z.array(z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS])).max(4),
   style: z.enum(Object.keys(STYLES) as [keyof typeof STYLES]), focus: z.string().max(200),
+  team: z.literal("sample").optional(),
 });
 
 export async function POST(req: Request) {

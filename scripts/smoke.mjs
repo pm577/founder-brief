@@ -20,13 +20,13 @@ const stub = http.createServer((req, res) => {
       n++;
       const num = j.numResults ?? (j.urls?.length || j.ids?.length || 2);
       return res.end(JSON.stringify({ requestId: "r", results: Array.from({ length: num }, (_, i) => ({
-        id: `${n}-${i}`, title: `Article ${n}-${i} about sales pricing hiring`, url: j.includeDomains?.includes("github.com") ? `https://github.com/acme${n}/tool${i}` : `https://site${i % 3}.com/p${n}-${i}`,
+        id: `${n}-${i}`, title: `Article ${n}-${i} about ${["sales", "pricing", "hiring"][i % 3]}`, url: j.includeDomains?.includes("github.com") ? `https://github.com/acme${n}/tool${i}` : `https://site${i % 3}.com/p${n}-${i}`,
         publishedDate: "2026-12-01", highlights: ["First sentence. Second sentence."], text: "Bio text about sales and pricing." })) }));
     }
     if (req.url.startsWith("/v1/messages")) {
       const p = JSON.stringify(j.messages);
       const out = p.includes("librarian") ? { items: [0, 1, 2, 3].map((i) => ({ i, relevance: "Stub relevance.", suggestion: "Stub suggestion.", lens: "Stub lens." })) }
-        : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway." }] }
+        : p.includes("weekly brief") ? { items: [{ i: 0, take: "Stub takeaway.", use: "Try it on one workflow.", value: "Saves a few hours a month (estimate).", score: 8 }] }
         : p.includes("what do you want more of") ? { boost: [], add: [{ label: "Enterprise deals", phrase: "how startups close first enterprise deals", weight: 0.7 }], drop: [] }
         : p.includes("worth switching") ? { replaces: "Claude API", dims: ["time", "ease", "context", "better", "lasting"].map((key) => ({ key, score: 4, note: "Stub note." })) }
         : p.includes("smallest thing") ? { spec: { name: "Stub onboarding pilot", problem: "p", reference: "r", steps: ["a", "b", "c"], firstWeek: "w", metric: "m", risks: ["x"] }, html: "<!doctype html><html><body><div>stub prototype</div></body></html>" }
@@ -69,9 +69,19 @@ try {
     const lead = ap[0], other = ap.find((p) => p.id !== "ainews");
     const age = (d) => (Date.now() - Date.parse(d)) / 864e5;
     expect(lead?.id === "ainews" && lead.n >= 3 && /AI model/.test(lead.query), `"New in AI" leads the issue (${lead?.id} n=${lead?.n})`);
-    expect(lead && age(lead.startPublishedDate) <= 15 && other && age(other.startPublishedDate) > 30, "AI news keeps a 14-day window while other topics use the profile window");
+    expect(lead && age(lead.startPublishedDate) <= 31 && other && age(other.startPublishedDate) > 45, "AI news keeps a 30-day window while other topics use the profile window");
   }
   expect((await call("GET", `/f/${id}/swipe`)).status === 200, "swipe page renders");
+  expect((await call("GET", `/f/${id}/go`)).status === 200, "yes/no page renders");
+  {
+    const q = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample" });
+    const qf = (await call("GET", `/api/founders/${q.j.id}`)).j;
+    const qi = qf.issues[0].items;
+    expect(qi.length === 6 && ["ainews", "ai_repo", "ai_mcp"].every((t) => qi.filter((a) => a.topic === t).length === 2), `Start issue: 2 launches, 2 repos, 2 MCP servers (${qi.map((a) => a.topic).join(",")})`);
+    expect(qi.filter((a) => a.topic === "ai_repo").every((a) => a.domain === "github.com"), "repo cards come from github.com");
+    expect(qf.team?.length === 3 && qi[0].value && typeof qi[0].score === "number", "Start loads the team and each card has a value line and score");
+    expect((await call("GET", `/f/${q.j.id}/go`)).status === 200, "manager top-3 page renders");
+  }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);
   expect(v.status === 307 || v.status === 302, `email vote link redirects (${v.status})`);
@@ -154,6 +164,16 @@ try {
   expect(is2.plan.some((p) => p.excludeDomains.length), "issue 2 plan sends excludeDomains");
   expect(!is2.items.some((a) => f.issues[0].items.some((b) => b.url === a.url)), "no repeated links");
   expect((await call("POST", `/api/founders/${id}/feedback`, { issue: 1, ratings: {}, free: "" })).status === 409, "stale pulse is rejected");
+  // Fake workspace: one-click connect, fake API in real response shapes, tasks from every tool.
+  expect((await call("GET", "/api/fake/slack")).j?.ok === true, "fake Slack API answers");
+  const ics = await fetch(`${APP}/api/fake/calendar`);
+  expect(ics.headers.get("content-type")?.startsWith("text/calendar") && (await ics.text()).includes("BEGIN:VEVENT"), "fake Calendar serves iCal");
+  const ws = await call("POST", `/api/workspace/${id}`, { provider: "all", on: true });
+  expect(ws.status === 200 && ws.j.providers.every((p) => p.connected && p.preview.length), `connect all: every tool has tasks (${ws.j?.providers?.map((p) => p.preview.length).join(",")})`);
+  const sy = await call("POST", `/api/founders/${id}/tasks`, { action: "sync", sample: false });
+  const srcs = new Set((sy.j?.tasks ?? []).map((t) => t.source));
+  expect(sy.status === 200 && ["notion", "slack", "gmail", "calendar", "github", "linear", "drive"].every((x) => srcs.has(x)), `tasks pulled from all 7 tools (${[...srcs].join(",")})`);
+  expect((await call("GET", `/f/${id}/connect`)).status === 200, "connect page renders");
   // Name-only onboarding: quick Exa lanes return, nothing is stored, consent is required.
   const rs = await call("POST", "/api/research", { name: "Sarah Johnson", company: "TheAgentCompany", consent: true });
   expect(rs.status === 200 && rs.j?.lanes?.length >= 6 && rs.j?.proposal?.topics, `research returns lanes and a proposal (${rs.status} ${rs.j?.lanes?.length})`);

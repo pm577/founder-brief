@@ -18,18 +18,32 @@ export default function Survey() {
   const toggle = (k: TopicKey) => setTopics((t) => (t.includes(k) ? t.filter((x) => x !== k) : t.length < 3 ? [...t, k] : t));
   const demo = () => { setStage("seed"); setSector("B2B SaaS for HR and people analytics"); setFocus("whether to move from founder-led sales to a first sales hire"); setTopics(["ainews", "gtm", "pricing"]); setStyle("tactical"); };
 
+  async function quick() {
+    setBusy(true); setErr("");
+    const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stage: "seed", sector: "TheAgentCompany, a software company building AI agents (github.com/TheAgentCompany)", focus: "", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", email: "", team: "sample" }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Something went wrong"); setBusy(false); }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr("");
     const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ stage, sector, focus, topics, style, email }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok) router.push(`/f/${j.id}`); else { setErr(j.error ?? "Something went wrong"); setBusy(false); }
+    if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Something went wrong"); setBusy(false); }
   }
 
   return (<>
     <Header step={0} />
     <main><div className="w" style={{ maxWidth: 760 }}>
-      <section className="card">
+      <section className="card" style={{ textAlign: "center", padding: "32px 24px" }}>
+        <h2 style={{ fontSize: 24 }}>The 3 AI things your team needs to know right now</h2>
+        <p className="mute" style={{ fontSize: 15, margin: "10px 0 18px" }}>For the manager of TheAgentCompany: one new AI launch, one GitHub repo and one MCP server, each with why it adds value to the company. Press Yes and it goes to the teammate who will use it. Press No and next month gets sharper.</p>
+        <button className="go" type="button" style={{ fontSize: 18, padding: "14px 28px" }} disabled={busy} onClick={quick}>{busy ? "Searching the web for this week's AI news…" : "Start"}</button>
+        {err && <div className="status err">{err}</div>}
+      </section>
+      <details className="card"><summary className="mute" style={{ cursor: "pointer" }}>Or set up your own profile (5 questions)</summary>
+      <section>
         <div className="row"><h2>Onboarding</h2><button className="ghost" type="button" onClick={demo}>Fill a demo founder</button></div>
         <p className="mute">Five questions. This becomes your starting profile.</p>
         <form onSubmit={submit}>
@@ -47,10 +61,11 @@ export default function Survey() {
           <input type="text" id="focus" value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="e.g. whether to hire a first AE or keep founder-led sales" />
           <label className="q" htmlFor="email">Email (optional, to get issues with one-click ratings)</label>
           <input type="email" id="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
-          <button className="go" type="submit" disabled={busy}>{busy ? "Searching Exa and writing your issue…" : "Build my first issue"}</button>
+          <button className="go" type="submit" disabled={busy}>{busy ? "Searching the web and writing your issue…" : "Build my first issue"}</button>
           {err && <div className="status err">{err}</div>}
         </form>
       </section>
+      </details>
     </div></main>
   </>);
 }
