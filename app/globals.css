@@ -25,13 +25,17 @@
   --badbg:light-dark(oklch(.971 .013 17.38),oklch(.258 .092 26.042));
   --r:calc(.625rem - 2px);--rb:calc(.625rem + 4px);
   --shadow:0 1px 2px 0 rgb(0 0 0/.05);
+  /* Motion, after Emil Kowalski's standards: strong custom curves, UI under 300ms, never ease-in. */
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease-in-out:cubic-bezier(.77,0,.175,1);
+  --ease-drawer:cubic-bezier(.32,.72,0,1);
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--text),-apple-system,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:var(--text),-apple-system,sans-serif;font-weight:600;line-height:1.3;margin:0}
 a{color:inherit;text-decoration:none}
-a:hover{color:var(--acc)}
+@media(hover:hover) and (pointer:fine){a:hover{color:var(--acc)}}
 ::selection{background:var(--acc2)}
 .item{border:1px solid var(--line)}
 .w{max-width:1120px;margin:0 auto;padding:0 16px}
@@ -98,24 +102,23 @@ textarea{min-height:70px;resize:vertical}
 /* QuickReply chips */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{font:inherit;font-size:14px;line-height:1.43;padding:6px 12px;min-height:34px;border-radius:var(--r);border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;transition:all .15s ease-in-out}
-.chip:hover{background:var(--alt);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){.chip:hover{background:var(--alt);color:var(--ink)}}
 .chip[aria-pressed=true]{border-color:var(--pri);background:var(--pri);color:var(--prifg);font-weight:500}
 .chip.s{font-size:13px;padding:4px 10px;min-height:32px}
 .pulse{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .reasons{margin-top:8px}
 button.go,a.go{font:500 14px var(--text),sans-serif;background:var(--pri);color:var(--prifg);border:0;border-radius:var(--r);padding:8px 16px;min-height:40px;cursor:pointer;margin-top:16px;transition:filter .15s,transform .15s}
-button.go:hover,a.go:hover{filter:none;opacity:.9}
-button.go:active{transform:scale(.98)}
+@media(hover:hover) and (pointer:fine){button.go:hover,a.go:hover{opacity:.9}}
 button.go:disabled{opacity:.55;cursor:wait}
 button.ghost{font:500 13px var(--text),sans-serif;background:var(--panel);border:1px solid var(--line2);color:var(--ink2);border-radius:var(--r);padding:6px 12px;cursor:pointer}
-button.ghost:hover{background:var(--alt);color:var(--ink)}
+@media(hover:hover) and (pointer:fine){button.ghost:hover{background:var(--alt);color:var(--ink)}}
 :focus-visible{outline:0;box-shadow:0 0 0 3px color-mix(in oklch,var(--ring) 50%,transparent)}
 
 /* Profile weights */
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px 8px;align-items:center;margin:10px 0;font-size:14px}
 .bar b{font:600 13px var(--mono),monospace;text-align:right}
 .track{position:relative;height:8px;background:var(--alt);border-radius:99px;grid-column:1/-1}
-.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--pri);transition:width .6s ease}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--pri);transition:width .3s var(--ease-in-out)}
 .ghostm{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink);border-radius:2px;opacity:.6}
 
 /* Change log = bot messages */
@@ -144,8 +147,12 @@ a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 a.go:hover{color:var(--prifg)}
 section.card[id^=iss]>a.swipe-cta{margin:14px 0 6px 48px;box-shadow:var(--shadow)}
 
-@media(prefers-reduced-motion:no-preference){
-  .item,.log li,.qb{animation:pop .35s ease-out both}
-  .item:nth-of-type(2){animation-delay:.06s}.item:nth-of-type(3){animation-delay:.12s}.item:nth-of-type(4){animation-delay:.18s}.item:nth-of-type(5){animation-delay:.24s}.item:nth-of-type(6){animation-delay:.3s}
-  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+
+/* Press feedback on every pressable: answers on pointerdown, transform only. */
+button,a.go,a.btn,.chip{transition:transform 160ms var(--ease-out),background-color 150ms ease,border-color 150ms ease,color 150ms ease,opacity 150ms ease;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled),a.go:active,.chip:active{transform:scale(.97)}
+button:disabled{cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-property:opacity,background-color,border-color,color!important;animation:none!important}
+  button:active:not(:disabled),a.go:active,.chip:active{transform:none}
 }
