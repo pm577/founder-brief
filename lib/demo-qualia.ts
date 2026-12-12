@@ -3,8 +3,8 @@
 // 12 Dec 2026 (listed in QUALIA.facts and on each person). The company is pinned to
 // Qualia ApS, CVR 45685985 (secondary name Qualia Studios ApS, which is the LinkedIn page
 // "qualia-studios" every person here lists); other companies named Qualia are excluded. Kept: names,
-// current titles, profile links. Not public, so inferred and editable on
-// screen: who reports to whom. Fictional: the workspace messages each card is
+// current titles, profile links, what each person works on (WORKS_SRC). Reporting lines follow
+// the founders' published areas. Fictional: the workspace messages each card is
 // based on (written as from customers and investors, never put in the mouth of
 // a real Qualia employee) and the € figures. No one is ever emailed: teammate
 // addresses are @example.com.
@@ -15,24 +15,45 @@ import type { Basis as DemoBasis } from "./demo";
 type Basis = Omit<DemoBasis, "source"> & { source: DemoBasis["source"] | "Discord" };
 
 const li = (h: string) => `https://www.linkedin.com/in/${h}`;
-const P = (id: string, name: string, role: string, dept: OrgPerson["dept"], manager: string | null, url: string, topics: OrgPerson["topics"], focus: string[]): OrgPerson =>
-  ({ id, name, role, dept, manager, url, topics, focus });
+const P = (id: string, name: string, role: string, dept: OrgPerson["dept"], manager: string | null, url: string, topics: OrgPerson["topics"], focus: string[], works: string, deptLabel?: string): OrgPerson =>
+  ({ id, name, role, dept, manager, url, topics, focus, works, ...(deptLabel ? { deptLabel } : {}) });
 
+// Teams and leads follow Partech's founder profile (as reported by Very Frontier, 30 Nov 2026):
+// Kerj leads strategy and commercial, Brangstrup ML and robot learning, Cortina robotics and
+// integration, Fällström data and the platform. Each person is placed by what Qualia's own posts,
+// job ads or their profile say they work on; "works" is that line, with its source in WORKS_SRC.
+const ML = "ML & robot learning", ROB = "Robotics & integration", PLAT = "Data & platform";
 export const QUALIA_ORG: OrgPerson[] = [
-  P(FOUNDER_ID, "Fabian Kerj", "Co-Founder & CEO", "ceo", null, li("fabiankerj"), ["ai_ceo", "fundraising", "industry"], ["fundraising", "customers", "hiring"]),
-  P("oscar", "Oscar R. Cortina", "Co-Founder", "founders", FOUNDER_ID, li("oscar-r-cortina"), ["fundraising", "leadership"], ["strategy", "customers", "partnerships"]),
-  P("ludvig", "Ludvig Erikson Brangstrup", "Co-Founder", "founders", FOUNDER_ID, li("ludvig-erikson-brangstrup"), ["fundraising", "leadership"], ["Stockholm office", "strategy", "hiring"]),
-  P("max", "Max Fällström", "Co-Founder & Director", "founders", FOUNDER_ID, "https://profiler.dk/45685985", ["leadership"], ["strategy", "product"]),
-  P("quantao", "Quantao Yang", "Founding Research Engineer", "eng", FOUNDER_ID, li("quantao-yang-4636559a"), ["ai_repo", "ai_eng"], ["robot learning", "foundation models", "mobile manipulation", "datasets"]),
-  P("matan", "Matan Shenhav", "Founding Engineer & Frontend Lead", "eng", FOUNDER_ID, li("matan-shenhav"), ["ai_eng", "ai_repo"], ["frontend", "data visualization", "analytics apps", "platform UI"]),
-  P("adrian", "Adrian Llopart", "Senior AI and Robotics Engineer", "eng", "quantao", li("adrian-llopart"), ["ai_repo"], ["humanoid robotics", "sim-to-real", "motion", "robot evaluation"]),
-  P("artur", "Artur Habuda", "Embodied AI Engineer", "eng", "quantao", li("arturhabuda"), ["ai_repo"], ["robotics foundation models", "embodied AI", "teleoperation"]),
-  P("jonathan-g", "Jonathan Giegold", "Machine Learning Engineer", "eng", "quantao", li("jonathan-giegold"), ["ai_repo"], ["training pipelines", "dataloaders", "evaluation"]),
-  P("maria", "Maria Katranzopoulou", "Research / ML Engineer", "eng", "quantao", li("maria-katranzopoulou-40a02121a"), ["ai_repo"], ["research", "post-training", "benchmarks"]),
-  P("jonathan-t", "Jonathan Tybirk", "Robotics & ML Research Intern", "eng", "quantao", li("jonathantybirk"), ["ai_repo"], ["robotics research", "ML experiments"]),
-  P("johannes", "Johannes Severin Landbo Børresen", "Engineer, embodied AI", "eng", "matan", li("johannes-boerresen"), ["ai_eng", "ai_repo"], ["fullstack", "React and TypeScript", "Supabase", "PyTorch"]),
-  P("thuyet", "Thuyet Nguyen", "Software Engineer", "eng", "matan", "https://uk.linkedin.com/in/thuyet-ng-03", ["ai_eng"], ["robotics platform", "backend", "APIs"]),
+  P(FOUNDER_ID, "Fabian Kerj", "Co-Founder & CEO", "ceo", null, li("fabiankerj"), ["ai_ceo", "fundraising", "industry"], ["fundraising", "customers", "hiring"], "Strategy, customers and the round"),
+  P("ludvig", "Ludvig Erikson Brangstrup", "Co-Founder, ML & robot learning", "science", FOUNDER_ID, li("ludvig-erikson-brangstrup"), ["ai_repo", "leadership"], ["robot learning", "Stockholm office", "hiring"], "Leads ML and robot learning; building the Stockholm office", ML),
+  P("quantao", "Quantao Yang", "Founding Research Engineer", "science", "ludvig", li("quantao-yang-4636559a"), ["ai_repo", "ai_eng"], ["robot learning", "VLA inference", "foundation models", "datasets"], "Faster policies: swapped the inference action decoder, same success, less compute"),
+  P("artur", "Artur Habuda", "Embodied AI Engineer", "science", "ludvig", li("arturhabuda"), ["ai_repo"], ["VLA policies", "embodied AI", "teleoperation"], "Policy team: getting VLA policies to work on real tasks"),
+  P("maria", "Maria Katranzopoulou", "Research / ML Engineer", "science", "ludvig", li("maria-katranzopoulou-40a02121a"), ["ai_repo"], ["vision-language-action models", "language grounding", "benchmarks"], "VLA research; thesis on language grounding in OpenVLA"),
+  P("jonathan-t", "Jonathan Tybirk", "Robotics & ML Research Intern", "science", "ludvig", li("jonathantybirk"), ["ai_repo"], ["robotics research", "ML experiments"], "Robotics and ML research, alongside a DTU degree"),
+  P("oscar", "Oscar R. Cortina", "Co-Founder, robotics & integration", "eng", FOUNDER_ID, li("oscar-r-cortina"), ["ai_repo", "leadership"], ["robotics integration", "customer deployments", "computer vision"], "Leads robotics and integration with customers' robots", ROB),
+  P("adrian", "Adrian Llopart", "Senior AI and Robotics Engineer", "eng", "oscar", li("adrian-llopart"), ["ai_repo"], ["robot evaluation", "edge deployment", "ROS 2", "manipulation"], "Makes policies run reliably on physical hardware and edge devices"),
+  P("johannes", "Johannes Severin Landbo Børresen", "Engineer, embodied AI", "eng", "oscar", li("johannes-boerresen"), ["ai_eng", "ai_repo"], ["infrastructure", "foundation model training", "hardware"], "Infrastructure, foundation-model training and hardware"),
+  P("max", "Max Fällström", "Co-Founder, data & platform", "product", FOUNDER_ID, "https://profiler.dk/45685985", ["ai_eng", "leadership"], ["platform", "product engineering", "hiring"], "Leads data and the platform; hires the product engineers", PLAT),
+  P("matan", "Matan Shenhav", "Founding Engineer & Frontend Lead", "product", "max", li("matan-shenhav"), ["ai_eng", "ai_repo"], ["frontend", "UI/UX", "training orchestrator", "CLI"], "Product frontend, UI/UX, the ML training orchestrator and the CLI"),
+  P("jonathan-g", "Jonathan Giegold", "Machine Learning Engineer", "product", "max", li("jonathan-giegold"), ["ai_repo", "ai_eng"], ["training pipelines", "ML tooling", "product"], "Bridge between the robot-ML team and product software"),
+  P("thuyet", "Thuyet Nguyen", "Software Engineer", "product", "max", "https://uk.linkedin.com/in/thuyet-ng-03", ["ai_eng"], ["robotics platform", "Svelte", "infrastructure"], "Platform and infrastructure engineering for the robotics platform"),
 ];
+// Where each "works" line comes from (public, professional only).
+export const WORKS_SRC: Record<string, string> = {
+  you: "https://www.veryfrontier.com/news/qualia-9m-robot-data-physical-ai-funding",
+  ludvig: "https://www.veryfrontier.com/news/qualia-9m-robot-data-physical-ai-funding",
+  oscar: "https://www.veryfrontier.com/news/qualia-9m-robot-data-physical-ai-funding",
+  max: "https://www.veryfrontier.com/news/qualia-9m-robot-data-physical-ai-funding",
+  quantao: "https://www.linkedin.com/posts/qualia-studios_introducing-quantao-quantao-yang-has-activity-7497606171089043456-VQ_f",
+  artur: "https://www.linkedin.com/posts/qualia-studios_introducing-our-new-team-member-artur-activity-7500109014156939265-wg8Z",
+  maria: "https://linkedin.com/in/maria-katranzopoulou-40a02121a",
+  "jonathan-t": "https://linkedin.com/in/jonathantybirk",
+  adrian: "https://www.linkedin.com/posts/qualia-studios_getting-a-model-to-work-is-one-thing-getting-activity-7506265292050788354-sysD",
+  johannes: "https://www.linkedin.com/posts/qualia-studios_employee-highlights-are-coming-to-the-qualia-activity-7492939295859666944-tCT2",
+  matan: "https://www.shenhav.fyi/about",
+  "jonathan-g": "https://www.linkedin.com/posts/qualia-studios_shoutout-to-jonathan-giegold-whos-been-activity-7510995954846760960-xgaM",
+  thuyet: "https://www.linkedin.com/posts/thuyet-ng-03_exciting-time-at-qualia-were-building-at-activity-7429555637656920064-XIy5",
+};
 export const QUALIA_PEOPLE = teamOf(QUALIA_ORG);
 
 export const QUALIA = {

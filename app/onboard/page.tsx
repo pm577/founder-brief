@@ -77,6 +77,7 @@ export default function Onboard() {
       { text: `${QUALIA.name}, Co-Founder & CEO at Qualia, Copenhagen`, url: QUALIA.facts[0].url },
       { text: "Danish business register: Qualia ApS, CVR 45685985, CEO and chairman Fabian Kerj", url: "https://profiler.dk/45685985" },
       { text: "Reading qualia.dev: “the understanding engine for robot data”", url: QUALIA.site },
+      { text: "Reading team posts and profiles: what each person works on, and which co-founder leads their area", url: "https://www.veryfrontier.com/news/qualia-9m-robot-data-physical-ai-funding" },
       { text: "Reading Qualia's job posts: how the team works and which tools it uses", url: QUALIA.facts.find((f) => f.label === "Tools")?.url },
       { text: "$9M raised, led by Partech (30 Nov 2026)", url: "https://dealroom.co/news/177008-robotics-startup-qualia-raises-9m-to-scale-up-in-stockholm/" },
       { text: `Finding people with a current role at Qualia ApS: ${team.length} found`, url: "https://oresundstartups.com/robot-startup-qualia-raises-over-e8m-from-partech-perplexity-and-heartcore/" },
@@ -138,7 +139,7 @@ export default function Onboard() {
     const sector = (script ? QUALIA.company : res.source === "demo" ? "TheAgentCompany, a B2B SaaS HR-tech startup (AI hiring and people analytics)" : `${company}${res.about ? `: ${res.about}` : ""}`).slice(0, 120);
     const r = await fetch("/api/founders", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({
       name, stage: "seed", sector, focus: "", topics: ["industry", "ainews", "fundraising", "ai_repo"], style: "tactical", email: "", demo, ...(script ? { script } : {}),
-      org: people.map(({ id, name, role, dept, manager, topics, focus, url, tools }) => ({ id, name, role, dept, manager, topics, focus, url, tools })),
+      org: people.map(({ id, name, role, dept, manager, topics, focus, url, tools, works, deptLabel }) => ({ id, name, role, dept, manager, topics, focus, url, tools, works, deptLabel })),
     }) });
     const j = await r.json().catch(() => ({}));
     if (r.ok) router.push(`/f/${j.id}/go`); else { setErr(j.error ?? "Could not save"); setPhase("edit"); }

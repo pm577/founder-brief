@@ -13,7 +13,7 @@ const Body = z.object({
   script: z.literal("qualia").optional(), // the verified Qualia stage demo (lib/demo-qualia.ts)
   // A confirmed org chart from onboarding (app/onboard): becomes the routable team.
   org: z.array(z.object({ id: z.string().max(60), name: z.string().min(1).max(80), role: z.string().max(100), dept: z.enum(["ceo", "founders", "eng", "product", "science", "gtm", "ops"]), manager: z.string().max(60).nullable(),
-    topics: z.array(z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS])).max(8), focus: z.array(z.string().max(60)).max(8), url: z.string().max(300).optional(), tools: z.array(z.string().max(30)).max(10).optional() })).max(200).optional(),
+    topics: z.array(z.enum(Object.keys(TOPICS) as [keyof typeof TOPICS])).max(8), focus: z.array(z.string().max(60)).max(8), url: z.string().max(300).optional(), tools: z.array(z.string().max(30)).max(10).optional(), works: z.string().max(160).optional(), deptLabel: z.string().max(40).optional() })).max(200).optional(),
 });
 
 export async function POST(req: Request) {
