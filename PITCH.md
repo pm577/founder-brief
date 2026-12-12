@@ -45,6 +45,21 @@ The crowd of 2026 YC companies in AI adoption looks **inside-out**: map how work
 - Expansion: the EU has ~1.53 million enterprises with 10+ employees (Eurostat ICT survey frame, 2025) → ~€5.5B a year at €3,600. Add the US and UK and the number roughly doubles.
 - Second revenue line (later, only with the data to back it): tool vendors pay to reach the role and problem their product fits, priced per verified adoption, not per impression. This only works if recommendations stay ranked by outcomes, so it waits until the core is trusted.
 
+### ROI angle
+**Stage line:** A 15-person Danish startup spends about €1,300 a month on three people each hunting for AI tools two hours a week. Relay costs €300 and pays for itself if it saves one of them 80 minutes a week.
+
+How the number is built (assumptions stated, change them as the pilot data comes in):
+- Danish labour cost is €51.7 per hour (Eurostat 2025, lc_lci_lev, firms with 10+ staff). This is the national average, so it understates founders and engineers.
+- Three people (the founder and two leads) each spend 2 hours a week finding, reading about and trying AI tools. That is below every survey figure below, on purpose.
+- 3 × 2 h × €51.7 × 4.33 weeks ≈ €1,340 a month. €300 ÷ €51.7 ≈ 5.8 hours a month, about 80 minutes a week, to break even.
+- The bigger return is the tool itself: one adopted tool that saves the sales lead an hour per call is worth more than the search time. Measure it in the pilot as hours saved per adopted tool.
+
+Evidence on time spent (no rigorous study measures tool-research time alone; read these as directional):
+- **Picking the right tools is the top blocker.** 31% of 3,313 executives and founders name it as their single biggest AI blocker, ahead of skills (27%) and time (16%); 55% are still exploring or testing (The AI Report, "Where You Stand" benchmark, Jul to Nov 2026; self-selected, http://www.theaireport.ai/tools/benchmark/executives-and-founders).
+- **Founders carry the work themselves.** 72% of founders and operators spend 4+ hours a week on AI admin, including deciding which tool to use next, 34% spend 8+, and 68% have nobody they trust to evaluate which tools the team should use (Base, "AI Admin Debt" study, 2026; n=74 US, self-selected, small; https://basehq.com/research/ai-admin-debt-study/).
+- **Engineers spend even more.** 30% of developers spend 6 to 10 hours a week learning AI or new technologies and 28% spend more than 10 (BairesDev Dev Barometer Q3 2026; n=705, vendor survey).
+- Left out on purpose: "73% of founders spend 10+ hours a week researching AI tools" (Startup Stage newsletter, 2025). It comes from reading Reddit threads, not a survey.
+
 ### Business model
 SaaS subscription paid by the founder. One simple model: €300/month per company, free for the first month on one connected tool. Outcome data improves picks for every customer, which is the reason to pay rather than read a newsletter.
 
