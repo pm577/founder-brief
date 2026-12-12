@@ -86,8 +86,8 @@ try {
     const dm = await call("POST", "/api/founders", { stage: "seed", sector: "TheAgentCompany", topics: ["ainews", "ai_repo", "ai_mcp"], style: "tactical", focus: "", email: "", team: "sample", demo: true });
     const dt = (await call("GET", `/api/founders/${dm.j.id}/team`)).j;
     const di = (await call("GET", `/api/founders/${dm.j.id}`)).j.issues[0].items;
-    expect(di.length === 6 && di.every((a) => a.why?.length === 3 && a.basis?.date) && di[0].topic === "industry", "demo month: news first, 6 cards, each with a dated basis and 3 why bullets");
-    expect(dt.suggestions.map((x) => x?.to).join(",") === "jonas,sara,ali,noah,ali,mia", `demo cards go to Jonas, Sara, Ali, Noah, Ali, Mia (${dt.suggestions.map((x) => x?.to).join(",")})`);
+    expect(di.length === 7 && di.every((a) => a.why?.length === 3 && a.basis?.date) && di[0].topic === "industry", "demo month: news first, 6 cards, each with a dated basis and 3 why bullets");
+    expect(dt.suggestions.map((x) => x?.to ?? "founder").join(",") === "founder,founder,founder,ali,noah,ali,mia", `founder cards first, then the team (${dt.suggestions.map((x) => x?.to).join(",")})`);
   }
 
   const v = await call("GET", `/api/f?founder=${id}&issue=1&item=1&v=up`);

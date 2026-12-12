@@ -12,7 +12,7 @@ import "./go.css";
 
 type TeamView = { team: Teammate[]; suggestions: Suggestion[] };
 type Ans = { idx: number; yes: boolean; sent?: { id: string; name: string; role: string } };
-const TOP = 6; // news first, then tools
+const TOP = 7; // the founder's own news first, then what goes to the team
 const AUTO_MS = 1400;
 
 export default function Go({ params }: { params: Promise<{ id: string }> }) {
@@ -60,6 +60,9 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
     if (item === undefined || busy) return;
     const w = yes ? who(idx) : null;
     setAns((a) => [...a, { idx, yes, sent: w ?? undefined }]);
+    // Record the send on the server right away, so the org chart and inboxes show it.
+    const to = w ? tv?.suggestions[idx]?.to : undefined;
+    if (to && is) fetch(`/api/founders/${id}/delegate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ issue: is.no, picks: [{ idx, to }] }) }).catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, busy, tv, idx]);
 
@@ -159,14 +162,9 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
       {fly && <DelegateSheet key={sentCount} to={fly.to} title={fly.title} info={fly.item} onClose={() => setFly(null)} />}
 
       <nav className="go-more">
-        
-        <Link href={`/f/${id}`}>All {items.length} items and the profile</Link>
-        <Link href={`/f/${id}/org`}>Your org chart</Link>
-        <Link href={`/f/${id}/swipe`}>Tasks</Link>
-        <Link href={`/f/${id}/library`}>Library</Link>
-        <Link href={`/f/${id}/mvp`}>MVPs</Link>
+        <Link href={`/f/${id}/org`}>Your team</Link>
         <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
-        <Link href="/research">Research a name</Link>
+        <Link href={`/f/${id}`}>All items</Link>
       </nav>
     </main>
   );
