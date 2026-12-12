@@ -31,7 +31,8 @@ const TOOLS_FOR: Record<Dept | "ceo", string[]> = {
 const STEP_MS = 140, LINE_MS = 420;
 const sid = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "p";
 const host = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return u; } };
-const isQualia = (name: string, company: string) => /^\s*fabian\s+kerj\s*$/i.test(name) || /^\s*qualia\s*$/i.test(company);
+// Stage: "Fabian Kerj" typed live (any case, with or without "Qualia") replays the verified research.
+const isQualia = (name: string, company: string) => /^\s*fabian\s+kerj(\s*(,|at|@|from|-)?\s*qualia(\s+aps)?)?\s*$/i.test(name) || /^\s*qualia(\s+aps)?\s*$/i.test(company);
 
 type Fact = { label: string; value: string; url: string };
 type Line = { text: string; url?: string };
