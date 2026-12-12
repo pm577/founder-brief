@@ -171,6 +171,7 @@ export default function Go({ params }: { params: Promise<{ id: string }> }) {
 
       <nav className="go-more">
         <Link href={`/f/${id}/org`}>Your team</Link>
+        <Link href={`/f/${id}/slack`}>See it in Slack</Link>
         <Link href={`/f/${id}/connect`}>Plug in your tools</Link>
         <Link href={`/f/${id}`}>All items</Link>
       </nav>
