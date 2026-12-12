@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OrgTree from "@/app/OrgTree";
+import AboutBox from "./AboutBox";
 import { FOUNDER_ID, type Dept, type OrgPerson } from "@/lib/org";
 import { QUALIA, QUALIA_ITEMS, QUALIA_ORG } from "@/lib/demo-qualia";
 import { Preview } from "@/app/Visuals";
@@ -204,12 +205,13 @@ export default function Onboard() {
             {phase === "build" ? `Drawing your team: ${Math.max(0, Math.min(shown, order.length) - 1)} of ${n}…`
               : `Your team at ${company}: ${n} people, from their public profiles.`}
           </p>
-          {phase !== "build" && <>
-            <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
-          </>}
         </div>
         {err && <p className="err">{err}</p>}
         <div className="go-card org-scroll"><OrgTree people={people} reveal={reveal} /></div>
+        {phase !== "build" && <div className="ob-finish">
+          <AboutBox />
+          <button type="button" className="go-yes" disabled={phase === "save"} onClick={confirm}>{phase === "save" ? "Finding this month's news…" : "Looks right"}</button>
+        </div>}
       </>)}
     </main>
   );
