@@ -226,3 +226,19 @@ button:disabled{cursor:not-allowed}
 @keyframes ap-pop{from{transform:scale(.5);opacity:0}to{transform:none;opacity:1}}
 @keyframes ap-draw{to{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.ap-tick,.ap-tick svg{animation:none;stroke-dashoffset:0}}
+/* How Relay works (onboarding tools step and /go settings) */
+.rm{display:grid;gap:8px;margin:0 0 20px}
+.rm-h{margin:6px 0 0;font-size:13px;color:var(--ink2)}
+.rm-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rm-opt{display:grid;gap:2px;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;transition:transform .16s var(--ease-out,ease),border-color .16s}
+.rm-opt:active{transform:scale(.97)}
+.rm-opt b{font-size:14px;font-weight:600}.rm-opt small{font-size:12px;color:var(--mute)}
+.rm-opt[aria-checked=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rm-where{display:flex;flex-wrap:wrap;gap:8px}
+.rm-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink2);font:inherit;font-size:13px;cursor:pointer}
+.rm-chip[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.go-top{grid-template-columns:auto 1fr auto auto}
+.go-gear{font-size:13px}
+.go-settings{margin-bottom:12px}
+.go-settings .rm{margin:0}
+@media (max-width:520px){.rm-opts{grid-template-columns:1fr}}

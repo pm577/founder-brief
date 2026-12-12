@@ -13,7 +13,7 @@ function useConnected(initial: string[] = DEFAULT_ON) {
   return [on, save] as const;
 }
 
-function AppLogo({ id, size = 20 }: { id: string; size?: number }) {
+export function AppLogo({ id, size = 20 }: { id: string; size?: number }) {
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={logoSrc(id)} width={size} height={size} alt="" loading="lazy" style={{ width: size, height: size, objectFit: "contain" }} />;
 }
